@@ -1,0 +1,20 @@
+{
+  "paired_cases": 45,
+  "severity": {
+    "medium": 18,
+    "low": 18,
+    "high": 9
+  },
+  "corruption_types": {
+    "hesitation_artifacts": 27,
+    "hindi_english_boundary_error": 12,
+    "proper_name_error": 45,
+    "punctuation_loss": 27,
+    "repeated_words": 27,
+    "word_substitution": 45,
+    "number_error": 9,
+    "omitted_words": 9,
+    "partial_sentence_loss": 9,
+    "speaker_turn_confusion": 9
+  }
+}

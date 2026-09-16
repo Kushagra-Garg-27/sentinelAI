@@ -1,0 +1,261 @@
+{
+  "batch": "BATCH_2",
+  "summary": {
+    "cases": 100,
+    "audio_cases": 80,
+    "paired_asr_cases": 45,
+    "gold_cases": 12,
+    "challenge_test_cases": 13,
+    "evidence_excerpts": 343
+  },
+  "difficulty_distribution": {
+    "conflicting": 10,
+    "strong_indicator": 65,
+    "ambiguous": 18,
+    "novel": 7
+  },
+  "language_distribution": {
+    "hinglish": 50,
+    "en": 20,
+    "hi": 30
+  },
+  "fraudulent_typology_distribution": {
+    "account_compromise": 5,
+    "bank_account_verification": 5,
+    "cbi_or_government_impersonation": 5,
+    "courier_customs_scam": 5,
+    "digital_arrest": 6,
+    "identity_document_scam": 5,
+    "investment_or_trading_scam": 6,
+    "job_scam": 5,
+    "kyc_verification": 5,
+    "loan_scam": 5,
+    "other_or_unknown": 7,
+    "otp_or_payment_scam": 5,
+    "police_impersonation": 5,
+    "upi_payment_scam": 6,
+    "utility_bill_or_service_scam": 5
+  },
+  "signal_distribution": {
+    "authority_impersonation": 12,
+    "fake_case_or_legal_threat": 12,
+    "identity_verification_pressure": 44,
+    "isolation_from_family_or_authorities": 15,
+    "request_for_money_transfer": 18,
+    "request_for_sensitive_information": 30,
+    "secrecy_instruction": 15,
+    "suspicious_payment_instruction": 19,
+    "suspicious_scripted_language": 9,
+    "threat_or_coercion": 24,
+    "urgency_fear": 47
+  },
+  "legitimate_vs_fraudulent": {
+    "legitimate": 20,
+    "fraudulent": 80
+  },
+  "legitimate_domains": {
+    "identity_verification": 2,
+    "payment_support": 2,
+    "bank_account_verification": 3,
+    "bank_kyc": 3,
+    "customer_support": 3,
+    "courier": 3,
+    "utility_support": 2,
+    "government_service": 2
+  },
+  "hard_negative_count": 20,
+  "asr_noise_statistics": {
+    "paired_cases": 45,
+    "severity": {
+      "medium": 18,
+      "low": 18,
+      "high": 9
+    },
+    "corruption_types": {
+      "hesitation_artifacts": 27,
+      "hindi_english_boundary_error": 12,
+      "proper_name_error": 45,
+      "punctuation_loss": 27,
+      "repeated_words": 27,
+      "word_substitution": 45,
+      "number_error": 9,
+      "omitted_words": 9,
+      "partial_sentence_loss": 9,
+      "speaker_turn_confusion": 9
+    }
+  },
+  "graph_analysis": {
+    "unique_entities": 200,
+    "entity_occurrences": 445,
+    "relationship_count": 796,
+    "connected_components": 9,
+    "usage_buckets": {
+      "isolated": 96,
+      "shared_2_to_5": 62,
+      "large_6_plus": 36,
+      "dormant_zero_case": 6
+    },
+    "usage_percentages_excluding_dormant": {
+      "isolated": 49.5,
+      "shared_2_to_5": 32.0,
+      "large_6_plus": 18.6
+    },
+    "cluster_analysis": {
+      "DEV_CHAIN_TAIL": {
+        "split": "development",
+        "topology": "chain_with_tail",
+        "nature": "fraud",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      },
+      "DEV_BRIDGED_DUAL": {
+        "split": "development",
+        "topology": "two_subcommunities_with_bridge",
+        "nature": "fraud",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      },
+      "DEV_BENIGN_MESH": {
+        "split": "development",
+        "topology": "benign_shared_service_component",
+        "nature": "mixed",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      },
+      "DEV_WEAK_LADDER": {
+        "split": "development",
+        "topology": "weakly_connected_ladder",
+        "nature": "mixed",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      },
+      "VAL_CYCLE_CHORD": {
+        "split": "validation",
+        "topology": "cycle_with_chords",
+        "nature": "mixed",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      },
+      "TEST_BOW_TIE": {
+        "split": "test",
+        "topology": "bow_tie_challenge",
+        "nature": "mixed",
+        "case_count": 12,
+        "largest_connected_subset": 12,
+        "connectivity_recall": 1.0
+      }
+    },
+    "benign_or_incidental_relationships": 67,
+    "weak_or_dormant_relationships": 6
+  },
+  "cross_split_leakage": {
+    "entity_leaks": {},
+    "template_leaks": {},
+    "topology_names_by_split": {
+      "development": [
+        "DEV_CHAIN_TAIL",
+        "DEV_BRIDGED_DUAL",
+        "DEV_BENIGN_MESH",
+        "DEV_WEAK_LADDER"
+      ],
+      "validation": [
+        "VAL_CYCLE_CHORD"
+      ],
+      "test": [
+        "TEST_BOW_TIE"
+      ]
+    }
+  },
+  "duplication_analysis": {
+    "exact_duplicate_transcripts": 0,
+    "max_5gram_jaccard": 0.7907,
+    "max_token_cosine": 0.9813,
+    "near_duplicate_pairs_over_0_85": [],
+    "top_similarity_pairs": [
+      {
+        "case_a": "SYN_CASE_000076",
+        "case_b": "SYN_CASE_000112",
+        "jaccard": 0.791,
+        "cosine": 0.981
+      },
+      {
+        "case_a": "SYN_CASE_000127",
+        "case_b": "SYN_CASE_000135",
+        "jaccard": 0.756,
+        "cosine": 0.979
+      },
+      {
+        "case_a": "SYN_CASE_000090",
+        "case_b": "SYN_CASE_000102",
+        "jaccard": 0.768,
+        "cosine": 0.957
+      },
+      {
+        "case_a": "SYN_CASE_000058",
+        "case_b": "SYN_CASE_000090",
+        "jaccard": 0.768,
+        "cosine": 0.957
+      },
+      {
+        "case_a": "SYN_CASE_000096",
+        "case_b": "SYN_CASE_000120",
+        "jaccard": 0.745,
+        "cosine": 0.956
+      },
+      {
+        "case_a": "SYN_CASE_000062",
+        "case_b": "SYN_CASE_000074",
+        "jaccard": 0.707,
+        "cosine": 0.956
+      },
+      {
+        "case_a": "SYN_CASE_000120",
+        "case_b": "SYN_CASE_000124",
+        "jaccard": 0.76,
+        "cosine": 0.955
+      },
+      {
+        "case_a": "SYN_CASE_000058",
+        "case_b": "SYN_CASE_000102",
+        "jaccard": 0.76,
+        "cosine": 0.954
+      },
+      {
+        "case_a": "SYN_CASE_000096",
+        "case_b": "SYN_CASE_000124",
+        "jaccard": 0.753,
+        "cosine": 0.952
+      },
+      {
+        "case_a": "SYN_CASE_000128",
+        "case_b": "SYN_CASE_000132",
+        "jaccard": 0.733,
+        "cosine": 0.952
+      }
+    ]
+  },
+  "quality_findings": [
+    "Signal coverage now includes more identity-verification, isolation, authority and fake-legal scenarios grounded in exact excerpts.",
+    "Twenty legitimate interactions, including hard negatives, include urgency or verification language plus explicit counter-evidence.",
+    "Shared benign service entities and mixed components prevent shared-entity-equals-fraud shortcuts.",
+    "ASR labels remain tied to clean evidence while the submitted transcript can be noisy."
+  ],
+  "remaining_risks": [
+    "Template-assisted language still needs blinded human naturalness review.",
+    "Connected-component recovery is validated; Louvain stability should be tested with SentinelAI’s pinned NetworkX version.",
+    "Rare signals remain less frequent by design and should be monitored cumulatively across later batches.",
+    "Semantic similarity uses local token cosine and n-gram checks, not an embedding model."
+  ],
+  "recommendations_before_batch3": [
+    "Human-review all gold cases and a stratified sample of legitimate hard negatives.",
+    "Run Louvain repeatedly with fixed and varied seeds to measure cluster stability.",
+    "Inspect top similarity pairs and rewrite any pair judged semantically duplicative.",
+    "Calibrate cumulative signal counts against the pilot plus Batch 2, not Batch 2 alone.",
+    "Keep Batch 3 topology families and narrative IDs disjoint from all existing splits."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks_recomputed": 24,
+  "prior_cases_compared": 350,
+  "exact_duplicates": 0,
+  "semantic_duplicates_over_threshold": 0,
+  "cross_batch_flags": 0,
+  "prior_entity_reuse": 0,
+  "entity_leakage": 0,
+  "relationship_leakage": 0,
+  "scenario_leakage": 0,
+  "prediction_leakage": 0,
+  "evidence_support_errors": 0,
+  "anti_shortcut_audit_passed": true
+}

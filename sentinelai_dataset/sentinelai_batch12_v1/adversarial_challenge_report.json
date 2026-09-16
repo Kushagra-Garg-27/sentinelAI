@@ -1,0 +1,48 @@
+{
+  "designation": "Final Challenge Set",
+  "partition": {
+    "adversarial_challenge": 70,
+    "gold": 15,
+    "standard_challenge": 15
+  },
+  "difficulty": {
+    "adversarial": 50,
+    "easy": 5,
+    "moderate": 10,
+    "difficult": 35
+  },
+  "outcomes": {
+    "legitimate": 18,
+    "fraudulent": 64,
+    "uncertain": 18
+  },
+  "family_counts": {
+    "A_strong_fraud_weak_single_modality": 10,
+    "B_strong_looking_legitimate": 10,
+    "C_strong_looking_fraud_actually_uncertain": 10,
+    "D_novel_mistaken_for_known": 10,
+    "E_known_disguised_as_novel": 10,
+    "F_graph_trap": 10,
+    "G_entity_resolution_trap": 10,
+    "H_asr_semantic_trap": 10,
+    "I_ocr_semantic_trap": 10,
+    "J_complaint_reliability_trap": 10
+  },
+  "failure_mode_matrix": {
+    "transaction_ambiguity": 18,
+    "incomplete_evidence": 15,
+    "conflicting_evidence": 25,
+    "legitimate_hard_negative": 18,
+    "typology_confusion": 15,
+    "signal_subtlety": 20,
+    "number_identifier_trap": 19,
+    "linguistic_code_switching": 17,
+    "ocr_challenge": 12,
+    "graph_ambiguity": 19,
+    "entity_resolution": 10,
+    "asr_degradation": 12,
+    "open_set": 17
+  },
+  "structurally_distinct_cases": 30,
+  "shortcut_audit_passed": 100
+}

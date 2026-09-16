@@ -1,0 +1,88 @@
+{
+  "prior_cases_compared": 450,
+  "prior_batch_availability": [
+    {
+      "batch": "batch1",
+      "cases": 50,
+      "available": true
+    },
+    {
+      "batch": "batch2",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch3",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch4",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch5",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch6",
+      "cases": 0,
+      "available": false
+    }
+  ],
+  "scenario_distribution": {
+    "evidence_source_disagreement": 10,
+    "conflicting_evidence": 25,
+    "genuine_ambiguity_insufficient_evidence": 25,
+    "legitimate_with_suspicious_evidence": 15,
+    "incomplete_incident_reconstruction": 10,
+    "fraud_with_strong_counter_evidence": 15
+  },
+  "outcome_distribution": {
+    "fraudulent": 35,
+    "uncertain": 30,
+    "legitimate": 35
+  },
+  "language_distribution": {
+    "hinglish": 50,
+    "en": 20,
+    "hi": 30
+  },
+  "signal_distribution": {
+    "authority_impersonation": 7,
+    "urgency_fear": 26,
+    "threat_or_coercion": 0,
+    "secrecy_instruction": 35,
+    "request_for_sensitive_information": 26,
+    "request_for_money_transfer": 26,
+    "suspicious_payment_instruction": 26,
+    "identity_verification_pressure": 35,
+    "isolation_from_family_or_authorities": 26,
+    "fake_case_or_legal_threat": 0,
+    "suspicious_scripted_language": 26
+  },
+  "evidence_distribution": {
+    "complaint_text": 100,
+    "audio": 80,
+    "transaction": 55,
+    "screenshot": 12
+  },
+  "exact_duplicates": 0,
+  "near_duplicates": [],
+  "cross_batch_semantic_flags": [],
+  "repeated_entity_ids": [],
+  "leakage": {
+    "entity": 0,
+    "relationship": 0,
+    "template": 0,
+    "graph_pattern": "split-prefixed graph neighborhoods; no identical template ID crosses splits"
+  },
+  "differences": [
+    "Batch 7 centers on epistemic reconciliation rather than typology or graph discovery alone.",
+    "Every case separates known, likely, uncertain, contradicted, and prohibited inferences.",
+    "Material conflicts preserve supporting and contradicting evidence instead of forcing suspicious cases into fraud."
+  ],
+  "stop_condition": "Batch 7 only; Batch 8 not generated."
+}

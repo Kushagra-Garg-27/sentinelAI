@@ -1,0 +1,17 @@
+{
+  "account_compromise": 5,
+  "bank_account_verification": 5,
+  "cbi_or_government_impersonation": 5,
+  "courier_customs_scam": 5,
+  "digital_arrest": 6,
+  "identity_document_scam": 5,
+  "investment_or_trading_scam": 6,
+  "job_scam": 5,
+  "kyc_verification": 5,
+  "loan_scam": 5,
+  "other_or_unknown": 7,
+  "otp_or_payment_scam": 5,
+  "police_impersonation": 5,
+  "upi_payment_scam": 6,
+  "utility_bill_or_service_scam": 5
+}

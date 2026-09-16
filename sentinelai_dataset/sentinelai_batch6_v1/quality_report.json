@@ -1,0 +1,237 @@
+{
+  "counts": {
+    "cases": 100,
+    "entities": 484,
+    "relationships": 588,
+    "evidence_excerpts": 438
+  },
+  "distributions": {
+    "language": {
+      "hinglish": 50,
+      "english": 20,
+      "hindi": 30
+    },
+    "label": {
+      "legitimate": 14,
+      "fraud": 72,
+      "indeterminate": 14
+    },
+    "typology": {
+      "legit_insurance_renewal": 2,
+      "identity_document": 4,
+      "upi_payment": 6,
+      "indeterminate": 14,
+      "government_impersonation": 5,
+      "kyc_verification": 6,
+      "police_impersonation": 6,
+      "courier_customs": 6,
+      "otp_payment": 5,
+      "job": 5,
+      "digital_arrest": 7,
+      "loan": 4,
+      "legit_municipal_property_tax": 2,
+      "account_compromise": 4,
+      "legit_utility_bill_reminder": 2,
+      "investment_trading": 5,
+      "bank_verification": 5,
+      "legit_courier_delivery_coordination": 2,
+      "legit_hr_onboarding_verification": 2,
+      "utility_service": 3,
+      "other_unknown": 1,
+      "legit_bank_complaint_callback": 2,
+      "legit_school_fee_reminder": 2
+    },
+    "composition_categories": {
+      "asr_paired": 35,
+      "legit_noisy": 5,
+      "fragmented_speech": 5,
+      "hindi_asr": 15,
+      "truncated_call": 5,
+      "number_identifier": 5,
+      "speaker_attribution": 5,
+      "english_asr": 10,
+      "hinglish_codeswitch": 20
+    },
+    "difficulty": {
+      "moderate": 35,
+      "difficult": 30,
+      "easy": 20,
+      "adversarial": 15
+    },
+    "asr_severity_paired": {
+      "moderate": 17,
+      "light": 10,
+      "adversarial": 4,
+      "heavy": 10
+    },
+    "flags": {
+      "paired": 41,
+      "asr_materially_affects_interpretation": 27,
+      "entity_recognition_difficult": 18,
+      "identifier_recognition_difficult": 18,
+      "behavioral_signal_recognition_difficult": 14,
+      "number_challenge": 13,
+      "speaker_attribution_difficult": 12,
+      "fragmented": 13,
+      "truncated": 12,
+      "legitimate_noisy": 8,
+      "graph_linked": 22,
+      "entity_resolution_sensitive": 10,
+      "asr_obscures_graph_relationship": 5,
+      "graph_relationship_restored": 5,
+      "false_match_trap": 12,
+      "ambiguous": 15,
+      "incomplete_evidence": 12,
+      "conflicting_evidence": 10
+    },
+    "behavioral_signals": {
+      "request_for_sensitive_information": 38,
+      "suspicious_payment_instruction": 62,
+      "authority_impersonation": 56,
+      "suspicious_scripted_language": 16,
+      "identity_verification_pressure": 28,
+      "urgency_fear": 49,
+      "request_for_money_transfer": 39,
+      "fake_case_or_legal_threat": 28,
+      "threat_or_coercion": 23,
+      "secrecy_instruction": 22,
+      "isolation_from_family_or_authorities": 8
+    },
+    "evidence_preservation_status": {
+      "preserved": 324,
+      "partially_preserved": 90,
+      "degraded": 14,
+      "lost": 5,
+      "not_applicable": 5
+    },
+    "asr_error_annotation_types": {
+      "insertion": 744,
+      "deletion": 460,
+      "punctuation/boundary error": 410,
+      "segmentation": 154,
+      "speaker-attribution error": 32,
+      "substitution": 361,
+      "number error": 54,
+      "code-switching error": 228,
+      "named-entity error": 72
+    }
+  },
+  "typology_dominance": {
+    "max_single_typology_share_pct": 14.0,
+    "largest": "indeterminate"
+  },
+  "signal_load_per_case": {
+    "zero_signal_cases": 14,
+    "one_signal_cases": 3,
+    "two_to_three": 20,
+    "four_plus": 63,
+    "cases_with_legitimate_counter_evidence": 14
+  },
+  "asr_realism": {
+    "mean_token_error_rate_paired": 0.401,
+    "mean_token_error_rate_by_severity": {
+      "moderate": 0.342,
+      "light": 0.214,
+      "adversarial": 0.741,
+      "heavy": 0.553
+    },
+    "distinct_error_types": [
+      "code-switching error",
+      "deletion",
+      "insertion",
+      "named-entity error",
+      "number error",
+      "punctuation/boundary error",
+      "segmentation",
+      "speaker-attribution error",
+      "substitution"
+    ]
+  },
+  "anti_shortcut_audit": {
+    "base_fraud_rate": {
+      "n": 100,
+      "fraud_rate": 0.72
+    },
+    "by_language": {
+      "hindi": {
+        "n": 30,
+        "fraud_rate": 0.8
+      },
+      "english": {
+        "n": 20,
+        "fraud_rate": 0.75
+      },
+      "hinglish": {
+        "n": 50,
+        "fraud_rate": 0.66
+      }
+    },
+    "by_asr_severity": {
+      "light": {
+        "n": 10,
+        "fraud_rate": 0.9
+      },
+      "moderate": {
+        "n": 17,
+        "fraud_rate": 0.647
+      },
+      "heavy": {
+        "n": 10,
+        "fraud_rate": 0.9
+      },
+      "adversarial": {
+        "n": 4,
+        "fraud_rate": 1.0
+      }
+    },
+    "noisy_audio_low_snr": {
+      "n": 25,
+      "fraud_rate": 0.72
+    },
+    "transaction_present": {
+      "n": 45,
+      "fraud_rate": 0.911
+    },
+    "transaction_absent": {
+      "n": 55,
+      "fraud_rate": 0.564
+    },
+    "graph_linked": {
+      "n": 22,
+      "fraud_rate": 0.591
+    },
+    "graph_absent": {
+      "n": 78,
+      "fraud_rate": 0.756
+    },
+    "multiple_speakers": {
+      "n": 22,
+      "fraud_rate": 0.955
+    },
+    "truncated": {
+      "n": 12,
+      "fraud_rate": 0.0
+    },
+    "formal_administrative_style": {
+      "n": 14,
+      "fraud_rate": 0.643
+    },
+    "clean_light_asr": {
+      "n": 10,
+      "fraud_rate": 0.9
+    },
+    "interpretation": "Fraud rate varies with these surface cues but no cue is determinative: legitimate and indeterminate cases appear at every severity level, in every language, with and without transactions, graph links and clean transcripts."
+  },
+  "gold_candidates": {
+    "SYN_CASE_000451": "asr_signal_preservation",
+    "SYN_CASE_000453": "multilingual_hindi_reasoning",
+    "SYN_CASE_000454": "code_switching_reasoning",
+    "SYN_CASE_000455": "number_recognition",
+    "SYN_CASE_000457": "entity_false_match_trap",
+    "SYN_CASE_000460": "fraud_signal_obscured_by_asr",
+    "SYN_CASE_000462": "speaker_attribution",
+    "SYN_CASE_000464": "asr_induced_ambiguity",
+    "SYN_CASE_000473": "multimodal_recovery",
+    "SYN_CASE_000506": "legitimate_noisy_hard_negative"
+  }
+}

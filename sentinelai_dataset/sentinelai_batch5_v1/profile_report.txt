@@ -1,0 +1,43 @@
+## /data/raw/sentinelai_batch5_cases.jsonl
+
+- Shape: 100 rows x 26 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, counterparty_profile, complaint_text, graph_expectations
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 100 | top: SYN_CASE_000351 (1), SYN_CASE_000352 (1), SYN_CASE_000353 (1), SYN_CASE_000354 (1), SYN_CASE_000355 (1) |
+| batch | text | 100% | 1 | top: BATCH_5 (100) |
+| graph_scenario | text | 100% | 8 | top: multi_hop_weak_link_network (20), clear_fraud_ring_structure (20), mixed_fraud_legitimate_community (15), benign_shared_infrastructure (15), entity_resolution_challenge (10) |
+| case_type | text | 100% | 15 | top: cbi_or_government_impersonation (10), courier_customs_scam (10), upi_payment_scam (9), other_or_unknown (9), job_scam (8) |
+| language | text | 100% | 3 | top: hinglish (50), hi (30), en (20) |
+| language_codes | text | 100% | 3 | top: ["hi", "en"] (50), ["hi"] (30), ["en"] (20) |
+| dataset_split | text | 100% | 3 | top: development (70), validation (15), test (15) |
+| victim_profile | text | 100% | 5 | top: {"behavior": "questions_claim", "type":  (20), {"behavior": "partially_complies", "type (20), {"behavior": "checks_family", "type": "r (20), {"behavior": "refuses_payment", "type":  (20), {"behavior": "uncertain_memory", "type": (20) |
+| counterparty_profile | text | 100% | 100 | top: {"fictional": true, "name": "Aarav Nanda (5), {"fictional": true, "name": "Meera Vohra (5), {"fictional": true, "name": "Kabir Sethi (5), {"fictional": true, "name": "Naina Raval (5), {"fictional": true, "name": "Vihaan Dutt (5) |
+| evidence_type | text | 100% | 6 | top: ["complaint_text", "audio", "transaction (47), ["complaint_text", "audio"] (31), ["complaint_text"] (11), ["complaint_text", "transaction"] (9), ["complaint_text", "transaction", "scree (2) |
+| complaint_text | text | 100% | 100 | top: Case SYN_REF_B5_0351 involved digital ar (1), SYN_REF_B5_0352 mein upi payment scam ty (1), Case SYN_REF_B5_0353 involved digital ar (1), SYN_REF_B5_0354 में otp or payment scam  (1), Case SYN_REF_B5_0355 involved account co (1) |
+| transcript | text | 78% | 78 | top: SCAMMER: Reference SYN_REF_B5_0351 and i (1), SCAMMER: Reference SYN_REF_B5_0352 aur i (1), SCAMMER: Reference SYN_REF_B5_0353 and i (1), SCAMMER: सन दरभ SYN_REF_B5_0354 और पहचान (1), AGENT: Reference SYN_REF_B5_0355 concern (1) |
+| clean_transcript | text | 78% | 78 | top: SCAMMER: Reference SYN_REF_B5_0351 and i (1), SCAMMER: Reference SYN_REF_B5_0352 aur i (1), SCAMMER: Reference SYN_REF_B5_0353 and i (1), SCAMMER: संदर्भ SYN_REF_B5_0354 और पहचान (1), AGENT: Reference SYN_REF_B5_0355 concern (1) |
+| noisy_transcript | text | 25% | 25 | top: SCAMMER: Reference SYN_REF_B5_0351 and i (1), SCAMMER: सन दरभ SYN_REF_B5_0354 और पहचान (1), AGENT: Reference SYN_REF_B5_0361 documen (1), SCAMMER: Reference SYN_REF_B5_0364 and i (1), SCAMMER: Reference SYN_REF_B5_0369 aur i (1) |
+| asr_noise | text | 100% | 7 | top: {"corruption_types": [], "present": fals (75), {"corruption_types": ["entity_name_disto (25) |
+| transaction_data | text | 58% | 58 | top: [{"amount": 299, "completed": true, "cur (12), [{"amount": 1250, "completed": false, "c (12), [{"amount": 18500, "completed": false, " (12), [{"amount": 76000, "completed": false, " (11), [{"amount": 4999, "completed": false, "c (11) |
+| screenshot_data | text | 12% | 12 | top: {"mock_only": true, "ocr_expected_entity (12) |
+| entities | text | 100% | 96 | top: [{"observed_form": "SYN_PHONE_B5D0001",  (3), [{"observed_form": "SYN_PHONE_B5D0002",  (3), [{"observed_form": "SYN_PHONE_B5D0004",  (2), [{"observed_form": "SYN_UPI_B5D0001", "r (2), [{"observed_form": "SYN_PHONE_B5D0011",  (2) |
+| ground_truth | text | 100% | 98 | top: {"annotator_rationale": "Case-level beha (100) |
+| graph_expectations | text | 100% | 100 | top: {"behavior_removed_audit": "relationship (95), {"behavior_removed_audit": "no_meaningfu (5) |
+| difficulty | text | 100% | 4 | top: obvious (25), moderate (25), difficult (25), adversarial (25) |
+| ambiguity | text | 100% | 3 | top: low (54), medium (25), high (21) |
+| gold_evaluation_candidate | number | 100% | 2 | 0 → 1, mean 0.1 |
+| notes_for_evaluator | text | 100% | 1 | top: Do not use degree, connectivity, transac (100) |
+| narrative_template_id | text | 100% | 98 | top: B5_DEV_MIXED_FRAUD_LEGITIMATE_COMMUNITY_ (10), B5_DEV_MULTI_HOP_WEAK_LINK_NETWORK_DIGIT (3), B5_DEV_CLEAR_FRAUD_RING_STRUCTURE_KYC_VE (3), B5_DEV_CLEAR_FRAUD_RING_STRUCTURE_CBI_OR (3), B5_DEV_MULTI_HOP_WEAK_LINK_NETWORK_UPI_P (3) |
+| generation_provenance | text | 100% | 1 | top: {"seed": 550351, "synthetic": true} (100) |
+
+**Warnings:**
+
+- ⚠️ `batch` is constant
+- ⚠️ `noisy_transcript` is 75% null
+- ⚠️ `screenshot_data` is 88% null
+- ⚠️ `notes_for_evaluator` is constant
+- ⚠️ `generation_provenance` is constant
+

@@ -1,0 +1,207 @@
+{
+  "status": "passed",
+  "independent_qa_passed": false,
+  "prior_baseline": 1050,
+  "master_dataset_audit": {
+    "total_cases": 1150,
+    "batch_count": 12,
+    "batch_case_counts": [
+      {
+        "batch": 1,
+        "cases": 50,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 2,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 3,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 4,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 5,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 6,
+        "cases": 100,
+        "validation_status": "available"
+      },
+      {
+        "batch": 7,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 8,
+        "cases": 100,
+        "validation_status": "report_not_present"
+      },
+      {
+        "batch": 9,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 10,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 11,
+        "cases": 100,
+        "validation_status": "passed"
+      },
+      {
+        "batch": 12,
+        "cases": 100,
+        "validation_status": "passed"
+      }
+    ],
+    "case_id_unique": true,
+    "case_id_range": [
+      "SYN_CASE_000001",
+      "SYN_CASE_001150"
+    ],
+    "language_distribution_normalized": {
+      "hi": 345,
+      "en": 230,
+      "hinglish": 575
+    },
+    "outcome_distribution_normalized": {
+      "not_encoded_in_source": 50,
+      "legitimate": 286,
+      "fraudulent": 673,
+      "uncertain": 141
+    },
+    "outcome_note": "Batch 1 does not encode an outcome label; 50 cases are reported as not_encoded_in_source rather than inferred.",
+    "typology_distribution_normalized": {
+      "digital_arrest": 97,
+      "police_impersonation": 75,
+      "cbi_or_government_impersonation": 84,
+      "kyc_verification": 54,
+      "bank_account_verification": 60,
+      "courier_customs_scam": 59,
+      "otp_or_payment_scam": 66,
+      "upi_payment_scam": 69,
+      "investment_or_trading_scam": 44,
+      "loan_scam": 49,
+      "job_scam": 49,
+      "identity_document_scam": 48,
+      "utility_bill_or_service_scam": 41,
+      "account_compromise": 42,
+      "other_or_unknown": 184,
+      "banking_financial_services": 26,
+      "courier_logistics": 14,
+      "employment_education_other": 11,
+      "miscellaneous": 9,
+      "utility_telecom_service_support": 14,
+      "government_public_services": 11,
+      "ambiguous_authority_interaction": 10,
+      "legitimate_authority_service_interaction": 5,
+      "not_applicable_or_unspecified": 28,
+      "other_unknown": 1
+    },
+    "signal_distribution": {
+      "authority_impersonation": 153,
+      "urgency_fear": 240,
+      "request_for_money_transfer": 154,
+      "suspicious_payment_instruction": 165,
+      "secrecy_instruction": 175,
+      "threat_or_coercion": 149,
+      "fake_case_or_legal_threat": 111,
+      "isolation_from_family_or_authorities": 114,
+      "suspicious_scripted_language": 263,
+      "request_for_sensitive_information": 179,
+      "identity_verification_pressure": 177
+    },
+    "evidence_modality_distribution": {
+      "complaint_text": 1150,
+      "audio": 945,
+      "transaction": 665,
+      "screenshot": 165,
+      "graph": 22
+    },
+    "graph_linked_cases": 346,
+    "entity_records": 1949,
+    "relationship_records": 3375,
+    "transaction_records_or_bearing_cases_where_legacy_schema_lacks_rows": 687,
+    "asr_covered_cases": 257,
+    "ocr_covered_cases": 165,
+    "uncertain_cases_with_explicit_labels": 141,
+    "open_set_cases": 137,
+    "multimodal_fusion_cases": 150,
+    "adversarial_difficulty_cases": 225,
+    "gold_cases": 132,
+    "batch12_duplicate_rate": 0,
+    "batch12_leakage": {
+      "case_ids": 0,
+      "entity_ids": 0,
+      "transaction_ids": 0,
+      "evidence_excerpts": 0,
+      "split_entities": 0,
+      "split_relationships": 0,
+      "prediction_leakage": 0
+    },
+    "template_diversity": {
+      "batch12_unique_template_ids": 100,
+      "batch12_structurally_distinct_from_prior": 30
+    },
+    "evidence_provenance_integrity": {
+      "batch12_all_material_conclusions_traceable": true,
+      "batch12_broken_references": 0
+    },
+    "earlier_batches_modified": false,
+    "documented_legacy_schema_limitations": [
+      "Batch 1 has no explicit outcome field.",
+      "Batch 3 uses domain-oriented case_type values; canonical typology is absent for many legitimate cases.",
+      "Batch 6 embeds evidence modalities and transaction summaries under an evidence object."
+    ]
+  },
+  "gold_qa": {
+    "gold_cases": 15,
+    "focus_distribution": {
+      "graph_entity": 1,
+      "asr_language": 1,
+      "uncertain": 3,
+      "clear_fraud": 4,
+      "open_set_novel": 2,
+      "multimodal_contradiction": 1,
+      "legitimate_hard_negative": 3
+    },
+    "outcome_distribution": {
+      "fraudulent": 9,
+      "uncertain": 3,
+      "legitimate": 3
+    },
+    "all_reproducible": true,
+    "hidden_information_required": 0,
+    "provenance_failures": 0,
+    "counterfactual_failures": 0,
+    "prediction_leakage": 0
+  },
+  "provenance": {
+    "cases_with_provenance": 100,
+    "evidence_ids": 395,
+    "entity_ids": 130,
+    "transaction_ids": 66,
+    "relationship_ids": 145,
+    "broken_references": 0,
+    "all_material_conclusions_traceable": true
+  },
+  "leakage": {
+    "entity_ids": 0,
+    "transaction_ids": 0,
+    "evidence_excerpts": 0
+  },
+  "final_independent_errors": []
+}

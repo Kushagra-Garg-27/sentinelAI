@@ -1,0 +1,139 @@
+SentinelAI synthetic evaluation dataset - Batch 6 profile
+Theme: ASR robustness, multilingual speech, code-switching and noisy evidence
+==============================================================================
+Cases: 100  range SYN_CASE_000451 .. SYN_CASE_000550
+Entities: 484   Relationships: 588   Evidence excerpts: 438
+
+Language:      english=20  hindi=30  hinglish=50
+Label:         fraud=72  indeterminate=14  legitimate=14
+Difficulty:    adversarial=15  difficult=30  easy=20  moderate=35
+ASR severity (paired): adversarial=4  heavy=10  light=10  moderate=17
+
+Primary composition (table totals 105 memberships over 100 cases):
+  asr_paired             35
+  hinglish_codeswitch    20
+  hindi_asr              15
+  english_asr            10
+  legit_noisy            5
+  fragmented_speech      5
+  truncated_call         5
+  number_identifier      5
+  speaker_attribution    5
+
+Fraud typologies:
+  indeterminate                14
+  digital_arrest               7
+  upi_payment                  6
+  kyc_verification             6
+  police_impersonation         6
+  courier_customs              6
+  government_impersonation     5
+  otp_payment                  5
+  job                          5
+  investment_trading           5
+  bank_verification            5
+  identity_document            4
+  loan                         4
+  account_compromise           4
+  utility_service              3
+  legit_insurance_renewal      2
+  legit_municipal_property_tax 2
+  legit_utility_bill_reminder  2
+  legit_courier_delivery_coordination 2
+  legit_hr_onboarding_verification 2
+  legit_bank_complaint_callback 2
+  legit_school_fee_reminder    2
+  other_unknown                1
+
+Flags:
+  paired                                     41
+  asr_materially_affects_interpretation      27
+  graph_linked                               22
+  entity_recognition_difficult               18
+  identifier_recognition_difficult           18
+  ambiguous                                  15
+  behavioral_signal_recognition_difficult    14
+  number_challenge                           13
+  fragmented                                 13
+  speaker_attribution_difficult              12
+  truncated                                  12
+  false_match_trap                           12
+  incomplete_evidence                        12
+  entity_resolution_sensitive                10
+  conflicting_evidence                       10
+  legitimate_noisy                           8
+  asr_obscures_graph_relationship            5
+  graph_relationship_restored                5
+
+Behavioral signals (case-level):
+  suspicious_payment_instruction             62
+  authority_impersonation                    56
+  urgency_fear                               49
+  request_for_money_transfer                 39
+  request_for_sensitive_information          38
+  identity_verification_pressure             28
+  fake_case_or_legal_threat                  28
+  threat_or_coercion                         23
+  secrecy_instruction                        22
+  suspicious_scripted_language               16
+  isolation_from_family_or_authorities       8
+
+Evidence preservation across cited excerpts:
+  preserved              324
+  partially_preserved    90
+  degraded               14
+  lost                   5
+  not_applicable         5
+
+ASR error annotation types observed:
+  insertion                      744
+  deletion                       460
+  punctuation/boundary error     410
+  substitution                   361
+  code-switching error           228
+  segmentation                   154
+  named-entity error             72
+  number error                   54
+  speaker-attribution error      32
+
+Mean token error rate (paired): 0.401
+  adversarial  mean TER 0.741 over 4 cases
+  heavy        mean TER 0.553 over 10 cases
+  light        mean TER 0.214 over 10 cases
+  moderate     mean TER 0.342 over 17 cases
+
+Evidence modalities:
+  transcript/audio cases        98
+  paired clean+noisy            41
+  screenshot/OCR                11
+  transaction metadata          45
+  complaint text                100
+
+Anti-shortcut fraud rates:
+  overall                       0.72
+  language=hindi                0.8
+  language=english              0.75
+  language=hinglish             0.66
+  severity=light                0.9 (n=10)
+  severity=moderate             0.647 (n=17)
+  severity=heavy                0.9 (n=10)
+  severity=adversarial          1.0 (n=4)
+  transaction present           0.911
+  transaction absent            0.564
+  graph linked                  0.591
+  graph absent                  0.756
+
+Gold evaluation candidates:
+  SYN_CASE_000451  hinglish  legitimate     asr_signal_preservation
+  SYN_CASE_000453  hindi     fraud          multilingual_hindi_reasoning
+  SYN_CASE_000454  hinglish  indeterminate  code_switching_reasoning
+  SYN_CASE_000455  hinglish  fraud          number_recognition
+  SYN_CASE_000457  hinglish  fraud          entity_false_match_trap
+  SYN_CASE_000460  hinglish  fraud          fraud_signal_obscured_by_asr
+  SYN_CASE_000462  hindi     fraud          speaker_attribution
+  SYN_CASE_000464  hinglish  fraud          asr_induced_ambiguity
+  SYN_CASE_000473  english   fraud          multimodal_recovery
+  SYN_CASE_000506  hinglish  legitimate     legitimate_noisy_hard_negative
+
+Duplication: exact=0  near-dup flagged=0  semantic flagged=1  asr-pair provenance failures=0 (advisory similarity flags=1)
+Prediction leakage: none

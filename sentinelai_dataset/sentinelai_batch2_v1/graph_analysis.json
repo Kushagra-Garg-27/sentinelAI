@@ -1,0 +1,69 @@
+{
+  "unique_entities": 200,
+  "entity_occurrences": 445,
+  "relationship_count": 796,
+  "connected_components": 9,
+  "usage_buckets": {
+    "isolated": 96,
+    "shared_2_to_5": 62,
+    "large_6_plus": 36,
+    "dormant_zero_case": 6
+  },
+  "usage_percentages_excluding_dormant": {
+    "isolated": 49.5,
+    "shared_2_to_5": 32.0,
+    "large_6_plus": 18.6
+  },
+  "cluster_analysis": {
+    "DEV_CHAIN_TAIL": {
+      "split": "development",
+      "topology": "chain_with_tail",
+      "nature": "fraud",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    },
+    "DEV_BRIDGED_DUAL": {
+      "split": "development",
+      "topology": "two_subcommunities_with_bridge",
+      "nature": "fraud",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    },
+    "DEV_BENIGN_MESH": {
+      "split": "development",
+      "topology": "benign_shared_service_component",
+      "nature": "mixed",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    },
+    "DEV_WEAK_LADDER": {
+      "split": "development",
+      "topology": "weakly_connected_ladder",
+      "nature": "mixed",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    },
+    "VAL_CYCLE_CHORD": {
+      "split": "validation",
+      "topology": "cycle_with_chords",
+      "nature": "mixed",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    },
+    "TEST_BOW_TIE": {
+      "split": "test",
+      "topology": "bow_tie_challenge",
+      "nature": "mixed",
+      "case_count": 12,
+      "largest_connected_subset": 12,
+      "connectivity_recall": 1.0
+    }
+  },
+  "benign_or_incidental_relationships": 67,
+  "weak_or_dormant_relationships": 6
+}

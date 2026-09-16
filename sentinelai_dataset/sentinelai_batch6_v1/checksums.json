@@ -1,0 +1,67 @@
+{
+  "algorithm": "sha256",
+  "file_count": 15,
+  "files": {
+    "README.md": {
+      "sha256": "ba78baee808c9bfcd1c76729cc86262106b253557a4d833862d59fee5c2bc2a8",
+      "bytes": 5025
+    },
+    "batch6_comparison_report.json": {
+      "sha256": "3e64cbf9f0f73c0c698690dc0d97e2e51725631691dd9c467f80bd22cf00502e",
+      "bytes": 18830
+    },
+    "batch6_generation_plan.json": {
+      "sha256": "fa4238ac6c8d4124304e3e665e7343e066b7517ce93a8f75661b7e6564e61955",
+      "bytes": 3762
+    },
+    "cases.jsonl": {
+      "sha256": "c778909cd23451839f9787dceb1c12dc55c737ff6889a75a3e73d4c8264e2cc3",
+      "bytes": 1190263
+    },
+    "dataset_metadata.json": {
+      "sha256": "a02b56ee31969bba3e0be0ad3fdc9482b690120ee1f5a316152764e875c8249c",
+      "bytes": 3430
+    },
+    "duplication_analysis.json": {
+      "sha256": "29043687acc53208ec011ccf8f08db4fadd89d2bacd6f304069757fe0bbcb48b",
+      "bytes": 2276
+    },
+    "entities.jsonl": {
+      "sha256": "2b3b5f5ce0ade0b5ad971e908647e40b9cd5153c448ae4f919f3bf5349d75e04",
+      "bytes": 90564
+    },
+    "evidence_excerpts.jsonl": {
+      "sha256": "b2ede429cbdddb39da4b040a52dd7584ab58dc27ded8344d9b64b0c05d5c292c",
+      "bytes": 298639
+    },
+    "independent_qa.json": {
+      "sha256": "6d38f87e7f15edf9bb461ff70180a9e6d8bf3ebfcccaaf1311b6867f88340f1a",
+      "bytes": 3998
+    },
+    "post_generation_qa.json": {
+      "sha256": "0164bfbd26165b154dcac4f815fa08c15cefda0ab0f7d8735583d4980f561bee",
+      "bytes": 2833
+    },
+    "profile_report.txt": {
+      "sha256": "4c6b18e5936fc52eae4c91a4bea9c0d8e70132fee9f4e48b33644b0660925d79",
+      "bytes": 5433
+    },
+    "quality_report.json": {
+      "sha256": "f3203047cbdc149a25257f8d7d290b7bfe3e27e6dde53d1483f7a102afcea3d1",
+      "bytes": 6064
+    },
+    "relationships.jsonl": {
+      "sha256": "aedabcfa882de32f85e1fcb87e6aaf3d770088c3e89d3fdbec2f21433dabcb82",
+      "bytes": 160304
+    },
+    "taxonomy.json": {
+      "sha256": "12dd5235758f8ddd6e5fa98737bf06a1d925b234f281ced054412bb0497bd873",
+      "bytes": 2775
+    },
+    "validation_report.json": {
+      "sha256": "3a2c0cb8e4544c7eeb050fb1dea29b4466a3ce71bd5e4520824968b3092e0bf0",
+      "bytes": 4030
+    }
+  },
+  "note": "checksums.json itself is excluded from the manifest"
+}

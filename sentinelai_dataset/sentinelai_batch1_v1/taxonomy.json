@@ -1,0 +1,65 @@
+{
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "voice_signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "qualitative_severity": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "difficulty": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "ambiguity": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "pilot_segments": [
+    "obvious",
+    "ambiguous",
+    "graph_linked",
+    "conflicting",
+    "novel",
+    "mixed_general"
+  ],
+  "dataset_splits": [
+    "development",
+    "validation",
+    "test"
+  ],
+  "definitions": {
+    "challenge_test": "Difficult test subset with unseen split-scoped entities and challenging evidence patterns.",
+    "gold_evaluation": "Curated evaluation examples spanning typologies, languages, evidence bundles, and difficulty."
+  }
+}

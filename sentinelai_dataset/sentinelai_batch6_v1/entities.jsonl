@@ -1,0 +1,484 @@
+{"entity_id": "SYN_BANK_06100", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000451"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06101", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000452"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06102", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000453"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06103", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000454"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06104", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000455"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06105", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000456"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06106", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000457"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06107", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000458"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06108", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000459"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06109", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000460"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06110", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000461"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06111", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000462"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06112", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000463"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06113", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000464"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06114", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000465"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06115", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000466"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06116", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000467"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06117", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000468"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06118", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000469"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06119", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000470"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06120", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000471"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06121", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000472"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06122", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000473"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06123", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06124", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000475"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06125", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000476"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06126", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06127", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000478"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06128", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000479"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06129", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000480"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06130", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000481"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06131", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000482"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06132", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000483"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06133", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000484"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06134", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000485"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06135", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000486"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06136", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000487"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06137", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000488"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06138", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000489"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06139", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000490"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06140", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06141", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000492"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06142", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000493"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06143", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06144", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000495"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06145", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000496"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06146", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000497"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06147", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000498"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06148", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000499"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06149", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000500"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06150", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000501"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06151", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000502"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06152", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000503"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06153", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000504"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06154", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000505"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06155", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000506"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06156", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000507"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06157", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000508"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06158", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000509"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06159", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000510"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06160", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000511"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06161", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000512"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06162", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06163", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000514"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06164", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000515"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06165", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000516"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06166", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06167", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000518"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06168", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000519"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06169", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000520"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06170", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000521"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06171", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000522"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06172", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000523"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06173", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000524"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06174", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000525"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06175", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000526"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06176", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000527"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06177", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000528"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06178", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06179", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000530"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06180", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06181", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000532"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06182", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000533"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06183", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000534"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06184", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000535"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06185", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000536"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06186", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000537"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06187", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000538"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06188", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000539"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06189", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000540"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06190", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000541"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06191", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000542"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06192", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000543"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06193", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000544"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06194", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000545"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06195", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000546"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06196", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000547"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06197", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000548"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06198", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000549"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06199", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06632", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000483"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06678", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_BANK_06699", "entity_type": "bank_account", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06100", "entity_type": "device", "case_ids": ["SYN_CASE_000451"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06114", "entity_type": "device", "case_ids": ["SYN_CASE_000465"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06121", "entity_type": "device", "case_ids": ["SYN_CASE_000472"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06123", "entity_type": "device", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06126", "entity_type": "device", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06131", "entity_type": "device", "case_ids": ["SYN_CASE_000482"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06134", "entity_type": "device", "case_ids": ["SYN_CASE_000485"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06135", "entity_type": "device", "case_ids": ["SYN_CASE_000486"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06142", "entity_type": "device", "case_ids": ["SYN_CASE_000493"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06143", "entity_type": "device", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06147", "entity_type": "device", "case_ids": ["SYN_CASE_000498"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06148", "entity_type": "device", "case_ids": ["SYN_CASE_000499"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06152", "entity_type": "device", "case_ids": ["SYN_CASE_000503"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06153", "entity_type": "device", "case_ids": ["SYN_CASE_000504"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06155", "entity_type": "device", "case_ids": ["SYN_CASE_000506"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06158", "entity_type": "device", "case_ids": ["SYN_CASE_000509"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06159", "entity_type": "device", "case_ids": ["SYN_CASE_000510"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06160", "entity_type": "device", "case_ids": ["SYN_CASE_000511"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06162", "entity_type": "device", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06166", "entity_type": "device", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06169", "entity_type": "device", "case_ids": ["SYN_CASE_000520"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06170", "entity_type": "device", "case_ids": ["SYN_CASE_000521"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06177", "entity_type": "device", "case_ids": ["SYN_CASE_000528"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06180", "entity_type": "device", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06181", "entity_type": "device", "case_ids": ["SYN_CASE_000532"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06182", "entity_type": "device", "case_ids": ["SYN_CASE_000533"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06184", "entity_type": "device", "case_ids": ["SYN_CASE_000535"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06197", "entity_type": "device", "case_ids": ["SYN_CASE_000548"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06198", "entity_type": "device", "case_ids": ["SYN_CASE_000549"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DEVICE_06303", "entity_type": "device", "case_ids": ["SYN_CASE_000454", "SYN_CASE_000468", "SYN_CASE_000530"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DEVICE_06306", "entity_type": "device", "case_ids": ["SYN_CASE_000457", "SYN_CASE_000484", "SYN_CASE_000544"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DEVICE_06320", "entity_type": "device", "case_ids": ["SYN_CASE_000471", "SYN_CASE_000473", "SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DEVICE_06328", "entity_type": "device", "case_ids": ["SYN_CASE_000479", "SYN_CASE_000500", "SYN_CASE_000545"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DEVICE_06339", "entity_type": "device", "case_ids": ["SYN_CASE_000490", "SYN_CASE_000492", "SYN_CASE_000546"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DEVICE_06344", "entity_type": "device", "case_ids": ["SYN_CASE_000495", "SYN_CASE_000527", "SYN_CASE_000536", "SYN_CASE_000540", "SYN_CASE_000541", "SYN_CASE_000542", "SYN_CASE_000543"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_DOC_06101", "entity_type": "identity_document", "case_ids": ["SYN_CASE_000452"], "asr_variants": ["s y n d o c zero six one zero one"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DOC_06126", "entity_type": "identity_document", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DOC_06192", "entity_type": "identity_document", "case_ids": ["SYN_CASE_000543"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_DOC_06193", "entity_type": "identity_document", "case_ids": ["SYN_CASE_000544"], "asr_variants": ["s y n d o c zero two one nine three"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06104", "entity_type": "email", "case_ids": ["SYN_CASE_000455"], "asr_variants": ["s y n email zero six seven zero four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06106", "entity_type": "email", "case_ids": ["SYN_CASE_000457"], "asr_variants": ["s y n email zero six one four six"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06114", "entity_type": "email", "case_ids": ["SYN_CASE_000465"], "asr_variants": ["s y n email zero six one seven four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06115", "entity_type": "email", "case_ids": ["SYN_CASE_000466"], "asr_variants": ["s y n email 0 6 1 7 5"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06116", "entity_type": "email", "case_ids": ["SYN_CASE_000467"], "asr_variants": ["s y n email zero six seven one six"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06118", "entity_type": "email", "case_ids": ["SYN_CASE_000469"], "asr_variants": ["s y n email zero six one seven eight"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06124", "entity_type": "email", "case_ids": ["SYN_CASE_000475"], "asr_variants": ["s y n email 0 2 1 2 4"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06138", "entity_type": "email", "case_ids": ["SYN_CASE_000489"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06139", "entity_type": "email", "case_ids": ["SYN_CASE_000490"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06143", "entity_type": "email", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06147", "entity_type": "email", "case_ids": ["SYN_CASE_000498"], "asr_variants": ["s y n email four six one four seven"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06155", "entity_type": "email", "case_ids": ["SYN_CASE_000506"], "asr_variants": ["s y n email zero six one five nine"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06161", "entity_type": "email", "case_ids": ["SYN_CASE_000512"], "asr_variants": ["s y n email 0 6 1 6 7"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06170", "entity_type": "email", "case_ids": ["SYN_CASE_000521"], "asr_variants": ["s y n email 0 6 1 7 4"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06171", "entity_type": "email", "case_ids": ["SYN_CASE_000522"], "asr_variants": ["s y n email 4 6 1 7 1"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06180", "entity_type": "email", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06182", "entity_type": "email", "case_ids": ["SYN_CASE_000533"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_EMAIL_06185", "entity_type": "email", "case_ids": ["SYN_CASE_000536"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06100", "entity_type": "phone", "case_ids": ["SYN_CASE_000451"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06101", "entity_type": "phone", "case_ids": ["SYN_CASE_000452"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06102", "entity_type": "phone", "case_ids": ["SYN_CASE_000453"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06104", "entity_type": "phone", "case_ids": ["SYN_CASE_000455"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06105", "entity_type": "phone", "case_ids": ["SYN_CASE_000456"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06107", "entity_type": "phone", "case_ids": ["SYN_CASE_000458"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06108", "entity_type": "phone", "case_ids": ["SYN_CASE_000459"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06109", "entity_type": "phone", "case_ids": ["SYN_CASE_000460"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06110", "entity_type": "phone", "case_ids": ["SYN_CASE_000461"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06111", "entity_type": "phone", "case_ids": ["SYN_CASE_000462"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06112", "entity_type": "phone", "case_ids": ["SYN_CASE_000463"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06113", "entity_type": "phone", "case_ids": ["SYN_CASE_000464"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06114", "entity_type": "phone", "case_ids": ["SYN_CASE_000465"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06115", "entity_type": "phone", "case_ids": ["SYN_CASE_000466"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06116", "entity_type": "phone", "case_ids": ["SYN_CASE_000467"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06118", "entity_type": "phone", "case_ids": ["SYN_CASE_000469"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06119", "entity_type": "phone", "case_ids": ["SYN_CASE_000470"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06121", "entity_type": "phone", "case_ids": ["SYN_CASE_000472"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06123", "entity_type": "phone", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06124", "entity_type": "phone", "case_ids": ["SYN_CASE_000475"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06125", "entity_type": "phone", "case_ids": ["SYN_CASE_000476"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06126", "entity_type": "phone", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06127", "entity_type": "phone", "case_ids": ["SYN_CASE_000478"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06129", "entity_type": "phone", "case_ids": ["SYN_CASE_000480"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06130", "entity_type": "phone", "case_ids": ["SYN_CASE_000481"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06131", "entity_type": "phone", "case_ids": ["SYN_CASE_000482"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06132", "entity_type": "phone", "case_ids": ["SYN_CASE_000483"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06134", "entity_type": "phone", "case_ids": ["SYN_CASE_000485"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06135", "entity_type": "phone", "case_ids": ["SYN_CASE_000486"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06136", "entity_type": "phone", "case_ids": ["SYN_CASE_000487"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06137", "entity_type": "phone", "case_ids": ["SYN_CASE_000488"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06138", "entity_type": "phone", "case_ids": ["SYN_CASE_000489"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06142", "entity_type": "phone", "case_ids": ["SYN_CASE_000493"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06143", "entity_type": "phone", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06145", "entity_type": "phone", "case_ids": ["SYN_CASE_000496"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06146", "entity_type": "phone", "case_ids": ["SYN_CASE_000497"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06147", "entity_type": "phone", "case_ids": ["SYN_CASE_000498"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06148", "entity_type": "phone", "case_ids": ["SYN_CASE_000499"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06150", "entity_type": "phone", "case_ids": ["SYN_CASE_000501"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06151", "entity_type": "phone", "case_ids": ["SYN_CASE_000502"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06152", "entity_type": "phone", "case_ids": ["SYN_CASE_000503"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06153", "entity_type": "phone", "case_ids": ["SYN_CASE_000504"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06154", "entity_type": "phone", "case_ids": ["SYN_CASE_000505"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06155", "entity_type": "phone", "case_ids": ["SYN_CASE_000506"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06156", "entity_type": "phone", "case_ids": ["SYN_CASE_000507"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06157", "entity_type": "phone", "case_ids": ["SYN_CASE_000508"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06158", "entity_type": "phone", "case_ids": ["SYN_CASE_000509"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06159", "entity_type": "phone", "case_ids": ["SYN_CASE_000510"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06160", "entity_type": "phone", "case_ids": ["SYN_CASE_000511"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06161", "entity_type": "phone", "case_ids": ["SYN_CASE_000512"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06162", "entity_type": "phone", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06163", "entity_type": "phone", "case_ids": ["SYN_CASE_000514"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06164", "entity_type": "phone", "case_ids": ["SYN_CASE_000515"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06165", "entity_type": "phone", "case_ids": ["SYN_CASE_000516"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06166", "entity_type": "phone", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06167", "entity_type": "phone", "case_ids": ["SYN_CASE_000518"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06168", "entity_type": "phone", "case_ids": ["SYN_CASE_000519"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06169", "entity_type": "phone", "case_ids": ["SYN_CASE_000520"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06170", "entity_type": "phone", "case_ids": ["SYN_CASE_000521"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06171", "entity_type": "phone", "case_ids": ["SYN_CASE_000522"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06172", "entity_type": "phone", "case_ids": ["SYN_CASE_000523"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06173", "entity_type": "phone", "case_ids": ["SYN_CASE_000524"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06174", "entity_type": "phone", "case_ids": ["SYN_CASE_000525"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06175", "entity_type": "phone", "case_ids": ["SYN_CASE_000526"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06177", "entity_type": "phone", "case_ids": ["SYN_CASE_000528"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06178", "entity_type": "phone", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06180", "entity_type": "phone", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06181", "entity_type": "phone", "case_ids": ["SYN_CASE_000532"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06182", "entity_type": "phone", "case_ids": ["SYN_CASE_000533"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06183", "entity_type": "phone", "case_ids": ["SYN_CASE_000534"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06184", "entity_type": "phone", "case_ids": ["SYN_CASE_000535"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06186", "entity_type": "phone", "case_ids": ["SYN_CASE_000537"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06187", "entity_type": "phone", "case_ids": ["SYN_CASE_000538"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06188", "entity_type": "phone", "case_ids": ["SYN_CASE_000539"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06196", "entity_type": "phone", "case_ids": ["SYN_CASE_000547"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06197", "entity_type": "phone", "case_ids": ["SYN_CASE_000548"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06198", "entity_type": "phone", "case_ids": ["SYN_CASE_000549"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06199", "entity_type": "phone", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_PHONE_06303", "entity_type": "phone", "case_ids": ["SYN_CASE_000454", "SYN_CASE_000468", "SYN_CASE_000530"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_PHONE_06306", "entity_type": "phone", "case_ids": ["SYN_CASE_000457", "SYN_CASE_000484", "SYN_CASE_000544"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_PHONE_06320", "entity_type": "phone", "case_ids": ["SYN_CASE_000471", "SYN_CASE_000473", "SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_PHONE_06328", "entity_type": "phone", "case_ids": ["SYN_CASE_000479", "SYN_CASE_000500", "SYN_CASE_000545"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_PHONE_06339", "entity_type": "phone", "case_ids": ["SYN_CASE_000490", "SYN_CASE_000492", "SYN_CASE_000546"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_PHONE_06344", "entity_type": "phone", "case_ids": ["SYN_CASE_000495", "SYN_CASE_000527", "SYN_CASE_000536", "SYN_CASE_000540", "SYN_CASE_000541", "SYN_CASE_000542", "SYN_CASE_000543"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_REF_06100", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000451"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06101", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000452"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06102", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000453"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06103", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000454"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06104", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000455"], "asr_variants": ["s y n r e f 06144"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06105", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000456"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06106", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000457"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06107", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000458"], "asr_variants": ["s y n r e f zero six one zero one"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06108", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000459"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06109", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000460"], "asr_variants": ["s y n r e f 46109"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06110", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000461"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06111", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000462"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06112", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000463"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06113", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000464"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06114", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000465"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06115", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000466"], "asr_variants": ["s y n r e f zero two one one five"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06116", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000467"], "asr_variants": ["s y n r e f 02116"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06117", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000468"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06118", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000469"], "asr_variants": ["s y n r e f zero six seven one eight"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06119", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000470"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06120", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000471"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06121", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000472"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06122", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000473"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06123", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06124", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000475"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06125", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000476"], "asr_variants": ["s y n r e f 0 6 7 2 5"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06126", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06127", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000478"], "asr_variants": ["s y n r e f 0 6 1 2 7"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06128", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000479"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06129", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000480"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06130", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000481"], "asr_variants": ["s y n r e f zero six seven three zero"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06131", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000482"], "asr_variants": ["s y n r e f zero six one three seven"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06132", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000483"], "asr_variants": ["s y n r e f 0 6 7 3 2"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06133", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000484"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06134", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000485"], "asr_variants": ["s y n r e f zero six one three four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06135", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000486"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06136", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000487"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06137", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000488"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06138", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000489"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06139", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000490"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06140", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06141", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000492"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06142", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000493"], "asr_variants": ["s y n r e f zero six seven four two"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06143", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06144", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000495"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06145", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000496"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06146", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000497"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06147", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000498"], "asr_variants": ["s y n r e f 4 6 1 4 7"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06148", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000499"], "asr_variants": ["s y n r e f zero two one four eight"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06149", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000500"], "asr_variants": ["s y n r e f zero six one four nine"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06150", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000501"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06151", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000502"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06152", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000503"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06153", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000504"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06154", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000505"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06155", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000506"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06156", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000507"], "asr_variants": ["s y n r e f four six one five six"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06157", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000508"], "asr_variants": ["s y n r e f zero two one five seven"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06158", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000509"], "asr_variants": ["s y n r e f zero two one five eight"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06159", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000510"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06160", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000511"], "asr_variants": ["s y n r e f 0 6 1 6 0"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06161", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000512"], "asr_variants": ["s y n r e f 0 6 7 6 1", "s y n r e f 0 2 1 6 1"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06162", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06163", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000514"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06164", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000515"], "asr_variants": ["s y n r e f zero six one two four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06165", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000516"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06166", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06167", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000518"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06168", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000519"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06169", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000520"], "asr_variants": ["s y n r e f zero six one six nine"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06170", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000521"], "asr_variants": ["s y n r e f 0 6 1 1 0"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06171", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000522"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06172", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000523"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06173", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000524"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06174", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000525"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06175", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000526"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06176", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000527"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06177", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000528"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06178", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06179", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000530"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06180", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06181", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000532"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06182", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000533"], "asr_variants": ["s y n r e f zero six one three two"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06183", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000534"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06184", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000535"], "asr_variants": ["s y n r e f zero six one three four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06185", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000536"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06186", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000537"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06187", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000538"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06188", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000539"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06189", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000540"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06190", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000541"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06191", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000542"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06192", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000543"], "asr_variants": ["s y n r e f 4 6 1 9 2"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06193", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000544"], "asr_variants": ["s y n r e f zero six one nine three"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06194", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000545"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06195", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000546"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06196", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000547"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06197", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000548"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06198", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000549"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_REF_06199", "entity_type": "claimed_case_reference", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06101", "entity_type": "transaction", "case_ids": ["SYN_CASE_000452"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06102", "entity_type": "transaction", "case_ids": ["SYN_CASE_000453"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06104", "entity_type": "transaction", "case_ids": ["SYN_CASE_000455"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06106", "entity_type": "transaction", "case_ids": ["SYN_CASE_000457"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06108", "entity_type": "transaction", "case_ids": ["SYN_CASE_000459"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06109", "entity_type": "transaction", "case_ids": ["SYN_CASE_000460"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06110", "entity_type": "transaction", "case_ids": ["SYN_CASE_000461"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06111", "entity_type": "transaction", "case_ids": ["SYN_CASE_000462"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06113", "entity_type": "transaction", "case_ids": ["SYN_CASE_000464"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06114", "entity_type": "transaction", "case_ids": ["SYN_CASE_000465"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06117", "entity_type": "transaction", "case_ids": ["SYN_CASE_000468"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06119", "entity_type": "transaction", "case_ids": ["SYN_CASE_000470"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06122", "entity_type": "transaction", "case_ids": ["SYN_CASE_000473"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06123", "entity_type": "transaction", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06129", "entity_type": "transaction", "case_ids": ["SYN_CASE_000480"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06130", "entity_type": "transaction", "case_ids": ["SYN_CASE_000481"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06132", "entity_type": "transaction", "case_ids": ["SYN_CASE_000483"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06133", "entity_type": "transaction", "case_ids": ["SYN_CASE_000484"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06134", "entity_type": "transaction", "case_ids": ["SYN_CASE_000485"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06136", "entity_type": "transaction", "case_ids": ["SYN_CASE_000487"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06140", "entity_type": "transaction", "case_ids": ["SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06141", "entity_type": "transaction", "case_ids": ["SYN_CASE_000492"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06143", "entity_type": "transaction", "case_ids": ["SYN_CASE_000494"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06145", "entity_type": "transaction", "case_ids": ["SYN_CASE_000496"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06147", "entity_type": "transaction", "case_ids": ["SYN_CASE_000498"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06148", "entity_type": "transaction", "case_ids": ["SYN_CASE_000499"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06150", "entity_type": "transaction", "case_ids": ["SYN_CASE_000501"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06157", "entity_type": "transaction", "case_ids": ["SYN_CASE_000508"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06158", "entity_type": "transaction", "case_ids": ["SYN_CASE_000509"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06160", "entity_type": "transaction", "case_ids": ["SYN_CASE_000511"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06162", "entity_type": "transaction", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06166", "entity_type": "transaction", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06167", "entity_type": "transaction", "case_ids": ["SYN_CASE_000518"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06168", "entity_type": "transaction", "case_ids": ["SYN_CASE_000519"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06171", "entity_type": "transaction", "case_ids": ["SYN_CASE_000522"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06172", "entity_type": "transaction", "case_ids": ["SYN_CASE_000523"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06173", "entity_type": "transaction", "case_ids": ["SYN_CASE_000524"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06177", "entity_type": "transaction", "case_ids": ["SYN_CASE_000528"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06178", "entity_type": "transaction", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06180", "entity_type": "transaction", "case_ids": ["SYN_CASE_000531"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06185", "entity_type": "transaction", "case_ids": ["SYN_CASE_000536"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06186", "entity_type": "transaction", "case_ids": ["SYN_CASE_000537"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06192", "entity_type": "transaction", "case_ids": ["SYN_CASE_000543"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06196", "entity_type": "transaction", "case_ids": ["SYN_CASE_000547"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_TXN_06199", "entity_type": "transaction", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06100", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000451"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06101", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000452"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06102", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000453"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06104", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000455"], "asr_variants": ["s y n u p i 06704"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06105", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000456"], "asr_variants": ["s y n u p i zero six one zero nine"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06107", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000458"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06108", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000459"], "asr_variants": ["s y n u p i 4 6 1 0 8"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06109", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000460"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06110", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000461"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06111", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000462"], "asr_variants": ["s y n u p i 0 6 1 7 1"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06112", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000463"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06113", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000464"], "asr_variants": ["s y n u p i zero six one one three"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06115", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000466"], "asr_variants": ["s y n u p i 0 2 1 1 5"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06117", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000468"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06119", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000470"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06120", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000471"], "asr_variants": ["s y n u p i four six one two zero"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06121", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000472"], "asr_variants": ["s y n u p i 02121"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06122", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000473"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06123", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000474"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06125", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000476"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06126", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000477"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06127", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000478"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06129", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000480"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06130", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000481"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06131", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000482"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06132", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000483"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06134", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000485"], "asr_variants": ["s y n u p i zero six one three zero"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06135", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000486"], "asr_variants": ["s y n u p i four six one three five"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06136", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000487"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06137", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000488"], "asr_variants": ["s y n u p i 06137"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06142", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000493"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06143", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000494"], "asr_variants": ["s y n u p i zero six seven four three", "s y n u p i 0 6 1 0 3"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06144", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000495"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06145", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000496"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06146", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000497"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06147", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000498"], "asr_variants": ["s y n u p i four six one four seven"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06148", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000499"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06150", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000501"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06151", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000502"], "asr_variants": ["s y n u p i 0 6 1 9 1"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06152", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000503"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06153", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000504"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06154", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000505"], "asr_variants": ["s y n u p i zero six one five four"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06156", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000507"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06157", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000508"], "asr_variants": ["s y n u p i 06197"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06158", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000509"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06159", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000510"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06160", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000511"], "asr_variants": ["s y n u p i zero six one six zero"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06162", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000513"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06163", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000514"], "asr_variants": ["s y n u p i 0 6 1 6 3"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06164", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000515"], "asr_variants": ["s y n u p i 0 6 1 6 4"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06165", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000516"], "asr_variants": ["s y n u p i 06169"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06166", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000517"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06167", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000518"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06168", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000519"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06169", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000520"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06172", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000523"], "asr_variants": ["s y n u p i zero six one seven two"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06173", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000524"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06174", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000525"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06175", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000526"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06176", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000527"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06177", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000528"], "asr_variants": ["s y n u p i zero two one seven seven"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06178", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000529"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06181", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000532"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06182", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000533"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06183", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000534"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06184", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000535"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06185", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000536"], "asr_variants": ["s y n u p i zero six one three five", "s y n u p i 0 6 1 8 9"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06186", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000537"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06187", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000538"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06188", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000539"], "asr_variants": ["s y n u p i 0 6 1 3 8"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06189", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000540"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06192", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000543"], "asr_variants": ["s y n u p i four six one nine two"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06195", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000546"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06196", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000547"], "asr_variants": ["s y n u p i 46196"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06197", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000548"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06198", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000549"], "asr_variants": ["s y n u p i zero six one nine three"], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06199", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000550"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06303", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000454", "SYN_CASE_000530"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_UPI_06306", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000484", "SYN_CASE_000544"], "asr_variants": ["s y n u p i zero six three four six"], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_UPI_06320", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000491"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06328", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000479", "SYN_CASE_000500", "SYN_CASE_000545"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_UPI_06339", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000492"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06344", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000541", "SYN_CASE_000542"], "asr_variants": [], "attributes": {}, "notes": [], "shared_across_cases": true}
+{"entity_id": "SYN_UPI_06421", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000469"], "asr_variants": [], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06427; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06427 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06427", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000489"], "asr_variants": ["s y n u p i zero six four six seven"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06421; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06421 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06431", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000506"], "asr_variants": [], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06437; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06437 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06437", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000457"], "asr_variants": [], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06431; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06431 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06441", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000490"], "asr_variants": ["s y n u p i zero six four zero one", "s y n u p i 0 6 0 4 1"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06447; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06447 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06447", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000512"], "asr_variants": [], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06441; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06441 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06451", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000521"], "asr_variants": ["s y n u p i 02451", "s y n u p i 46451"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06457; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06457 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06457", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000465"], "asr_variants": ["s y n u p i zero two four five seven"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06451; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06451 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06461", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000522"], "asr_variants": ["s y n u p i 02461", "s y n u p i zero six zero six one"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06467; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06467 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06467", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000475"], "asr_variants": ["s y n u p i zero six zero six seven"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06461; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06461 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06471", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000531"], "asr_variants": ["s y n u p i zero six four seven seven", "s y n u p i 4 6 4 7 1"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06477; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06477 exists in this batch; do not merge"], "shared_across_cases": false}
+{"entity_id": "SYN_UPI_06477", "entity_type": "upi_handle", "case_ids": ["SYN_CASE_000467"], "asr_variants": ["s y n u p i 0 6 4 1 7"], "attributes": {}, "notes": ["near-duplicate of SYN_UPI_06471; differs in the final digit (false-match trap)", "near-duplicate sibling SYN_UPI_06471 exists in this batch; do not merge"], "shared_across_cases": false}

@@ -1,0 +1,13 @@
+{
+  "dataset_name": "SentinelAI Synthetic Fraud Dataset — Batch 12 Final Challenge Set",
+  "version": "1.0-batch12",
+  "synthetic": true,
+  "total_cases": 100,
+  "case_id_range": [
+    "SYN_CASE_001051",
+    "SYN_CASE_001150"
+  ],
+  "master_dataset_size": 1150,
+  "validation_status": "passed",
+  "contains_real_identifiers": false
+}

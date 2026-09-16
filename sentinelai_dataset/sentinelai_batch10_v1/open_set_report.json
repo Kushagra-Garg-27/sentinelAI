@@ -1,0 +1,17 @@
+{
+  "status_distribution": {
+    "known_unusual": 40,
+    "novel": 35,
+    "mixed": 10,
+    "uncertain": 15
+  },
+  "known_unusual": 25,
+  "novel_fraud": 25,
+  "benign_unusual": 15,
+  "uncertain": 15,
+  "mixed": 10,
+  "novel_legitimate": 10,
+  "other_or_unknown_usage": 50,
+  "anti_forced_classification_passed": 100,
+  "constraint_resolution": "Exact primary composition necessarily yields 60 fraudulent, 25 legitimate, and 15 uncertain cases; this preserves the requested 25 legitimate controls and 15 genuinely uncertain cases rather than relabeling them to force the approximate fraud target."
+}

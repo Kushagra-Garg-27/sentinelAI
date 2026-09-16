@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000951",
+      "SYN_CASE_001050"
+    ],
+    "composition": {
+      "incomplete_missing_modality": 15,
+      "conflicting_modality": 25,
+      "corroborating_multimodal": 20,
+      "complementary_evidence": 20,
+      "multimodal_legitimate_hard_negative": 10,
+      "misleading_low_reliability": 10
+    },
+    "outcomes": {
+      "uncertain": 14,
+      "fraudulent": 65,
+      "legitimate": 21
+    },
+    "languages": {
+      "hinglish": 50,
+      "hi": 30,
+      "en": 20
+    },
+    "difficulty": {
+      "difficult": 40,
+      "moderate": 20,
+      "adversarial": 30,
+      "easy": 10
+    },
+    "typologies": {
+      "digital_arrest": 5,
+      "upi_payment_scam": 12,
+      "otp_or_payment_scam": 14,
+      "other_or_unknown": 6,
+      "courier_customs_scam": 8,
+      "identity_document_scam": 11,
+      "bank_account_verification": 7,
+      "utility_bill_or_service_scam": 5,
+      "job_scam": 6,
+      "cbi_or_government_impersonation": 5,
+      "loan_scam": 6,
+      "account_compromise": 4,
+      "kyc_verification": 4,
+      "police_impersonation": 5,
+      "investment_or_trading_scam": 2
+    },
+    "modality_combinations": {
+      "complaint_text+audio+transaction+screenshot+graph": 3,
+      "complaint_text+audio+transaction": 30,
+      "complaint_text": 7,
+      "complaint_text+audio": 21,
+      "complaint_text+audio+transaction+screenshot": 6,
+      "complaint_text+audio+transaction+graph": 8,
+      "complaint_text+transaction": 6,
+      "complaint_text+audio+graph": 7,
+      "complaint_text+transaction+screenshot": 3,
+      "complaint_text+transaction+graph": 2,
+      "complaint_text+audio+screenshot": 5,
+      "complaint_text+screenshot+graph": 1,
+      "complaint_text+graph": 1
+    },
+    "corroboration": 20,
+    "conflict": 25,
+    "complementary": 20,
+    "incomplete": 15,
+    "misleading": 10,
+    "legitimate_hard_negative": 10,
+    "reliability_conflicts": 12,
+    "graph_linked": 22,
+    "entity_resolution": 11,
+    "transaction_cases": 58,
+    "screenshot_ocr": 18,
+    "audio": 80,
+    "noisy": 12,
+    "clean_noisy_pairs": 5,
+    "gold": 10,
+    "counterfactual": 30,
+    "evidence_recovery": 10,
+    "contradiction_as_evidence": 5,
+    "prior_cases_compared": 950,
+    "prior_entity_reuse": 0,
+    "prior_transaction_reuse": 0,
+    "copied_evidence": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "prediction_leakage": 0,
+    "provenance_errors": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0,
+    "cross_batch_flags": 0
+  }
+}

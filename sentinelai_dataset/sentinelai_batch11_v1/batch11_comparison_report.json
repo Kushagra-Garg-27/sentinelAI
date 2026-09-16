@@ -1,0 +1,280 @@
+{
+  "prior_cases_compared": 950,
+  "prior_batch_availability": [
+    {
+      "batch": "batch1",
+      "available": true,
+      "cases": 50
+    },
+    {
+      "batch": "batch2",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch3",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch4",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch5",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch6",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch7",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch8",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch9",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch10",
+      "available": true,
+      "cases": 100
+    }
+  ],
+  "all_batches_1_to_10_available": true,
+  "batch11_statistics": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000951",
+      "SYN_CASE_001050"
+    ],
+    "composition": {
+      "incomplete_missing_modality": 15,
+      "conflicting_modality": 25,
+      "corroborating_multimodal": 20,
+      "complementary_evidence": 20,
+      "multimodal_legitimate_hard_negative": 10,
+      "misleading_low_reliability": 10
+    },
+    "outcomes": {
+      "uncertain": 14,
+      "fraudulent": 65,
+      "legitimate": 21
+    },
+    "languages": {
+      "hinglish": 50,
+      "hi": 30,
+      "en": 20
+    },
+    "difficulty": {
+      "difficult": 40,
+      "moderate": 20,
+      "adversarial": 30,
+      "easy": 10
+    },
+    "typologies": {
+      "digital_arrest": 5,
+      "upi_payment_scam": 12,
+      "otp_or_payment_scam": 14,
+      "other_or_unknown": 6,
+      "courier_customs_scam": 8,
+      "identity_document_scam": 11,
+      "bank_account_verification": 7,
+      "utility_bill_or_service_scam": 5,
+      "job_scam": 6,
+      "cbi_or_government_impersonation": 5,
+      "loan_scam": 6,
+      "account_compromise": 4,
+      "kyc_verification": 4,
+      "police_impersonation": 5,
+      "investment_or_trading_scam": 2
+    },
+    "modality_combinations": {
+      "complaint_text+audio+transaction+screenshot+graph": 3,
+      "complaint_text+audio+transaction": 30,
+      "complaint_text": 7,
+      "complaint_text+audio": 21,
+      "complaint_text+audio+transaction+screenshot": 6,
+      "complaint_text+audio+transaction+graph": 8,
+      "complaint_text+transaction": 6,
+      "complaint_text+audio+graph": 7,
+      "complaint_text+transaction+screenshot": 3,
+      "complaint_text+transaction+graph": 2,
+      "complaint_text+audio+screenshot": 5,
+      "complaint_text+screenshot+graph": 1,
+      "complaint_text+graph": 1
+    },
+    "corroboration": 20,
+    "conflict": 25,
+    "complementary": 20,
+    "incomplete": 15,
+    "misleading": 10,
+    "legitimate_hard_negative": 10,
+    "reliability_conflicts": 12,
+    "graph_linked": 22,
+    "entity_resolution": 11,
+    "transaction_cases": 58,
+    "screenshot_ocr": 18,
+    "audio": 80,
+    "noisy": 12,
+    "clean_noisy_pairs": 5,
+    "gold": 10,
+    "counterfactual": 30,
+    "evidence_recovery": 10,
+    "contradiction_as_evidence": 5,
+    "prior_cases_compared": 950,
+    "prior_entity_reuse": 0,
+    "prior_transaction_reuse": 0,
+    "copied_evidence": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "prediction_leakage": 0,
+    "provenance_errors": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0,
+    "cross_batch_flags": 0
+  },
+  "modality_distribution": {
+    "complaint_text": 100,
+    "audio": 80,
+    "transaction": 58,
+    "screenshot": 18
+  },
+  "conflict_distribution": {
+    "complaint_vs_transcript": 6,
+    "transcript_vs_transaction": 5,
+    "transcript_vs_ocr": 4,
+    "complaint_vs_transaction": 4,
+    "ocr_vs_transaction": 4,
+    "graph_vs_case_evidence": 4,
+    "transcript_vs_graph": 4,
+    "complaint_vs_ocr": 4
+  },
+  "corroboration_distribution": 20,
+  "complementarity_distribution": 20,
+  "language_distribution": {
+    "hinglish": 50,
+    "hi": 30,
+    "en": 20
+  },
+  "typology_distribution": {
+    "digital_arrest": 5,
+    "upi_payment_scam": 12,
+    "otp_or_payment_scam": 14,
+    "other_or_unknown": 6,
+    "courier_customs_scam": 8,
+    "identity_document_scam": 11,
+    "bank_account_verification": 7,
+    "utility_bill_or_service_scam": 5,
+    "job_scam": 6,
+    "cbi_or_government_impersonation": 5,
+    "loan_scam": 6,
+    "account_compromise": 4,
+    "kyc_verification": 4,
+    "police_impersonation": 5,
+    "investment_or_trading_scam": 2
+  },
+  "signal_distribution": {
+    "authority_impersonation": 3,
+    "urgency_fear": 11,
+    "threat_or_coercion": 11,
+    "secrecy_instruction": 8,
+    "request_for_sensitive_information": 11,
+    "request_for_money_transfer": 10,
+    "suspicious_payment_instruction": 10,
+    "identity_verification_pressure": 11,
+    "isolation_from_family_or_authorities": 8,
+    "fake_case_or_legal_threat": 3,
+    "suspicious_scripted_language": 25
+  },
+  "graph_statistics": {
+    "unique_entities": 136,
+    "relationships": 152,
+    "fraud_graph_cases": 14,
+    "legitimate_graph_cases": 3,
+    "uncertain_graph_cases": 5
+  },
+  "entity_resolution_statistics": {
+    "same_entity": 4,
+    "different_entities": 4,
+    "unresolved": 3
+  },
+  "duplication": {
+    "exact_duplicates": 0,
+    "within_batch_max_5gram_jaccard": 0.75,
+    "near_duplicates_at_or_above_0_85": [],
+    "prior_cases_compared": 950,
+    "prior_batch_availability": [
+      {
+        "batch": "batch1",
+        "available": true,
+        "cases": 50
+      },
+      {
+        "batch": "batch2",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch3",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch4",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch5",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch6",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch7",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch8",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch9",
+        "available": true,
+        "cases": 100
+      },
+      {
+        "batch": "batch10",
+        "available": true,
+        "cases": 100
+      }
+    ],
+    "cross_batch_pairs_at_or_above_0_70": []
+  },
+  "leakage": {
+    "entity_ids": 0,
+    "transaction_ids": 0,
+    "evidence_excerpts": 0,
+    "cross_split_entities": 0,
+    "cross_split_relationships": 0
+  },
+  "stop_condition": "Batch 11 only; Batch 12 not generated."
+}

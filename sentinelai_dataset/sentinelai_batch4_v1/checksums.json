@@ -1,0 +1,20 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "cases.jsonl": "2aed7189c17097ac0cddcfbcc9f25464c9490d5ee9a27d20fea4f62fdb52e1da",
+    "entities.jsonl": "8ac80aa8647e5244bcd4a1990111ba54f9bb30a52a1aaef8d1543fdbc7ab8744",
+    "relationships.jsonl": "0bc20b6835a72d3dc27023c0b3d2288a356d7809f6554dcb7bbbcb87bd7eb2c8",
+    "evidence_excerpts.jsonl": "e45e8eeb2277d26a1628816578101e80a347a57b74d2a1289c778d50bcdd9ae6",
+    "dataset_metadata.json": "ecea6969f4a69481f657dea106619e92d4361006640f140dc47e329375c6f4f3",
+    "taxonomy.json": "95c565f214954caaad66a0ecf55e57d87093af2181209b88071de16dc4a51f24",
+    "batch4_generation_plan.json": "8b929a54e9c26e654f46dd63ee7d16e1f5e13643da9a6a12e0dcb1e9c282dc86",
+    "batch4_comparison_report.json": "ac5e977f1a0320a0882b87306d0d638dddb66557e18ea09917d0fb85385d55ea",
+    "duplication_analysis.json": "ff1f411f2b7c6ad88eb48000cfbbd3057ccdd3ae275cfa0a4a1430cfd2a8978c",
+    "quality_report.json": "b142967d42c15c07e67a4382f2233e818d1c402afd0ca23821de250aa1e727d3",
+    "validation_report.json": "2d1e602fad27b22a2c7b9f4a72ed49701e52294037c88caca98da1e325ea6a2e",
+    "independent_qa.json": "e841d58a430eb16f90792fe58ed077bf9df45e26a8c15ceed2f3220f1d54a9a9",
+    "README.md": "ebf037c6a70af4a0c2c50c1a25cb0160e260c9d36cb29538abe4d5be82f147e3",
+    "profile_report.txt": "ac53df1f1354bc0048d00326da1218d59b9b172a7e92f8aff3699d48d5227795",
+    "post_generation_qa.json": "7af93b4d708d459ca5dedc33cd0ab8541e5e96b076207ad7fe07b5c5888d31c7"
+  }
+}

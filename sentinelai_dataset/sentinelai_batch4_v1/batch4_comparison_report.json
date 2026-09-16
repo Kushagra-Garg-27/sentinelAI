@@ -1,0 +1,59 @@
+{
+  "prior_cases_compared": 250,
+  "category_distribution": {
+    "digital_arrest": 30,
+    "police_impersonation": 20,
+    "cbi_or_government_impersonation": 20,
+    "related_authority_service_scam": 15,
+    "ambiguous_authority_interaction": 10,
+    "legitimate_authority_service_interaction": 5
+  },
+  "language_distribution": {
+    "hinglish": 50,
+    "en": 20,
+    "hi": 30
+  },
+  "signal_distribution": {
+    "authority_impersonation": 69,
+    "urgency_fear": 24,
+    "threat_or_coercion": 42,
+    "secrecy_instruction": 29,
+    "request_for_sensitive_information": 30,
+    "request_for_money_transfer": 30,
+    "suspicious_payment_instruction": 30,
+    "identity_verification_pressure": 30,
+    "isolation_from_family_or_authorities": 12,
+    "fake_case_or_legal_threat": 42,
+    "suspicious_scripted_language": 19
+  },
+  "evidence_distribution": {
+    "complaint_text": 100,
+    "audio": 80,
+    "screenshot": 12,
+    "transaction": 31
+  },
+  "graph_pattern_distribution": {
+    "gradual_escalation": 9,
+    "immediate_intimidation": 9,
+    "multi_person_escalation": 9,
+    "documentation_deception": 9,
+    "nonfinancial_first_stage": 8,
+    "authority_backed_payment": 8,
+    "remote_custody": 8,
+    "victim_refusal": 8,
+    "partial_evidence": 8,
+    "conflicting_workflow": 8,
+    "voice_note_followup": 8,
+    "callback_after_portal_search": 8
+  },
+  "exact_duplicates": 0,
+  "near_duplicates": [],
+  "cross_batch_semantic_flags": [],
+  "repeated_entity_identifiers": [],
+  "differences": [
+    "Batch 4 concentrates on authority impersonation and digital-arrest behavior; Batch 3 concentrated on legitimate false-positive resistance.",
+    "Batch 4 restores high authority, coercion, fake-case, isolation, and payment-signal coverage while retaining five legitimate and ten uncertain authority interactions.",
+    "Batch 4 uses twelve progression families, twenty graph-linked cases, fifteen incomplete cases, and ten novel combinations."
+  ],
+  "stop_condition": "Batch 4 only; Batch 5 not generated."
+}

@@ -1,0 +1,50 @@
+{
+  "primary_scenarios": {
+    "genuine_ambiguity_insufficient_evidence": 25,
+    "conflicting_evidence": 25,
+    "fraud_with_strong_counter_evidence": 15,
+    "legitimate_with_suspicious_evidence": 15,
+    "incomplete_incident_reconstruction": 10,
+    "evidence_source_disagreement": 10
+  },
+  "outcomes": [
+    "fraudulent",
+    "legitimate",
+    "uncertain"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "conflict_types": [
+    "transcript_vs_complaint",
+    "transcript_vs_transaction",
+    "transcript_vs_screenshot",
+    "ocr_vs_structured_metadata",
+    "graph_vs_current_incident",
+    "asr_vs_clean_reference",
+    "victim_interpretation_vs_evidence"
+  ],
+  "evidence_status": [
+    "known",
+    "likely",
+    "uncertain",
+    "contradicted",
+    "should_not_infer"
+  ],
+  "difficulty": [
+    "easy",
+    "moderate",
+    "difficult",
+    "adversarial"
+  ]
+}

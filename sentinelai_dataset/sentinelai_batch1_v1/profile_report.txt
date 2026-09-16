@@ -1,0 +1,37 @@
+## /data/raw/sentinelai_pilot_cases.jsonl
+
+- Shape: 50 rows x 23 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, scammer_profile, complaint_text, ground_truth
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 50 | top: SYN_CASE_000001 (1), SYN_CASE_000002 (1), SYN_CASE_000003 (1), SYN_CASE_000004 (1), SYN_CASE_000005 (1) |
+| pilot_segment | text | 100% | 6 | top: obvious (10), ambiguous (10), graph_linked (10), mixed_general (10), conflicting (5) |
+| case_type | text | 100% | 15 | top: other_or_unknown (6), police_impersonation (4), cbi_or_government_impersonation (4), kyc_verification (4), bank_account_verification (4) |
+| language | text | 100% | 3 | top: ["hi", "en"] (25), ["hi"] (15), ["en"] (10) |
+| language_style | text | 100% | 3 | top: hinglish (25), hi (15), en (10) |
+| dataset_split | text | 100% | 3 | top: development (35), validation (8), test (7) |
+| challenge_test | number | 100% | 2 | 0 → 1, mean 0.08 |
+| gold_evaluation | number | 100% | 2 | 0 → 1, mean 0.2 |
+| victim_profile | text | 100% | 10 | top: {"behavior": "initially_skeptical", "typ (5), {"behavior": "trusting_but_consults_fami (5), {"behavior": "anxious_and_questioning",  (5), {"behavior": "time_pressured", "type": " (5), {"behavior": "confused", "type": "first_ (5) |
+| scammer_profile | text | 100% | 50 | top: {"fictional": true, "name": "Aarav Nanda (1), {"fictional": true, "name": "Meera Vohra (1), {"fictional": true, "name": "Kabir Sethi (1), {"fictional": true, "name": "Naina Raval (1), {"fictional": true, "name": "Vihaan Dutt (1) |
+| evidence_type | text | 100% | 6 | top: ["complaint_text", "audio", "transaction (27), ["complaint_text", "audio"] (9), ["complaint_text", "transaction"] (6), ["complaint_text", "transaction", "scree (4), ["complaint_text"] (4) |
+| complaint_text | text | 100% | 50 | top: मामला 1: कॉल में a parcel and account al (1), Case 2: the call concerned a fabricated  (1), Case 3: call mein a fabricated governmen (1), मामला 4: कॉल में an expiring wallet KYC  (1), Case 5: the call concerned a supposedly  (1) |
+| transcript | text | 72% | 36 | top: SCAMMER: आपके पहचान विवरण से जुड़ी शिकाय (2), SCAMMER: Aapke details wala parcel custo (2), SCAMMER: Regular bill nahi, ledger adjus (2), SCAMMER: Account profile par beneficiary (2), SCAMMER: Local coordinator ne one-day ca (2) |
+| transaction_data | text | 74% | 37 | top: [{"amount": 1, "currency": "INR", "desti (8), [{"amount": 1250, "currency": "INR", "de (4), [{"amount": 2999, "currency": "INR", "de (4), [{"amount": 14500, "currency": "INR", "d (3), [{"amount": 88000, "currency": "INR", "d (3) |
+| screenshot_data | text | 24% | 12 | top: [{"mock_only": true, "ocr_expected_entit (12) |
+| entities | text | 100% | 48 | top: [{"role": "shared_campaign_contact", "ty (40), [{"role": "reported_contact", "type": "p (10) |
+| ground_truth | text | 100% | 50 | top: {"qualitative_severity": "high", "signal (20), {"qualitative_severity": "critical", "si (10), {"qualitative_severity": "low", "signals (10), {"qualitative_severity": "medium", "sign (10) |
+| graph_expectations | text | 100% | 7 | top: {"expected_cluster": null, "graph_depend (26), {"expected_cluster": "SYN_CLUSTER_0001", (6), {"expected_cluster": "SYN_CLUSTER_0002", (4), {"expected_cluster": "SYN_CLUSTER_0003", (4), {"expected_cluster": "SYN_CLUSTER_0004", (4) |
+| difficulty | text | 100% | 3 | top: hard (20), medium (20), easy (10) |
+| ambiguity | text | 100% | 3 | top: high (20), medium (20), low (10) |
+| intentional_conflict | number | 100% | 2 | 0 → 1, mean 0.1 |
+| notes_for_evaluator | text | 100% | 6 | top: Smoke-test case with multiple independen (10), False-positive-like or incomplete case;  (10), Text may be less decisive than repeated  (10), Representative fraud case with a non-uni (10), Signals intentionally disagree or contex (5) |
+| generation_provenance | text | 100% | 1 | top: {"all_identifiers_synthetic": true, "gen (50) |
+
+**Warnings:**
+
+- ⚠️ `screenshot_data` is 76% null
+- ⚠️ `generation_provenance` is constant
+

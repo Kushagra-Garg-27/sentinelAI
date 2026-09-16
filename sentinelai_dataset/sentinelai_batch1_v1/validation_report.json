@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": [
+    "hinglish balance review SYN_CASE_000003",
+    "hinglish balance review SYN_CASE_000009",
+    "hinglish balance review SYN_CASE_000032",
+    "high transcript similarity 0.839 pair (24, 27)"
+  ],
+  "checks_run": 20,
+  "status": "passed"
+}

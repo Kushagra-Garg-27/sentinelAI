@@ -1,0 +1,12 @@
+{
+  "cases_with_provenance_index": 100,
+  "evidence_ids": 393,
+  "entity_ids": 136,
+  "transaction_ids": 63,
+  "relationship_ids": 152,
+  "broken_evidence_refs": 0,
+  "broken_entity_refs": 0,
+  "broken_transaction_refs": 0,
+  "broken_relationship_refs": 0,
+  "all_material_claims_traceable": true
+}

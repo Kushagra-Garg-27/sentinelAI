@@ -1,0 +1,39 @@
+{
+  "batch": "BATCH_3",
+  "purpose": "legitimate interactions and false-positive resistance",
+  "case_id_range": [
+    "SYN_CASE_000151",
+    "SYN_CASE_000250"
+  ],
+  "segments": {
+    "legitimate": 60,
+    "legitimate_hard_negative": 20,
+    "ambiguous": 10,
+    "conflicting_signal": 10
+  },
+  "regular_legitimate_domains": {
+    "banking_financial_services": 20,
+    "courier_logistics": 10,
+    "government_public_services": 8,
+    "utility_telecom_service_support": 8,
+    "employment_education_other": 7,
+    "miscellaneous": 7
+  },
+  "languages": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "audio": 80,
+    "asr_pairs": 25,
+    "screenshots": 15
+  },
+  "graph_targets": {
+    "cases_with_entities": 60,
+    "cross_case_cases": 30,
+    "false_positive_graph_cases": 10
+  },
+  "gold_candidates": 10,
+  "stop": "Do not generate Batch 4"
+}

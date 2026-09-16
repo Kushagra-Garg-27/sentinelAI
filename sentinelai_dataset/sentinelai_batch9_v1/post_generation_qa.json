@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "independent_qa_passed": true,
+  "anti_keyword_audit": {
+    "cases_passed": 100,
+    "keyword_only_labels": 0,
+    "language_only_labels": 0,
+    "demographic_shortcut_labels": 0
+  },
+  "cross_language_equivalence": {
+    "cases": 15,
+    "groups": 5,
+    "behaviors": [
+      "secrecy_instruction",
+      "request_for_sensitive_information",
+      "request_for_money_transfer",
+      "threat_or_coercion",
+      "identity_verification_pressure"
+    ],
+    "literal_translation_templates_used": false
+  },
+  "leakage": {
+    "entity_ids": 0,
+    "transaction_ids": 0,
+    "evidence_excerpts": 0,
+    "cross_split_entities": 0,
+    "cross_split_relationships": 0
+  }
+}

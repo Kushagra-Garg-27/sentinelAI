@@ -1,0 +1,13 @@
+{
+  "dataset_name": "SentinelAI Synthetic Fraud Dataset — Batch 11",
+  "version": "1.0-batch11",
+  "synthetic": true,
+  "total_cases": 100,
+  "case_id_range": [
+    "SYN_CASE_000951",
+    "SYN_CASE_001050"
+  ],
+  "purpose": "Multimodal fusion, contradiction resolution, and provenance",
+  "validation_status": "passed",
+  "contains_real_identifiers": false
+}

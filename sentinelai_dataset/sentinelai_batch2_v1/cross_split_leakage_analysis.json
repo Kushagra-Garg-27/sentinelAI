@@ -1,0 +1,18 @@
+{
+  "entity_leaks": {},
+  "template_leaks": {},
+  "topology_names_by_split": {
+    "development": [
+      "DEV_CHAIN_TAIL",
+      "DEV_BRIDGED_DUAL",
+      "DEV_BENIGN_MESH",
+      "DEV_WEAK_LADDER"
+    ],
+    "validation": [
+      "VAL_CYCLE_CHORD"
+    ],
+    "test": [
+      "TEST_BOW_TIE"
+    ]
+  }
+}

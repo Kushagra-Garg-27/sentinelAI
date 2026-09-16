@@ -1,0 +1,13 @@
+{
+  "cases": 10,
+  "resolution_status": {
+    "same_entity": 6,
+    "unresolved": 2,
+    "different_entities": 2
+  },
+  "true_merge_opportunities": 6,
+  "true_split_opportunities": 2,
+  "unresolved": 2,
+  "false_split_traps": 6,
+  "false_merge_traps": 2
+}

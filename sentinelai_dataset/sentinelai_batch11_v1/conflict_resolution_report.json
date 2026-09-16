@@ -1,0 +1,25 @@
+{
+  "conflict_cases": 25,
+  "misleading_cases": 10,
+  "conflict_families": {
+    "complaint_vs_transcript": 6,
+    "transcript_vs_transaction": 5,
+    "transcript_vs_ocr": 4,
+    "complaint_vs_transaction": 4,
+    "ocr_vs_transaction": 4,
+    "graph_vs_case_evidence": 4,
+    "transcript_vs_graph": 4,
+    "complaint_vs_ocr": 4
+  },
+  "conflict_statuses": {
+    "resolved_in_favor_of_one_source": 7,
+    "genuinely_unresolved": 7,
+    "partially_reconciled": 7,
+    "contradiction_itself_is_evidence": 7,
+    "insufficient_evidence": 7
+  },
+  "reliability_aware_conflicts": 12,
+  "contradiction_as_evidence": 5,
+  "resolved_without_majority_vote": true,
+  "preferred_evidence_basis": "directness, completeness, provenance, and context"
+}

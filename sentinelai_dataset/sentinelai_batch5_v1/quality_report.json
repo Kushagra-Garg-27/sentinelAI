@@ -1,0 +1,102 @@
+{
+  "dataset": {
+    "total_cases": 100,
+    "graph_scenario_counts": {
+      "multi_hop_weak_link_network": 20,
+      "mixed_fraud_legitimate_community": 15,
+      "clear_fraud_ring_structure": 20,
+      "benign_shared_infrastructure": 15,
+      "entity_resolution_challenge": 10,
+      "graph_conflicting_case": 5,
+      "graph_negative_control": 5,
+      "dormant_partial_infrastructure": 10
+    },
+    "language_counts": {
+      "en": 20,
+      "hinglish": 50,
+      "hi": 30
+    },
+    "typology_counts": {
+      "digital_arrest": 6,
+      "upi_payment_scam": 9,
+      "otp_or_payment_scam": 4,
+      "account_compromise": 6,
+      "other_or_unknown": 9,
+      "identity_document_scam": 4,
+      "bank_account_verification": 5,
+      "job_scam": 8,
+      "kyc_verification": 7,
+      "cbi_or_government_impersonation": 10,
+      "loan_scam": 5,
+      "investment_or_trading_scam": 6,
+      "police_impersonation": 6,
+      "courier_customs_scam": 10,
+      "utility_bill_or_service_scam": 5
+    },
+    "evidence_counts": {
+      "complaint_text": 100,
+      "audio": 78,
+      "transaction": 58,
+      "screenshot": 12
+    }
+  },
+  "signals": {
+    "authority_impersonation": 14,
+    "urgency_fear": 26,
+    "threat_or_coercion": 12,
+    "secrecy_instruction": 26,
+    "request_for_sensitive_information": 20,
+    "request_for_money_transfer": 14,
+    "suspicious_payment_instruction": 14,
+    "identity_verification_pressure": 20,
+    "isolation_from_family_or_authorities": 14,
+    "fake_case_or_legal_threat": 12,
+    "suspicious_scripted_language": 46
+  },
+  "graph": {
+    "unique_entities": 174,
+    "relationships": 431,
+    "connected_components": 32,
+    "community_count_proxy": 25,
+    "bridge_nodes": 10,
+    "dormant_nodes": 3,
+    "benign_high_degree_nodes": 4,
+    "fraud_clusters": 5,
+    "mixed_clusters": 4,
+    "graph_negative_cases": 5
+  },
+  "entity_resolution": {
+    "same_entity_true_merges": 4,
+    "different_entity_true_splits": 4,
+    "unresolved": 2,
+    "false_merge_traps": 4,
+    "false_split_traps": 4
+  },
+  "anti_shortcut_audit": {
+    "remove_graph": {
+      "sufficient": 71,
+      "insufficient_or_partial": 29
+    },
+    "remove_behavior": {
+      "relationship_supported_not_fraud_proven": 95,
+      "no_meaningful_connectivity": 5
+    },
+    "interpretation": "Case behavior can support outcomes independently in many cases; graph metadata supports relationships but never automatically proves fraud."
+  },
+  "quality": {
+    "exact_duplicates": 0,
+    "semantic_duplicates_over_0_85": 0,
+    "cross_batch_flags_over_0_70": 0,
+    "prior_entity_reuse": 0,
+    "entity_leaks": 0,
+    "relationship_leaks": 0,
+    "scenario_leaks": 0,
+    "prediction_leakage": 0,
+    "evidence_or_reference_errors": 0
+  },
+  "known_limitations": [
+    "Community count is a connected-component proxy; SentinelAI should run Louvain with its pinned NetworkX version.",
+    "Semantic comparison uses token cosine and five-gram Jaccard rather than multilingual embeddings.",
+    "Text transcripts are provided for later TTS; audio waveforms are not generated."
+  ]
+}

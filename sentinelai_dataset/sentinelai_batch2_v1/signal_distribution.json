@@ -1,0 +1,13 @@
+{
+  "authority_impersonation": 12,
+  "fake_case_or_legal_threat": 12,
+  "identity_verification_pressure": 44,
+  "isolation_from_family_or_authorities": 15,
+  "request_for_money_transfer": 18,
+  "request_for_sensitive_information": 30,
+  "secrecy_instruction": 15,
+  "suspicious_payment_instruction": 19,
+  "suspicious_scripted_language": 9,
+  "threat_or_coercion": 24,
+  "urgency_fear": 47
+}

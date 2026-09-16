@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "case_count": 100,
+  "segment_counts": {
+    "legitimate": 60,
+    "ambiguous": 10,
+    "legitimate_hard_negative": 20,
+    "conflicting_signal": 10
+  },
+  "language_counts": {
+    "hi": 30,
+    "hinglish": 50,
+    "en": 20
+  },
+  "audio_count": 80,
+  "asr_pair_count": 25,
+  "screenshot_count": 15,
+  "gold_candidate_count": 10,
+  "evidence_reference_failures": 0,
+  "relationship_failures": 0,
+  "within_batch_high_similarity_pairs": 0,
+  "cross_batch_review_flags": 0,
+  "prior_entity_reuse": 0,
+  "prediction_fields_absent": true
+}

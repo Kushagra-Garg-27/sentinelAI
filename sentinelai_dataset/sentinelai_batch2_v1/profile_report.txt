@@ -1,0 +1,46 @@
+## /data/raw/sentinelai_batch2_cases.jsonl
+
+- Shape: 100 rows x 30 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, scammer_or_agent_profile, complaint_text, entities
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 100 | top: SYN_CASE_000051 (1), SYN_CASE_000052 (1), SYN_CASE_000053 (1), SYN_CASE_000054 (1), SYN_CASE_000055 (1) |
+| batch | text | 100% | 1 | top: BATCH_2 (100) |
+| case_type | text | 100% | 15 | top: other_or_unknown (10), courier_customs_scam (8), bank_account_verification (8), kyc_verification (8), identity_document_scam (7) |
+| interaction_domain | text | 100% | 22 | top: bank_account_verification (8), other_or_unknown (7), upi_payment_scam (6), digital_arrest (6), investment_or_trading_scam (6) |
+| interaction_outcome | text | 100% | 2 | top: fraudulent (80), legitimate (20) |
+| hard_negative | number | 100% | 2 | 0 → 1, mean 0.2 |
+| language | text | 100% | 3 | top: ["hi", "en"] (50), ["hi"] (30), ["en"] (20) |
+| language_style | text | 100% | 3 | top: hinglish (50), hi (30), en (20) |
+| dataset_split | text | 100% | 3 | top: development (70), validation (15), test (15) |
+| challenge_test | number | 100% | 2 | 0 → 1, mean 0.13 |
+| gold_evaluation | number | 100% | 2 | 0 → 1, mean 0.12 |
+| difficulty_band | text | 100% | 4 | top: strong_indicator (65), ambiguous (18), conflicting (10), novel (7) |
+| difficulty | text | 100% | 2 | top: hard (51), medium (49) |
+| ambiguity | text | 100% | 3 | top: low (65), high (25), medium (10) |
+| narrative_template_id | text | 100% | 88 | top: DEV_ABRUPT_LEGAL_NOTICE_OTP_OR_PAYMENT_S (3), DEV_VICTIM_INITIATED_SUPPORT_SEARCH_OTHE (3), DEV_ABRUPT_LEGAL_NOTICE_OTHER_OR_UNKNOWN (3), DEV_MISSED_CALL_CALLBACK_IDENTITY_DOCUME (2), DEV_PRIOR_SMS_THEN_CALL_OTP_OR_PAYMENT_S (2) |
+| victim_profile | text | 100% | 10 | top: {"behavior": "asks_precise_questions", " (10), {"behavior": "formal_and_cautious", "typ (10), {"behavior": "anxious_but_checks_with_fr (10), {"behavior": "busy_and_impatient", "type (10), {"behavior": "confused_by_app_language", (10) |
+| scammer_or_agent_profile | text | 100% | 100 | top: {"fictional": true, "name": "Aarav Nanda (3), {"fictional": true, "name": "Meera Vohra (3), {"fictional": true, "name": "Kabir Sethi (3), {"fictional": true, "name": "Naina Raval (3), {"fictional": true, "name": "Vihaan Dutt (3) |
+| evidence_type | text | 100% | 8 | top: ["complaint_text", "audio", "transaction (67), ["complaint_text", "audio"] (11), ["complaint_text", "transaction"] (11), ["complaint_text", "transaction", "scree (4), ["complaint_text"] (3) |
+| complaint_text | text | 100% | 100 | top: unclear private task, reputation service (5), अग्रिम शर्त वाली पूर्व-स्वीकृत ऋण सीमा क (4), I received an interaction about a disput (3), कलेक्ट अनुरोध या क्यूआर आधारित भुगतान वा (3), document correction, face match ya dupli (3) |
+| transcript | text | 80% | 80 | top: SCAMMER: मिस्ड कॉल पर वापस संपर्क के बाद (5), SCAMMER: पीड़ित द्वारा सहायता खोजने के ब (4), SCAMMER: Your support search was routed  (3), SCAMMER: unclear private task, reputatio (3), SCAMMER: document correction, face match (3) |
+| clean_transcript | text | 80% | 80 | top: SCAMMER: मिस्ड कॉल पर वापस संपर्क के बाद (5), SCAMMER: पीड़ित द्वारा सहायता खोजने के ब (4), SCAMMER: Your support search was routed  (3), SCAMMER: unclear private task, reputatio (3), SCAMMER: document correction, face match (3) |
+| noisy_transcript | text | 45% | 45 | top: SCAMMER: पीड़ित द्वारा सहायता खोजने के ब (3), SCAMMER: The earlier synthetic SMS about (2), SCAMMER: दो अलग कॉलरों के बीच कॉल बदलने  (2), SCAMMER: मिस्ड कॉल पर वापस संपर्क के बाद (2), SCAMMER: unclear private task, reputatio (2) |
+| asr_noise | text | 100% | 6 | top: {"corruption_types": [], "present": fals (55), {"corruption_types": ["hesitation_artifa (27), {"corruption_types": ["proper_name_error (18) |
+| transaction_data | text | 82% | 82 | top: [{"amount": 5200, "currency": "INR", "de (16), [{"amount": 64000, "currency": "INR", "d (14), [{"amount": 0, "currency": "INR", "desti (13), [{"amount": 24999, "currency": "INR", "d (12), [{"amount": 499, "currency": "INR", "des (11) |
+| screenshot_data | text | 20% | 20 | top: {"mock_only": true, "ocr_expected_entiti (20) |
+| entities | text | 100% | 100 | top: [{"role": "shared_contact", "type": "pho (56), [{"role": "reported_contact", "type": "p (40), [{"role": "benign_shared_service_number" (4) |
+| ground_truth | text | 100% | 93 | top: {"counter_evidence": [], "is_fraud": tru (80), {"counter_evidence": [{"evidence_referen (14), {"counter_evidence": [], "is_fraud": fal (6) |
+| graph_expectations | text | 100% | 99 | top: {"community_nature": "mixed", "expected_ (48), {"community_nature": null, "expected_clu (28), {"community_nature": "fraud", "expected_ (24) |
+| notes_for_evaluator | text | 100% | 3 | top: Graph context is material; no single sha (59), Use only evidence-linked labels and pres (21), Legitimate hard negative: weigh self-ser (20) |
+| generation_provenance | text | 100% | 1 | top: {"all_identifiers_synthetic": true, "see (100) |
+
+**Warnings:**
+
+- ⚠️ `batch` is constant
+- ⚠️ `noisy_transcript` is 55% null
+- ⚠️ `screenshot_data` is 80% null
+- ⚠️ `generation_provenance` is constant
+

@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000851",
+      "SYN_CASE_000950"
+    ],
+    "primary_composition": {
+      "benign_unusual_hard_negative": 15,
+      "known_typology_unusual_presentation": 25,
+      "genuine_novel_fraud_mechanism": 25,
+      "mixed_cross_typology_mechanism": 10,
+      "novel_legitimate_control": 10,
+      "ambiguous_insufficient_evidence": 15
+    },
+    "outcomes": {
+      "legitimate": 25,
+      "fraudulent": 60,
+      "uncertain": 15
+    },
+    "languages": {
+      "hi": 30,
+      "hinglish": 50,
+      "en": 20
+    },
+    "difficulty": {
+      "easy": 10,
+      "moderate": 20,
+      "difficult": 40,
+      "adversarial": 30
+    },
+    "typology_distribution": {
+      "digital_arrest": 5,
+      "police_impersonation": 4,
+      "cbi_or_government_impersonation": 4,
+      "kyc_verification": 4,
+      "other_or_unknown": 50,
+      "bank_account_verification": 4,
+      "courier_customs_scam": 4,
+      "otp_or_payment_scam": 4,
+      "upi_payment_scam": 4,
+      "investment_or_trading_scam": 4,
+      "loan_scam": 4,
+      "job_scam": 3,
+      "identity_document_scam": 2,
+      "utility_bill_or_service_scam": 2,
+      "account_compromise": 2
+    },
+    "known_unusual": 25,
+    "genuine_novel_fraud": 25,
+    "legitimate_novelty": 25,
+    "ambiguous": 15,
+    "mixed": 10,
+    "gold": 10,
+    "adversarial_novelty": 23,
+    "graph_linked": 22,
+    "entity_resolution": 11,
+    "audio": 80,
+    "noisy": 12,
+    "screenshots": 12,
+    "transaction_cases": 58,
+    "incomplete": 12,
+    "prior_cases_compared": 850,
+    "prior_entity_reuse": 0,
+    "prior_transaction_reuse": 0,
+    "copied_evidence": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "prediction_leakage": 0,
+    "evidence_errors": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0,
+    "cross_batch_flags": 0
+  },
+  "constraint_note": "Exact primary composition necessarily yields 60 fraudulent, 25 legitimate, and 15 uncertain cases; this preserves the requested 25 legitimate controls and 15 genuinely uncertain cases rather than relabeling them to force the approximate fraud target."
+}

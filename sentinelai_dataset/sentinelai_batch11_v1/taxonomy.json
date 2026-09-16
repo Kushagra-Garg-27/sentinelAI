@@ -1,0 +1,63 @@
+{
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "primary_composition": {
+    "corroborating_multimodal": 20,
+    "conflicting_modality": 25,
+    "complementary_evidence": 20,
+    "incomplete_missing_modality": 15,
+    "misleading_low_reliability": 10,
+    "multimodal_legitimate_hard_negative": 10
+  },
+  "conflict_families": [
+    "complaint_vs_transcript",
+    "transcript_vs_transaction",
+    "transcript_vs_ocr",
+    "complaint_vs_transaction",
+    "ocr_vs_transaction",
+    "graph_vs_case_evidence",
+    "transcript_vs_graph",
+    "complaint_vs_ocr"
+  ],
+  "conflict_statuses": [
+    "resolved_in_favor_of_one_source",
+    "genuinely_unresolved",
+    "partially_reconciled",
+    "contradiction_itself_is_evidence",
+    "insufficient_evidence"
+  ],
+  "reliability": [
+    "high",
+    "medium",
+    "low",
+    "unknown"
+  ]
+}

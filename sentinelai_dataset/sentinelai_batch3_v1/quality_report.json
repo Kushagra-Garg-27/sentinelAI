@@ -1,0 +1,230 @@
+{
+  "case_distribution": {
+    "legitimate": 60,
+    "ambiguous": 10,
+    "legitimate_hard_negative": 20,
+    "conflicting_signal": 10
+  },
+  "outcome_distribution": {
+    "legitimate": 85,
+    "uncertain": 10,
+    "fraudulent": 5
+  },
+  "regular_legitimate_domain_distribution": {
+    "banking_financial_services": 20,
+    "courier_logistics": 10,
+    "employment_education_other": 7,
+    "miscellaneous": 7,
+    "utility_telecom_service_support": 8,
+    "government_public_services": 8
+  },
+  "language_distribution": {
+    "hi": 30,
+    "hinglish": 50,
+    "en": 20
+  },
+  "evidence_distribution": {
+    "complaint_text": 100,
+    "transaction": 65,
+    "screenshot": 15,
+    "audio": 80
+  },
+  "signal_distribution": {
+    "authority_impersonation": 0,
+    "urgency_fear": 0,
+    "threat_or_coercion": 0,
+    "secrecy_instruction": 5,
+    "request_for_sensitive_information": 0,
+    "request_for_money_transfer": 5,
+    "suspicious_payment_instruction": 5,
+    "identity_verification_pressure": 0,
+    "isolation_from_family_or_authorities": 0,
+    "fake_case_or_legal_threat": 0,
+    "suspicious_scripted_language": 0
+  },
+  "graph": {
+    "cases_with_entities": 60,
+    "cross_case_relationship_cases": 30,
+    "graph_false_positive_cases": 10,
+    "unique_entities": 57,
+    "shared_entities": 10,
+    "benign_relationships": 63,
+    "fraudulent_or_context_required_relationships": 14,
+    "false_positive_test_relationships": 15,
+    "connected_components": 41
+  },
+  "diversity": {
+    "within_batch_exact_duplicates": 0,
+    "within_batch_max_5gram_jaccard": 0.7619,
+    "within_batch_pairs_at_or_above_0_85": [],
+    "prior_cases_compared": 150,
+    "cross_batch_max_5gram_jaccard": 0,
+    "cross_batch_pairs_at_or_above_0_70": [],
+    "top_within_pairs": [
+      {
+        "case_a": "SYN_CASE_000230",
+        "case_b": "SYN_CASE_000242",
+        "jaccard": 0.762,
+        "token_cosine": 0.98
+      },
+      {
+        "case_a": "SYN_CASE_000181",
+        "case_b": "SYN_CASE_000213",
+        "jaccard": 0.756,
+        "token_cosine": 0.981
+      },
+      {
+        "case_a": "SYN_CASE_000165",
+        "case_b": "SYN_CASE_000213",
+        "jaccard": 0.756,
+        "token_cosine": 0.981
+      },
+      {
+        "case_a": "SYN_CASE_000165",
+        "case_b": "SYN_CASE_000181",
+        "jaccard": 0.756,
+        "token_cosine": 0.981
+      },
+      {
+        "case_a": "SYN_CASE_000152",
+        "case_b": "SYN_CASE_000196",
+        "jaccard": 0.756,
+        "token_cosine": 0.981
+      },
+      {
+        "case_a": "SYN_CASE_000178",
+        "case_b": "SYN_CASE_000250",
+        "jaccard": 0.683,
+        "token_cosine": 0.976
+      },
+      {
+        "case_a": "SYN_CASE_000219",
+        "case_b": "SYN_CASE_000240",
+        "jaccard": 0.658,
+        "token_cosine": 0.946
+      },
+      {
+        "case_a": "SYN_CASE_000191",
+        "case_b": "SYN_CASE_000212",
+        "jaccard": 0.656,
+        "token_cosine": 0.964
+      },
+      {
+        "case_a": "SYN_CASE_000222",
+        "case_b": "SYN_CASE_000243",
+        "jaccard": 0.614,
+        "token_cosine": 0.946
+      },
+      {
+        "case_a": "SYN_CASE_000163",
+        "case_b": "SYN_CASE_000211",
+        "jaccard": 0.606,
+        "token_cosine": 0.938
+      }
+    ]
+  },
+  "false_positive_quality_representatives": [
+    {
+      "case_id": "SYN_CASE_000151",
+      "domain": "banking_financial_services",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Victim summary establishes outcome and evidence limits."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000155",
+      "domain": "courier_logistics",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Agent limits disclosure or permits independent verification."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000156",
+      "domain": "banking_financial_services",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Agent limits disclosure or permits independent verification."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000158",
+      "domain": "courier_logistics",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Agent limits disclosure or permits independent verification."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000159",
+      "domain": "courier_logistics",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Victim summary establishes outcome and evidence limits."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000162",
+      "domain": "courier_logistics",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Agent limits disclosure or permits independent verification."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000163",
+      "domain": "banking_financial_services",
+      "suspicious_surface": [
+        "Window aaj close hoti hai, warna reschedule hoga."
+      ],
+      "why_legitimate": [
+        "Agent prohibits credential disclosure or directs an official self-service path."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000169",
+      "domain": "utility_telecom_service_support",
+      "suspicious_surface": [],
+      "why_legitimate": [
+        "Victim summary establishes outcome and evidence limits."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000170",
+      "domain": "courier_logistics",
+      "suspicious_surface": [
+        "Documented review complete hone tak payment pending rahegi."
+      ],
+      "why_legitimate": [
+        "Agent prohibits credential disclosure or directs an official self-service path."
+      ],
+      "graph_note": "Repeated entity is benign infrastructure and non-determinative."
+    },
+    {
+      "case_id": "SYN_CASE_000171",
+      "domain": "banking_financial_services",
+      "suspicious_surface": [
+        "Interaction SYN-REF-B3-0171 concerned card replacement request through appointment reschedule. The ticket matched the synthetic official workflow; no secret or new transfer was requested."
+      ],
+      "why_legitimate": [
+        "Victim summary establishes outcome and evidence limits."
+      ],
+      "graph_note": "No adverse graph inference is supported."
+    }
+  ],
+  "known_limitations": [
+    "No audio waveforms were produced.",
+    "Semantic comparison uses token cosine and five-gram Jaccard rather than multilingual embeddings.",
+    "Fictional workflows require human naturalness review.",
+    "Only five conflicting records are fraud-positive by design."
+  ]
+}

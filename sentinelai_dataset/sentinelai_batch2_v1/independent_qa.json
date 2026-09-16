@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "validation_errors": 0,
+  "validation_warnings": 0,
+  "exact_duplicates": 0,
+  "near_duplicate_pairs_at_or_above_0_85": 0,
+  "entity_split_leakage": 0,
+  "template_split_leakage": 0,
+  "prediction_leakage_absent": true,
+  "graph_target_ranges_met": true,
+  "all_expected_clusters_connected": true
+}

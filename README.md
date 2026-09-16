@@ -1,0 +1,165 @@
+# 🛡️ SentinelAI — Cybercrime Intelligence & Decision-Support System
+
+> **Decision-Support Platform for Indian Cybercrime Triage & Syndicate Disruption**  
+> Multimodal Ingestion • LangGraph Orchestration • Offline/Local Ollama Inference (`qwen2.5:3b`) • Louvain Community Syndicate Graphing
+
+---
+
+## 📌 Executive Overview
+
+**SentinelAI** is an advanced operational decision-support system engineered for law enforcement agencies, cyber cells, and financial fraud response units tackling high-velocity digital fraud in India (Digital Arrest operations, Customs Courier parcels, SEBI stock trading fraud, Sextortion syndicates, and Mule UPI rings).
+
+Rather than claiming brittle "autonomous AI decision-making", SentinelAI implements a **Human-in-the-Loop Intelligence Pipeline**:
+1. **Multi-Modal Evidence Intake**: Ingests victim narratives, audio recordings (Whisper ASR), transaction data (UPI, Bank, IFSC, UTR), and screenshot evidence.
+2. **LangGraph StateGraph Multi-Agent Engine**: Concurrently executes Voice Intelligence, Fraud Typology Classification, and Graph + Geospatial Correlation.
+3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen2.5:3b` optimized for AVX2 CPU and 16GB RAM) with transparent deterministic heuristic fallback when offline.
+4. **Interactive Analyst Dashboard**: Built in React with real-time risk gauges, interactive syndicate graph visualizations (vis-network), and a dynamic Fraud Watchlist registry.
+
+---
+
+## 🏛️ System Architecture
+
+```
+                                 [ Evidence Input ]
+                  (Audio Call, Complaint Text, UPI/Bank Tx, Screenshots)
+                                         │
+                                         ▼
+                            ┌────────────────────────┐
+                            │   Evidence Ingestion   │
+                            │   & Normalization      │
+                            └───────────┬────────────┘
+                                        │
+             ┌──────────────────────────┼──────────────────────────┐
+             ▼                          ▼                          ▼
+   ┌───────────────────┐      ┌───────────────────┐      ┌───────────────────┐
+   │ Voice Intelligence│      │Fraud Intelligence │      │Graph Intelligence │
+   │   (Whisper ASR    │      │ (Fixed Typologies │      │  (Entity Linking, │
+   │ & Linguistic LLM) │      │& Watchlist Match) │      │ Louvain Clusters) │
+   └─────────┬─────────┘      └─────────┬─────────┘      └─────────┬─────────┘
+             │                          │                          │
+             └──────────────────────────┼──────────────────────────┘
+                                        │
+                                        ▼
+                            ┌────────────────────────┐
+                            │     Threat Fusion      │
+                            │   Math Scoring Engine  │
+                            │ & Grounded Explanation │
+                            └───────────┬────────────┘
+                                        │
+                                        ▼
+                            ┌────────────────────────┐
+                            │  Analyst Triage Queue  │
+                            │  (Human-in-the-Loop)   │
+                            └───────────┬────────────┘
+                                        │
+                   ┌────────────────────┴────────────────────┐
+                   ▼                                         ▼
+         [ Confirm Fraud Target ]                 [ Reject / Dismiss ]
+                   │
+                   ▼
+         [ Watchlist Registry & ]
+         [ Re-score Graph Ring  ]
+```
+
+### Core Agents
+
+1. **Voice Intelligence (`sentinel.agents.voice_intelligence`)**:
+   - Transcribes audio evidence via Whisper (supports Indian English, Hindi, and Hinglish code-switching).
+   - Extracts forensic linguistic coercion cues: `authority_impersonation` and `urgency_fear` with verbatim source quotes.
+2. **Fraud Intelligence (`sentinel.agents.fraud_intelligence`)**:
+   - Classifies scam typologies into a fixed taxonomy: `digital_arrest`, `customs_courier_scam`, `investment_sebi_fraud`, `sextortion`, `lottery_scam`, `job_fraud`, `legitimate`, or `other_fraud`.
+   - Performs automated O(1) correlation against the active Fraud Watchlist.
+3. **Graph & Geospatial Intelligence (`sentinel.agents.graph_intelligence`)**:
+   - Normalizes identifiers (`phone`, `upi`, `bank_account`).
+   - Discovers shared cross-case entities and builds syndicate clusters via NetworkX Louvain community detection.
+   - Computes geospatial threat vectors across Indian states.
+4. **Threat Fusion Engine (`sentinel.agents.threat_fusion`)**:
+   - Transparent, auditable mathematical risk scoring formula (0–100 scale, HIGH/MEDIUM/LOW priority tiers).
+   - Generates evidence-grounded plain-language intelligence briefings citing exact signals, quotes, and recommended containment steps.
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+ & npm
+- [Ollama](https://ollama.com) (for local LLM inference)
+
+### 1. Local LLM Setup (Ollama)
+```bash
+# Pull the recommended model for CPU / 16GB RAM:
+ollama pull qwen2.5:3b
+
+# Start the Ollama server (default: http://localhost:11434):
+ollama serve
+```
+
+### 2. Backend Setup
+```bash
+cd backend
+
+# Create & activate virtual environment
+python -m venv venv
+# On Windows:
+venv\Scripts\activate
+# On Linux/macOS:
+source venv/bin/activate
+
+# Install dependencies
+pip install -e .
+
+# Copy environment template
+cp .env.example .env
+
+# Run FastAPI server
+uvicorn sentinel.main:app --host 127.0.0.1 --port 8000 --reload
+```
+API Documentation: `http://127.0.0.1:8000/docs`
+
+### 3. Frontend Setup
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start Vite dev server
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+Analyst Portal: `http://127.0.0.1:5173`
+
+---
+
+## 🔑 Demo Access Credentials
+
+The platform uses a single unified **Analyst** operational access model:
+
+* **Analyst Identity**: `analyst1@sentinel.ai`
+* **Passcode**: `sentinel123`
+* **Role**: `analyst` (Priya Sharma)
+
+---
+
+## 🧪 Test Suite
+
+Run full automated unit and integration tests (100% pass rate across 46 tests):
+```bash
+cd backend
+python -m pytest tests/ -v
+```
+
+---
+
+## 📜 Key Project Documents
+
+- [SentinelAI_architecture.md](SentinelAI_architecture.md) — Technical specifications, state schema, and mathematical scoring.
+- [SentinelAI_PRD.md](SentinelAI_PRD.md) — Product requirements, functional scope, and threat models.
+- [SentinelAI_rules.md](SentinelAI_rules.md) — Architectural governance, security constraints, and coding rules.
+- [PROJECT_AUDIT.md](PROJECT_AUDIT.md) — Platform audit matrix and implementation checkpoints.
+
+---
+
+## ⚖️ Ethical & Compliance Notice
+
+SentinelAI is strictly a **decision-support platform** designed for law enforcement oversight. All AI classifications, risk scores, and entity linkages are presented as investigative intelligence and require human analyst review before legal action, bank freezing, or watchlist enrollment.

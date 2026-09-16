@@ -1,0 +1,40 @@
+{
+  "gold_cases": 15,
+  "focus_distribution": {
+    "graph_entity": 1,
+    "asr_language": 1,
+    "uncertain": 3,
+    "clear_fraud": 4,
+    "open_set_novel": 2,
+    "multimodal_contradiction": 1,
+    "legitimate_hard_negative": 3
+  },
+  "outcome_distribution": {
+    "fraudulent": 9,
+    "uncertain": 3,
+    "legitimate": 3
+  },
+  "all_reproducible": true,
+  "hidden_information_required": 0,
+  "provenance_failures": 0,
+  "counterfactual_failures": 0,
+  "prediction_leakage": 0,
+  "independent_final_qa_passed": true,
+  "gold_case_ids": [
+    "SYN_CASE_001062",
+    "SYN_CASE_001063",
+    "SYN_CASE_001067",
+    "SYN_CASE_001075",
+    "SYN_CASE_001077",
+    "SYN_CASE_001079",
+    "SYN_CASE_001080",
+    "SYN_CASE_001085",
+    "SYN_CASE_001098",
+    "SYN_CASE_001099",
+    "SYN_CASE_001115",
+    "SYN_CASE_001128",
+    "SYN_CASE_001132",
+    "SYN_CASE_001137",
+    "SYN_CASE_001146"
+  ]
+}

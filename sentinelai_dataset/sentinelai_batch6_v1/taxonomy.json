@@ -1,0 +1,107 @@
+{
+  "labels": [
+    "fraud",
+    "legitimate",
+    "indeterminate"
+  ],
+  "fraud_typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "government_impersonation",
+    "kyc_verification",
+    "bank_verification",
+    "courier_customs",
+    "otp_payment",
+    "upi_payment",
+    "investment_trading",
+    "loan",
+    "job",
+    "identity_document",
+    "utility_service",
+    "account_compromise",
+    "other_unknown"
+  ],
+  "legitimate_subtypes": {
+    "legit_bank_complaint_callback": "bank customer-service callback on a customer-raised complaint",
+    "legit_utility_bill_reminder": "utility bill reminder with official payment channels",
+    "legit_courier_delivery_coordination": "courier delivery coordination and address confirmation",
+    "legit_insurance_renewal": "insurance renewal reminder with branch/app payment",
+    "legit_hr_onboarding_verification": "employer HR onboarding document verification",
+    "legit_municipal_property_tax": "municipal property tax deadline notification",
+    "legit_school_fee_reminder": "school fee reminder to a parent"
+  },
+  "behavioral_signals": [
+    "authority_impersonation",
+    "fake_case_or_legal_threat",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "request_for_money_transfer",
+    "request_for_sensitive_information",
+    "secrecy_instruction",
+    "suspicious_payment_instruction",
+    "suspicious_scripted_language",
+    "threat_or_coercion",
+    "urgency_fear"
+  ],
+  "legitimate_counter_evidence_types": [
+    "independent_verification_encouraged",
+    "no_sensitive_credential_requested",
+    "official_payment_channel_only"
+  ],
+  "asr_error_annotation_types": [
+    "substitution",
+    "deletion",
+    "insertion",
+    "segmentation",
+    "speaker-attribution error",
+    "number error",
+    "named-entity error",
+    "code-switching error",
+    "punctuation/boundary error"
+  ],
+  "asr_severity_levels": {
+    "1": "light",
+    "2": "moderate",
+    "3": "heavy",
+    "4": "adversarial"
+  },
+  "evidence_preservation_statuses": [
+    "preserved",
+    "partially_preserved",
+    "degraded",
+    "lost",
+    "not_applicable"
+  ],
+  "difficulty_levels": [
+    "easy",
+    "moderate",
+    "difficult",
+    "adversarial"
+  ],
+  "composition_categories": [
+    "asr_paired",
+    "hinglish_codeswitch",
+    "hindi_asr",
+    "english_asr",
+    "fragmented_speech",
+    "number_identifier",
+    "speaker_attribution",
+    "truncated_call",
+    "legit_noisy"
+  ],
+  "entity_types": [
+    "bank_account",
+    "claimed_case_reference",
+    "device",
+    "email",
+    "identity_document",
+    "phone",
+    "transaction",
+    "upi_handle"
+  ],
+  "relationship_types": [
+    "case_involves_entity",
+    "phone_used_with_upi_handle",
+    "transaction_credited_to"
+  ]
+}

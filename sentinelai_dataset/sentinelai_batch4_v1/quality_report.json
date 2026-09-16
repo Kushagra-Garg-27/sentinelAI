@@ -1,0 +1,85 @@
+{
+  "dataset": {
+    "total_cases": 100,
+    "category_counts": {
+      "digital_arrest": 30,
+      "police_impersonation": 20,
+      "cbi_or_government_impersonation": 20,
+      "related_authority_service_scam": 15,
+      "ambiguous_authority_interaction": 10,
+      "legitimate_authority_service_interaction": 5
+    },
+    "language_counts": {
+      "hinglish": 50,
+      "en": 20,
+      "hi": 30
+    },
+    "evidence_counts": {
+      "complaint_text": 100,
+      "audio": 80,
+      "screenshot": 12,
+      "transaction": 31
+    }
+  },
+  "signals": {
+    "authority_impersonation": 69,
+    "urgency_fear": 24,
+    "threat_or_coercion": 42,
+    "secrecy_instruction": 29,
+    "request_for_sensitive_information": 30,
+    "request_for_money_transfer": 30,
+    "suspicious_payment_instruction": 30,
+    "identity_verification_pressure": 30,
+    "isolation_from_family_or_authorities": 12,
+    "fake_case_or_legal_threat": 42,
+    "suspicious_scripted_language": 19
+  },
+  "graph": {
+    "unique_entities": 138,
+    "relationships": 210,
+    "connected_components": 83,
+    "fraud_clusters": 1,
+    "benign_or_mixed_clusters": 3,
+    "benign_shared_nodes": 4,
+    "bridge_nodes": 4,
+    "dormant_entities": 4,
+    "graph_linked_cases": 20
+  },
+  "robustness": {
+    "asr_paired": 25,
+    "incomplete_evidence": 15,
+    "ambiguous": 10,
+    "conflicting_progression": 8,
+    "novel": 10,
+    "gold_candidates": 10
+  },
+  "quality": {
+    "exact_duplicates": 0,
+    "semantic_duplicates_at_or_above_0_85": 0,
+    "cross_batch_flags_at_or_above_0_70": 0,
+    "prior_entity_reuse": 0,
+    "cross_split_entity_leaks": 0,
+    "prediction_leakage": 0,
+    "schema_or_reference_errors": 0,
+    "evidence_support_errors": 0
+  },
+  "attack_progression_distribution": {
+    "gradual_escalation": 9,
+    "immediate_intimidation": 9,
+    "multi_person_escalation": 9,
+    "documentation_deception": 9,
+    "nonfinancial_first_stage": 8,
+    "authority_backed_payment": 8,
+    "remote_custody": 8,
+    "victim_refusal": 8,
+    "partial_evidence": 8,
+    "conflicting_workflow": 8,
+    "voice_note_followup": 8,
+    "callback_after_portal_search": 8
+  },
+  "known_limitations": [
+    "Text transcripts are suitable for later TTS but no audio waveforms are included.",
+    "Semantic QA uses token cosine and five-gram Jaccard rather than multilingual embeddings.",
+    "Synthetic authority workflows should undergo blinded human review for naturalness."
+  ]
+}

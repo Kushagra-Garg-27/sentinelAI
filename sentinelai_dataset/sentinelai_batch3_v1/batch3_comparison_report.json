@@ -1,0 +1,25 @@
+{
+  "batch3_purpose": "Legitimate interactions and false-positive resistance.",
+  "available_prior_cases_compared": 150,
+  "differences_from_batch1": [
+    "Batch 1 emphasized broad fraud typology coverage; Batch 3 contains 80 designated legitimate regular/hard-negative records.",
+    "Batch 3 separates surface features from fraud signals and counter-evidence.",
+    "Ten graph links specifically test false-positive resistance."
+  ],
+  "differences_from_batch2": [
+    "Batch 2 was fraud-majority; Batch 3 is legitimate-majority.",
+    "ASR pairs decrease from 45 to 25 per specification.",
+    "Batch 3 uses typology null for legitimate interactions."
+  ],
+  "semantic_comparison": {
+    "prior_cases": 150,
+    "maximum_cross_batch_5gram_jaccard": 0,
+    "pairs_at_or_above_0_70": []
+  },
+  "entity_integration": {
+    "prior_entity_ids_checked": 311,
+    "reused_prior_entities": [],
+    "cross_split_leakage": false
+  },
+  "stop_condition": "Batch 3 only; Batch 4 not generated."
+}

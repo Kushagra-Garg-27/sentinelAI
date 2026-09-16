@@ -1,0 +1,76 @@
+{
+  "prior_cases_compared": 350,
+  "graph_scenario_distribution": {
+    "multi_hop_weak_link_network": 20,
+    "mixed_fraud_legitimate_community": 15,
+    "clear_fraud_ring_structure": 20,
+    "benign_shared_infrastructure": 15,
+    "entity_resolution_challenge": 10,
+    "graph_conflicting_case": 5,
+    "graph_negative_control": 5,
+    "dormant_partial_infrastructure": 10
+  },
+  "typology_distribution": {
+    "digital_arrest": 6,
+    "upi_payment_scam": 9,
+    "otp_or_payment_scam": 4,
+    "account_compromise": 6,
+    "other_or_unknown": 9,
+    "identity_document_scam": 4,
+    "bank_account_verification": 5,
+    "job_scam": 8,
+    "kyc_verification": 7,
+    "cbi_or_government_impersonation": 10,
+    "loan_scam": 5,
+    "investment_or_trading_scam": 6,
+    "police_impersonation": 6,
+    "courier_customs_scam": 10,
+    "utility_bill_or_service_scam": 5
+  },
+  "language_distribution": {
+    "en": 20,
+    "hinglish": 50,
+    "hi": 30
+  },
+  "signal_distribution": {
+    "authority_impersonation": 14,
+    "urgency_fear": 26,
+    "threat_or_coercion": 12,
+    "secrecy_instruction": 26,
+    "request_for_sensitive_information": 20,
+    "request_for_money_transfer": 14,
+    "suspicious_payment_instruction": 14,
+    "identity_verification_pressure": 20,
+    "isolation_from_family_or_authorities": 14,
+    "fake_case_or_legal_threat": 12,
+    "suspicious_scripted_language": 46
+  },
+  "evidence_distribution": {
+    "complaint_text": 100,
+    "audio": 78,
+    "transaction": 58,
+    "screenshot": 12
+  },
+  "graph_pattern_distribution": {
+    "uncertain_or_contextual": 45,
+    "mixed": 20,
+    "fraud": 20,
+    "benign": 15
+  },
+  "exact_duplicates": 0,
+  "near_duplicates": [],
+  "cross_batch_semantic_flags": [],
+  "repeated_entity_identifiers": [],
+  "leakage": {
+    "entity": 0,
+    "relationship": 0,
+    "scenario": 0,
+    "graph_pattern": "split-prefixed topology templates; no identical template ID crosses splits"
+  },
+  "differences": [
+    "Batch 5 is graph-first: every non-control category encodes community, path, resolution, dormant, benign, or conflicting structure.",
+    "Dense benign service nodes and mixed communities explicitly counter high-degree-equals-fraud shortcuts.",
+    "Entity-resolution truth includes same, different, and unresolved outcomes; previous batches focused more on case-level fraud behavior."
+  ],
+  "stop_condition": "Batch 5 only; Batch 6 not generated."
+}

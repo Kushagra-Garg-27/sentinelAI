@@ -1,0 +1,46 @@
+## /data/raw/sentinelai_batch3_cases.jsonl
+
+- Shape: 100 rows x 30 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, counterparty_profile, complaint_text, ground_truth
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 100 | top: SYN_CASE_000151 (1), SYN_CASE_000152 (1), SYN_CASE_000153 (1), SYN_CASE_000154 (1), SYN_CASE_000155 (1) |
+| batch | text | 100% | 1 | top: BATCH_3 (100) |
+| batch_segment | text | 100% | 4 | top: legitimate (60), legitimate_hard_negative (20), ambiguous (10), conflicting_signal (10) |
+| classification_status | text | 100% | 3 | top: legitimate (80), uncertain (10), conflicting (10) |
+| interaction_outcome | text | 100% | 3 | top: legitimate (85), uncertain (10), fraudulent (5) |
+| hard_negative | number | 100% | 2 | 0 → 1, mean 0.2 |
+| interaction_domain | text | 100% | 6 | top: banking_financial_services (29), courier_logistics (17), utility_telecom_service_support (17), government_public_services (15), employment_education_other (13) |
+| case_type | text | 100% | 6 | top: banking_financial_services (29), courier_logistics (17), utility_telecom_service_support (17), government_public_services (15), employment_education_other (13) |
+| language | text | 100% | 3 | top: ["hi", "en"] (50), ["hi"] (30), ["en"] (20) |
+| language_style | text | 100% | 3 | top: hinglish (50), hi (30), en (20) |
+| dataset_split | text | 100% | 3 | top: development (70), validation (15), test (15) |
+| gold_evaluation_candidate | number | 100% | 2 | 0 → 1, mean 0.1 |
+| victim_profile | text | 100% | 20 | top: {"behavior": "asks_questions", "type": " (25), {"behavior": "consults_family", "type":  (25), {"behavior": "requests_written_reference (25), {"behavior": "checks_app", "type": "reti (5), {"behavior": "checks_app", "type": "youn (5) |
+| counterparty_profile | text | 100% | 100 | top: {"fictional": true, "name": "Aarav Nanda (5), {"fictional": true, "name": "Meera Vohra (5), {"fictional": true, "name": "Kabir Sethi (5), {"fictional": true, "name": "Naina Raval (5), {"fictional": true, "name": "Vihaan Dutt (5) |
+| narrative_template_id | text | 100% | 64 | top: B3_DEV_APPOINTMENT_RESCHEDULE_BANKING_FI (5), B3_DEV_TICKET_ESCALATION_BANKING_FINANCI (4), B3_DEV_SCHEDULED_REMINDER_UTILITY_TELECO (4), B3_DEV_TRANSACTION_REVIEW_UTILITY_TELECO (4), B3_DEV_TRANSACTION_REVIEW_BANKING_FINANC (3) |
+| evidence_type | text | 100% | 8 | top: ["complaint_text", "audio", "transaction (50), ["complaint_text", "audio"] (26), ["complaint_text", "transaction"] (11), ["complaint_text", "transaction", "scree (4), ["complaint_text", "audio", "screenshot" (4) |
+| complaint_text | text | 100% | 100 | top: SYN-REF-B3-0151 पर वीडियो केवाईसी समय के (1), SYN-REF-B3-0152 par failed delivery resc (1), SYN-REF-B3-0153 पर कस्टम दस्तावेज़ श्रेण (1), Interaction SYN-REF-B3-0154 concerned be (1), SYN-REF-B3-0155 पर प्रेषक को वापसी अनुरो (1) |
+| transcript | text | 80% | 80 | top: CALLER: Verification reference SYN-REF-B (5), AGENT: The appointment window closes tod (5), AGENT: Window aaj close hoti hai, warna  (4), AGENT: Documented review complete hone t (3), AGENT: Security alert aaj acknowledge ka (3) |
+| clean_transcript | text | 80% | 80 | top: CALLER: Verification reference SYN-REF-B (5), AGENT: The appointment window closes tod (5), AGENT: Window aaj close hoti hai, warna  (4), AGENT: Documented review complete hone t (3), AGENT: Security alert aaj acknowledge ka (3) |
+| noisy_transcript | text | 25% | 25 | top: AGENT: आपका रिफंड की स्थिति सन दरभ SYN-R (2), AGENT: Security alert aaj acknowledge ka (2), CALLER: This is about verification ref r (2), AGENT: Aapka broadband restoration ticke (2), AGENT: Your beneficiary mismatch is link (1) |
+| asr_noise | text | 100% | 6 | top: {"corruption_types": [], "present": fals (75), {"corruption_types": ["hesitation_artifa (17), {"corruption_types": ["word_substitution (8) |
+| transaction_data | text | 65% | 65 | top: [{"amount": 999, "counterparty_entity":  (17), [{"amount": 18000, "counterparty_entity" (16), [{"amount": 0, "counterparty_entity": "S (10), [{"amount": 67500, "counterparty_entity" (7), [{"amount": 0, "counterparty_entity": nu (7) |
+| screenshot_data | text | 15% | 15 | top: {"mock_only": true, "ocr_expected_entiti (15) |
+| entities | text | 100% | 52 | top: [] (40), [{"role": "one_time_legitimate_reference (27), [{"role": "benign_shared_service_infrast (10), [{"role": "legitimate_customer_support", (9), [{"role": "common_organization_identifie (6) |
+| ground_truth | text | 100% | 100 | top: {"classification_status": "legitimate",  (80), {"classification_status": "uncertain", " (10), {"classification_status": "conflicting", (10) |
+| graph_expectations | text | 100% | 16 | top: {"graph_false_positive_test": false, "pa (90), {"graph_false_positive_test": true, "par (10) |
+| ambiguity | text | 100% | 3 | top: low (60), high (20), medium (20) |
+| difficulty | text | 100% | 2 | top: medium (60), hard (40) |
+| notes_for_evaluator | text | 100% | 3 | top: Legitimate despite suspicious surface wo (85), Evidence is intentionally insufficient. (10), Plausible reference conflicts with priva (5) |
+| generation_provenance | text | 100% | 1 | top: {"all_identifiers_synthetic": true, "see (100) |
+
+**Warnings:**
+
+- ⚠️ `batch` is constant
+- ⚠️ `noisy_transcript` is 75% null
+- ⚠️ `screenshot_data` is 85% null
+- ⚠️ `generation_provenance` is constant
+

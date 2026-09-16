@@ -1,0 +1,53 @@
+"""
+Graph Intelligence module — architecture.md Section 5.4.
+
+Includes geospatial enrichment (internal capability, NOT a standalone agent).
+Responsibilities:
+- Extract entities (phone, upi, bank_account) via regex.
+- Normalize entity representations.
+- Link entities across cases.
+- Build bipartite case-entity graph.
+- Detect multi-case fraud clusters (Louvain community detection).
+- Annotate entities with geographic attributes (telecom circle, bank state).
+"""
+
+from typing import Any
+import uuid
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_from_case
+from sentinel.agents.graph_intelligence.geo_enricher import enrich_entity_geography
+from sentinel.agents.graph_intelligence.graph_builder import (
+    compute_clusters_and_cross_links,
+    link_case_entities,
+)
+from sentinel.models.case import Case
+
+
+async def analyze_graph(
+    case: Case,
+    db: AsyncSession,
+) -> tuple[uuid.UUID | None, list[dict[str, Any]], dict[str, Any]]:
+    """
+    Execute Graph Intelligence on a Case:
+    1. Extracts and persists entities (phone, upi, bank_account).
+    2. Builds network graph and runs Louvain community detection.
+    3. Emits structured graph signals with cross-case linkage provenance.
+    """
+    # 1. Link extracted entities
+    await link_case_entities(case, db)
+
+    # 2. Compute cross-case clusters and graph signals
+    cluster_id, graph_signals, graph_topology = await compute_clusters_and_cross_links(case, db)
+
+    return cluster_id, graph_signals, graph_topology
+
+
+__all__ = [
+    "analyze_graph",
+    "extract_entities_from_case",
+    "enrich_entity_geography",
+    "link_case_entities",
+    "compute_clusters_and_cross_links",
+]

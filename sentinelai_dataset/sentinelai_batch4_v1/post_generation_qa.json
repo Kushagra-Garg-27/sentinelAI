@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "checks_recomputed": 18,
+  "prior_cases_compared": 250,
+  "exact_duplicates": 0,
+  "semantic_duplicates_over_threshold": 0,
+  "cross_batch_flags": 0,
+  "entity_leakage": 0,
+  "prediction_leakage": 0,
+  "evidence_support_errors": 0,
+  "fraud_clusters": 1,
+  "benign_or_mixed_clusters": 3
+}

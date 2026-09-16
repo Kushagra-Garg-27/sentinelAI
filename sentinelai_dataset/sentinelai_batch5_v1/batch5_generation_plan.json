@@ -1,0 +1,51 @@
+{
+  "batch": "BATCH_5",
+  "case_id_range": [
+    "SYN_CASE_000351",
+    "SYN_CASE_000450"
+  ],
+  "purpose": "Graph Intelligence, fraud rings, entity resolution, and benign connectivity",
+  "graph_scenario_counts": {
+    "clear_fraud_ring_structure": 20,
+    "multi_hop_weak_link_network": 20,
+    "benign_shared_infrastructure": 15,
+    "mixed_fraud_legitimate_community": 15,
+    "entity_resolution_challenge": 10,
+    "dormant_partial_infrastructure": 10,
+    "graph_conflicting_case": 5,
+    "graph_negative_control": 5
+  },
+  "language_counts": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "audio_transcript": 78,
+    "clean_noisy_asr_pairs": 25,
+    "screenshot_ocr": 12,
+    "transactions": 58
+  },
+  "split_counts": {
+    "development": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "gold_candidates": 10,
+  "graph_design": [
+    "Fraud communities use shared beneficiaries, rotating callers, layered mules, and bridge nodes.",
+    "Benign infrastructure may have higher degree than fraud nodes.",
+    "Mixed communities contain legitimate and fraudulent case outcomes.",
+    "Entity resolution includes same, different, and unresolved canonicalization truth.",
+    "Dormant nodes are represented without inventing unsupported case edges.",
+    "Graph-negative controls include fraud, legitimate, and uncertain outcomes."
+  ],
+  "qa": [
+    "Compare against all locally available prior 350 cases.",
+    "Validate every signal and relationship evidence reference.",
+    "Check entity, relationship, scenario, and graph-pattern leakage across splits.",
+    "Run graph-removed and behavior-removed adversarial audits.",
+    "Reject exact or high five-gram near duplicates."
+  ],
+  "stop_condition": "Generate Batch 5 only; do not generate Batch 6."
+}

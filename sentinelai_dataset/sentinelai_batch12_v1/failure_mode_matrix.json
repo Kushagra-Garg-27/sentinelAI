@@ -1,0 +1,32 @@
+{
+  "requirements": {
+    "asr_degradation": 10,
+    "linguistic_code_switching": 15,
+    "ocr_challenge": 10,
+    "transaction_ambiguity": 15,
+    "graph_ambiguity": 15,
+    "entity_resolution": 10,
+    "incomplete_evidence": 15,
+    "conflicting_evidence": 20,
+    "open_set": 15,
+    "legitimate_hard_negative": 15,
+    "typology_confusion": 15,
+    "signal_subtlety": 15
+  },
+  "observed": {
+    "transaction_ambiguity": 18,
+    "incomplete_evidence": 15,
+    "conflicting_evidence": 25,
+    "legitimate_hard_negative": 18,
+    "typology_confusion": 15,
+    "signal_subtlety": 20,
+    "number_identifier_trap": 19,
+    "linguistic_code_switching": 17,
+    "ocr_challenge": 12,
+    "graph_ambiguity": 19,
+    "entity_resolution": 10,
+    "asr_degradation": 12,
+    "open_set": 17
+  },
+  "passed": true
+}

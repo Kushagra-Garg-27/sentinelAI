@@ -1,0 +1,10 @@
+{
+  "graph_linked_cases": 20,
+  "unique_entities": 126,
+  "relationships": 141,
+  "fraud_graph_cases": 10,
+  "legitimate_graph_cases": 5,
+  "uncertain_graph_cases": 5,
+  "cross_split_entity_leakage": 0,
+  "connectivity_not_determinative": true
+}

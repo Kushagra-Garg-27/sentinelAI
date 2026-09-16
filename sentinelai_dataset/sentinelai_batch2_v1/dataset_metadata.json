@@ -1,0 +1,46 @@
+{
+  "dataset_name": "SentinelAI Synthetic Fraud Dataset — Batch 2",
+  "version": "1.0-batch2",
+  "synthetic": true,
+  "total_cases": 100,
+  "case_id_range": [
+    "SYN_CASE_000051",
+    "SYN_CASE_000150"
+  ],
+  "languages": [
+    "hi",
+    "en",
+    "hinglish"
+  ],
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "entity_types": [
+    "phone",
+    "upi",
+    "bank_account",
+    "email",
+    "device",
+    "url"
+  ],
+  "generation_method": "LLM-assisted deterministic generation using split-specific narrative arcs and graph plans",
+  "ground_truth_method": "evidence-linked reference annotation with explicit legitimate counter-evidence",
+  "contains_real_personal_data": false,
+  "contains_real_financial_identifiers": false,
+  "validation_status": "passed",
+  "generation_plan_file": "generation_plan.json"
+}

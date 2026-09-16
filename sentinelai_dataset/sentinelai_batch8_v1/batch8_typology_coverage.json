@@ -1,0 +1,143 @@
+{
+  "requested": {
+    "digital_arrest": 10,
+    "police_impersonation": 8,
+    "cbi_or_government_impersonation": 8,
+    "kyc_verification": 8,
+    "bank_account_verification": 8,
+    "courier_customs_scam": 7,
+    "otp_or_payment_scam": 7,
+    "upi_payment_scam": 7,
+    "investment_or_trading_scam": 7,
+    "loan_scam": 7,
+    "job_scam": 6,
+    "identity_document_scam": 6,
+    "utility_bill_or_service_scam": 5,
+    "account_compromise": 5,
+    "other_or_unknown": 1
+  },
+  "observed": {
+    "cbi_or_government_impersonation": 8,
+    "courier_customs_scam": 7,
+    "kyc_verification": 8,
+    "police_impersonation": 8,
+    "upi_payment_scam": 7,
+    "job_scam": 6,
+    "bank_account_verification": 8,
+    "investment_or_trading_scam": 7,
+    "account_compromise": 5,
+    "identity_document_scam": 6,
+    "digital_arrest": 10,
+    "loan_scam": 7,
+    "utility_bill_or_service_scam": 5,
+    "otp_or_payment_scam": 7,
+    "other_or_unknown": 1
+  },
+  "patterns_per_typology": {
+    "digital_arrest": [
+      "multi_person_handoff",
+      "partial_interaction",
+      "routine_then_escalation",
+      "text_then_voice",
+      "victim_refusal_early",
+      "voice_then_document"
+    ],
+    "police_impersonation": [
+      "delayed_payment_request",
+      "inconsistency_discovered",
+      "multi_person_handoff",
+      "polite_low_pressure_harvest",
+      "victim_refusal_early",
+      "voice_then_document"
+    ],
+    "cbi_or_government_impersonation": [
+      "delayed_payment_request",
+      "inconsistency_discovered",
+      "multi_person_handoff",
+      "partial_interaction",
+      "victim_refusal_early"
+    ],
+    "kyc_verification": [
+      "delayed_payment_request",
+      "inconsistency_discovered",
+      "polite_low_pressure_harvest",
+      "routine_then_escalation",
+      "victim_refusal_early"
+    ],
+    "bank_account_verification": [
+      "delayed_payment_request",
+      "document_first_intimidation",
+      "inconsistency_discovered",
+      "multi_person_handoff",
+      "routine_then_escalation",
+      "voice_then_document"
+    ],
+    "courier_customs_scam": [
+      "document_first_intimidation",
+      "inconsistency_discovered",
+      "multi_person_handoff",
+      "partial_interaction",
+      "polite_low_pressure_harvest",
+      "victim_refusal_early"
+    ],
+    "otp_or_payment_scam": [
+      "delayed_payment_request",
+      "document_first_intimidation",
+      "inconsistency_discovered",
+      "partial_interaction",
+      "routine_then_escalation",
+      "voice_then_document"
+    ],
+    "upi_payment_scam": [
+      "inconsistency_discovered",
+      "polite_low_pressure_harvest",
+      "routine_then_escalation",
+      "text_then_voice"
+    ],
+    "investment_or_trading_scam": [
+      "delayed_payment_request",
+      "document_first_intimidation",
+      "multi_person_handoff",
+      "routine_then_escalation",
+      "text_then_voice",
+      "victim_refusal_early"
+    ],
+    "loan_scam": [
+      "inconsistency_discovered",
+      "partial_interaction",
+      "polite_low_pressure_harvest",
+      "routine_then_escalation",
+      "voice_then_document"
+    ],
+    "job_scam": [
+      "delayed_payment_request",
+      "inconsistency_discovered",
+      "partial_interaction",
+      "routine_then_escalation",
+      "victim_refusal_early"
+    ],
+    "identity_document_scam": [
+      "inconsistency_discovered",
+      "partial_interaction",
+      "routine_then_escalation",
+      "text_then_voice",
+      "victim_refusal_early"
+    ],
+    "utility_bill_or_service_scam": [
+      "delayed_payment_request",
+      "document_first_intimidation",
+      "routine_then_escalation",
+      "victim_refusal_early"
+    ],
+    "account_compromise": [
+      "multi_person_handoff",
+      "routine_then_escalation",
+      "victim_refusal_early",
+      "voice_then_document"
+    ],
+    "other_or_unknown": [
+      "polite_low_pressure_harvest"
+    ]
+  },
+  "minimum_three_patterns_met": true
+}

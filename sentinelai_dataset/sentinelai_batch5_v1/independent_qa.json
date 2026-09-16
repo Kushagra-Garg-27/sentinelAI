@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000351",
+      "SYN_CASE_000450"
+    ],
+    "categories": {
+      "multi_hop_weak_link_network": 20,
+      "mixed_fraud_legitimate_community": 15,
+      "clear_fraud_ring_structure": 20,
+      "benign_shared_infrastructure": 15,
+      "entity_resolution_challenge": 10,
+      "graph_conflicting_case": 5,
+      "graph_negative_control": 5,
+      "dormant_partial_infrastructure": 10
+    },
+    "languages": {
+      "en": 20,
+      "hinglish": 50,
+      "hi": 30
+    },
+    "audio": 78,
+    "asr_pairs": 25,
+    "screenshots": 12,
+    "transactions": 58,
+    "gold": 10,
+    "prior_cases_compared": 350,
+    "prior_entity_reuse": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "scenario_leakage": 0
+  },
+  "graph": {
+    "unique_entities": 174,
+    "relationships": 431,
+    "connected_components": 32,
+    "community_count_proxy": 25,
+    "bridge_nodes": 10,
+    "dormant_nodes": 3,
+    "benign_high_degree_nodes": 4,
+    "fraud_clusters": 5,
+    "mixed_clusters": 4,
+    "graph_negative_cases": 5
+  },
+  "entity_resolution": {
+    "same_entity_true_merges": 4,
+    "different_entity_true_splits": 4,
+    "unresolved": 2,
+    "false_merge_traps": 4,
+    "false_split_traps": 4
+  },
+  "anti_shortcut_audit": {
+    "remove_graph": {
+      "sufficient": 71,
+      "insufficient_or_partial": 29
+    },
+    "remove_behavior": {
+      "relationship_supported_not_fraud_proven": 95,
+      "no_meaningful_connectivity": 5
+    },
+    "interpretation": "Case behavior can support outcomes independently in many cases; graph metadata supports relationships but never automatically proves fraud."
+  },
+  "duplication": {
+    "exact": 0,
+    "near": 0,
+    "cross_batch": 0
+  }
+}

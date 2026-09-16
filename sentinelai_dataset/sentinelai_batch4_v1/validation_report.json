@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000251",
+      "SYN_CASE_000350"
+    ],
+    "categories": {
+      "digital_arrest": 30,
+      "police_impersonation": 20,
+      "cbi_or_government_impersonation": 20,
+      "related_authority_service_scam": 15,
+      "ambiguous_authority_interaction": 10,
+      "legitimate_authority_service_interaction": 5
+    },
+    "languages": {
+      "hinglish": 50,
+      "en": 20,
+      "hi": 30
+    },
+    "audio": 80,
+    "asr_pairs": 25,
+    "screenshots": 12,
+    "graph_linked": 20,
+    "incomplete": 15,
+    "novel": 10,
+    "gold": 10,
+    "entity_split_leakage": 0,
+    "prior_entity_reuse": 0,
+    "prior_cases_compared": 250
+  }
+}

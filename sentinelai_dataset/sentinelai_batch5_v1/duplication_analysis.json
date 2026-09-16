@@ -1,0 +1,70 @@
+{
+  "exact_duplicates": 0,
+  "within_batch_max_5gram_jaccard": 0.7719,
+  "near_duplicates_at_or_above_0_85": [],
+  "prior_cases_compared": 350,
+  "cross_batch_max_5gram_jaccard": 0,
+  "cross_batch_pairs_at_or_above_0_70": [],
+  "top_within_pairs": [
+    {
+      "case_a": "SYN_CASE_000388",
+      "case_b": "SYN_CASE_000416",
+      "jaccard": 0.772,
+      "token_cosine": 0.954
+    },
+    {
+      "case_a": "SYN_CASE_000440",
+      "case_b": "SYN_CASE_000444",
+      "jaccard": 0.754,
+      "token_cosine": 0.941
+    },
+    {
+      "case_a": "SYN_CASE_000418",
+      "case_b": "SYN_CASE_000430",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000402",
+      "case_b": "SYN_CASE_000430",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000402",
+      "case_b": "SYN_CASE_000418",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000394",
+      "case_b": "SYN_CASE_000430",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000394",
+      "case_b": "SYN_CASE_000418",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000394",
+      "case_b": "SYN_CASE_000402",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000390",
+      "case_b": "SYN_CASE_000430",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000390",
+      "case_b": "SYN_CASE_000418",
+      "jaccard": 0.75,
+      "token_cosine": 0.97
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "case_count": 50,
+  "excerpt_count": 169,
+  "entity_count": 111,
+  "relationship_count": 402,
+  "segment_distribution": {
+    "obvious": 10,
+    "ambiguous": 10,
+    "graph_linked": 10,
+    "conflicting": 5,
+    "novel": 5,
+    "mixed_general": 10
+  },
+  "language_distribution": {
+    "hi": 15,
+    "en": 10,
+    "hinglish": 25
+  },
+  "split_distribution": {
+    "development": 35,
+    "validation": 8,
+    "test": 7
+  },
+  "signal_distribution": {
+    "authority_impersonation": 8,
+    "urgency_fear": 32,
+    "request_for_money_transfer": 15,
+    "suspicious_payment_instruction": 19,
+    "secrecy_instruction": 9,
+    "threat_or_coercion": 12,
+    "fake_case_or_legal_threat": 7,
+    "isolation_from_family_or_authorities": 3,
+    "suspicious_scripted_language": 16,
+    "request_for_sensitive_information": 12,
+    "identity_verification_pressure": 1
+  },
+  "entity_usage_buckets": {
+    "isolated": 60,
+    "shared_2_to_5": 39,
+    "large_cluster_6_plus": 12
+  },
+  "entity_usage_percentages": {
+    "isolated": 54.1,
+    "shared_2_to_5": 35.1,
+    "large_cluster_6_plus": 10.8
+  },
+  "connected_component_count": 15,
+  "expected_cluster_connectivity": {
+    "SYN_CLUSTER_0001": {
+      "cases": 6,
+      "largest_same_component": 6,
+      "connectivity_recall": 1.0
+    },
+    "SYN_CLUSTER_0002": {
+      "cases": 4,
+      "largest_same_component": 4,
+      "connectivity_recall": 1.0
+    },
+    "SYN_CLUSTER_0003": {
+      "cases": 4,
+      "largest_same_component": 4,
+      "connectivity_recall": 1.0
+    },
+    "SYN_CLUSTER_0004": {
+      "cases": 4,
+      "largest_same_component": 4,
+      "connectivity_recall": 1.0
+    },
+    "SYN_CLUSTER_0005": {
+      "cases": 3,
+      "largest_same_component": 3,
+      "connectivity_recall": 1.0
+    },
+    "SYN_CLUSTER_0006": {
+      "cases": 3,
+      "largest_same_component": 3,
+      "connectivity_recall": 1.0
+    }
+  },
+  "entity_split_leakage_count": 0,
+  "all_signal_refs_valid": true,
+  "all_transaction_destinations_present": true,
+  "forbidden_prediction_fields_absent": true,
+  "note": "Connectivity was independently verified. Louvain recovery should be run in the SentinelAI environment with its pinned NetworkX version.",
+  "file_sha256": {
+    "cases.jsonl": "1229e71f24c2cd9fa4bd3e4b7788823615652161429add6a59654ba494d0cc8f",
+    "entities.jsonl": "4095943b432d8430d91dbfe009adb19547d438405abf1252605091236dff1139",
+    "relationships.jsonl": "649222b8f74f0763425f1ecba480e54052a5a1a55f4ee3dfff944b653aa464b6",
+    "evidence_excerpts.jsonl": "8018fd68f874c8f26e46f5cbea25162350c58fd9cd1a09e0b60da3779f92bb74",
+    "dataset_metadata.json": "dd910e2fe7040d61c974d2ac27ca959521228dee347eac1e26eeecda9abbd091",
+    "taxonomy.json": "3c54e86439a4f7431dbc7c2a069caa2a2e799fa8b54ff027781ee85b61549062",
+    "quality_report.json": "a17669b02401ee7ec770eb0451d6f5dac5e4840a3fb805e96c1e7e4a48e2b77f",
+    "validation_report.json": "d6b1e5a7014c6156026b6b5e3f0a96c72194c8a358b8d4ac1d259ba299b4e439",
+    "README.md": "e035612f96028f28f3703dd229dbbf33df134e6fb328524c5732290734303476"
+  }
+}

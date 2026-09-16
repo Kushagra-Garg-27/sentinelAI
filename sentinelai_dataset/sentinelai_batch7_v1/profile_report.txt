@@ -1,0 +1,50 @@
+## /data/raw/sentinelai_batch7_cases.jsonl
+
+- Shape: 100 rows x 31 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, counterparty_profile, complaint_text, entities, ground_truth
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 100 | top: SYN_CASE_000551 (1), SYN_CASE_000552 (1), SYN_CASE_000553 (1), SYN_CASE_000554 (1), SYN_CASE_000555 (1) |
+| batch | text | 100% | 1 | top: BATCH_7 (100) |
+| primary_scenario | text | 100% | 6 | top: conflicting_evidence (25), genuine_ambiguity_insufficient_evidence (25), legitimate_with_suspicious_evidence (15), fraud_with_strong_counter_evidence (15), evidence_source_disagreement (10) |
+| conflict_type | text | 100% | 7 | top: transcript_vs_complaint (15), transcript_vs_transaction (15), transcript_vs_screenshot (14), ocr_vs_structured_metadata (14), graph_vs_current_incident (14) |
+| interaction_outcome | text | 100% | 3 | top: fraudulent (35), legitimate (35), uncertain (30) |
+| case_type | text | 100% | 15 | top: upi_payment_scam (13), digital_arrest (10), otp_or_payment_scam (9), bank_account_verification (8), other_or_unknown (7) |
+| language | text | 100% | 3 | top: hinglish (50), hi (30), en (20) |
+| language_codes | text | 100% | 3 | top: ["hi", "en"] (50), ["hi"] (30), ["en"] (20) |
+| dataset_split | text | 100% | 3 | top: development (70), validation (15), test (15) |
+| victim_profile | text | 100% | 20 | top: {"complaint_reliability": "high", "type" (25), {"complaint_reliability": "medium", "typ (25), {"complaint_reliability": "low", "type": (25), {"complaint_reliability": "contradictory (25) |
+| counterparty_profile | text | 100% | 100 | top: {"fictional": true, "name": "Aarav Nanda (5), {"fictional": true, "name": "Meera Vohra (5), {"fictional": true, "name": "Kabir Sethi (5), {"fictional": true, "name": "Naina Raval (5), {"fictional": true, "name": "Vihaan Dutt (5) |
+| evidence_type | text | 100% | 6 | top: ["complaint_text", "audio", "transaction (46), ["complaint_text", "audio"] (34), ["complaint_text"] (11), ["complaint_text", "transaction"] (8), ["complaint_text", "transaction", "scree (1) |
+| complaint_text | text | 100% | 100 | top: I remember a upi payment scam interactio (5), I remember a loan scam interaction under (4), I remember a identity document scam inte (2), I remember a otp or payment scam interac (2), I remember a courier customs scam intera (2) |
+| transcript | text | 80% | 80 | top: CALLER: I am calling about reference SYN (4), CALLER: Reference SYN_REF_B7_0551, digit (1), AGENT: Reference SYN_REF_B7_0553 time-se (1), AGENT: Reference SYN_REF_B7_0554 time-se (1), CALLER: Reference SYN_REF_B7_0557 aur id (1) |
+| clean_transcript | text | 80% | 80 | top: CALLER: I am calling about reference SYN (5), CALLER: Reference SYN_REF_B7_0551, digit (1), AGENT: Reference SYN_REF_B7_0553 time-se (1), AGENT: Reference SYN_REF_B7_0554 time-se (1), CALLER: Reference SYN_REF_B7_0557 aur id (1) |
+| noisy_transcript | text | 23% | 23 | top: CALLER: Reference SYN_REF_B7_0551, digit (1), AGENT: Reference SYN_REF_B7_0554 time-se (1), CALLER: Reference SYN_REF_B7_0561, job s (1), CALLER: I am calling about ref rents SYN (1), AGENT: Reference SYN_REF_B7_0569 time-se (1) |
+| asr_noise | text | 100% | 11 | top: {"conflict_relevant": false, "corruption (85), {"conflict_relevant": true, "corruption_ (15) |
+| screenshot_data | text | 12% | 12 | top: {"conflict_relevant": true, "expected_en (10), {"conflict_relevant": false, "expected_e (2) |
+| transaction_data | text | 55% | 55 | top: [{"amount": 81000, "conflict_relevant":  (11), [{"amount": 22000, "conflict_relevant":  (11), [{"amount": 499, "conflict_relevant": fa (9), [{"amount": 3500, "conflict_relevant": f (8), [{"amount": 0, "conflict_relevant": fals (8) |
+| entities | text | 100% | 100 | top: [{"role": "case_observed_entity", "type" (100) |
+| ground_truth | text | 100% | 100 | top: {"annotator_rationale": "Outcome reflect (100) |
+| graph_expectations | text | 100% | 100 | top: {"expected_cluster": null, "graph_confli (86), {"expected_cluster": "B7_DEV_GC1", "grap (5), {"expected_cluster": "B7_DEV_GC2", "grap (5), {"expected_cluster": "B7_VAL_GC1", "grap (2), {"expected_cluster": "B7_TES_GC1", "grap (2) |
+| incomplete_evidence | number | 100% | 2 | 0 → 1, mean 0.1 |
+| missing_component | text | 10% | 3 | top: beginning_of_call (4), transaction_outcome (4), final_payment_discussion (2) |
+| difficulty | text | 100% | 4 | top: difficult (40), adversarial (25), moderate (25), easy (10) |
+| ambiguity | text | 100% | 3 | top: medium (61), high (30), low (9) |
+| gold_evaluation_candidate | number | 100% | 2 | 0 → 1, mean 0.15 |
+| counterfactual_qa | text | 37% | 1 | top: {"remove_complaint": "Objective evidence (37) |
+| notes_for_evaluator | text | 100% | 1 | top: Distinguish not observed from did not ha (100) |
+| narrative_template_id | text | 100% | 98 | top: B7_DEV_GENUINE_AMBIGUITY_INSUFFICIENT_EV (17), B7_DEV_LEGITIMATE_WITH_SUSPICIOUS_EVIDEN (10), B7_DEV_FRAUD_WITH_STRONG_COUNTER_EVIDENC (10), B7_DEV_CONFLICTING_EVIDENCE_TRANSCRIPT_V (7), B7_TES_GENUINE_AMBIGUITY_INSUFFICIENT_EV (6) |
+| generation_provenance | text | 100% | 1 | top: {"seed": 770551, "synthetic": true} (100) |
+
+**Warnings:**
+
+- ⚠️ `batch` is constant
+- ⚠️ `noisy_transcript` is 77% null
+- ⚠️ `screenshot_data` is 88% null
+- ⚠️ `missing_component` is 90% null
+- ⚠️ `counterfactual_qa` is 63% null
+- ⚠️ `notes_for_evaluator` is constant
+- ⚠️ `generation_provenance` is constant
+

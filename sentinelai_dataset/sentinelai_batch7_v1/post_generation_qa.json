@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks_recomputed": 28,
+  "prior_cases_compared": 450,
+  "batch6_available": false,
+  "exact_duplicates": 0,
+  "semantic_duplicates_over_threshold": 0,
+  "cross_batch_flags": 0,
+  "prior_entity_reuse": 0,
+  "entity_leakage": 0,
+  "relationship_leakage": 0,
+  "template_leakage": 0,
+  "prediction_leakage": 0,
+  "evidence_support_errors": 0,
+  "calibration_audit_passed": true,
+  "counterfactual_audit_cases": 37
+}

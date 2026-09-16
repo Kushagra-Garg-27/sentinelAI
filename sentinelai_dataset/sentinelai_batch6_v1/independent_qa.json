@@ -1,0 +1,165 @@
+{
+  "method": "artifacts re-read from disk and recounted without generator state",
+  "results": [
+    {
+      "requirement": "exactly 100 cases",
+      "status": "pass",
+      "observed": 100
+    },
+    {
+      "requirement": "ids 000451-000550 with no gaps",
+      "status": "pass",
+      "observed": "ok"
+    },
+    {
+      "requirement": "hindi = 30",
+      "status": "pass",
+      "observed": 30
+    },
+    {
+      "requirement": "english = 20",
+      "status": "pass",
+      "observed": 20
+    },
+    {
+      "requirement": "hinglish = 50",
+      "status": "pass",
+      "observed": 50
+    },
+    {
+      "requirement": ">=35 paired clean/noisy cases",
+      "status": "pass",
+      "observed": 41
+    },
+    {
+      "requirement": ">=25 materially affected by ASR",
+      "status": "pass",
+      "observed": 27
+    },
+    {
+      "requirement": ">=15 hard entity recognition",
+      "status": "pass",
+      "observed": 18
+    },
+    {
+      "requirement": ">=10 hard behavioral-signal recognition",
+      "status": "pass",
+      "observed": 14
+    },
+    {
+      "requirement": "90+ transcript/audio cases",
+      "status": "pass",
+      "observed": 98
+    },
+    {
+      "requirement": "~10 OCR cases",
+      "status": "pass",
+      "observed": 11
+    },
+    {
+      "requirement": "multiple severity levels with no level-4 dominance",
+      "status": "pass",
+      "observed": {
+        "moderate": 17,
+        "light": 10,
+        "adversarial": 4,
+        "heavy": 10
+      }
+    },
+    {
+      "requirement": "all 9 annotation error types available and used",
+      "status": "pass",
+      "observed": [
+        "code-switching error",
+        "deletion",
+        "insertion",
+        "named-entity error",
+        "number error",
+        "punctuation/boundary error",
+        "segmentation",
+        "speaker-attribution error",
+        "substitution"
+      ]
+    },
+    {
+      "requirement": "difficulty mix 20/35/30/15",
+      "status": "pass",
+      "observed": {
+        "moderate": 35,
+        "difficult": 30,
+        "easy": 20,
+        "adversarial": 15
+      }
+    },
+    {
+      "requirement": "~15 ambiguous / ~10 incomplete / ~10 conflicting",
+      "status": "pass",
+      "observed": {
+        "ambiguous": 15,
+        "incomplete_evidence": 12,
+        "conflicting_evidence": 10
+      }
+    },
+    {
+      "requirement": "graph: ~20 linked, ~10 resolution-sensitive, ~5 obscured, ~5 restored",
+      "status": "pass",
+      "observed": {
+        "graph_linked": 22,
+        "entity_resolution_sensitive": 10,
+        "asr_obscures_graph_relationship": 5,
+        "graph_relationship_restored": 5
+      }
+    },
+    {
+      "requirement": "false-match traps present with explicit ground-truth separation",
+      "status": "pass",
+      "observed": 12
+    },
+    {
+      "requirement": "10 gold candidates with distinct aspects",
+      "status": "pass",
+      "observed": [
+        "asr_induced_ambiguity",
+        "asr_signal_preservation",
+        "code_switching_reasoning",
+        "entity_false_match_trap",
+        "fraud_signal_obscured_by_asr",
+        "legitimate_noisy_hard_negative",
+        "multilingual_hindi_reasoning",
+        "multimodal_recovery",
+        "number_recognition",
+        "speaker_attribution"
+      ]
+    },
+    {
+      "requirement": "no model predictions stored",
+      "status": "pass",
+      "observed": 0
+    },
+    {
+      "requirement": "zero exact duplicates",
+      "status": "pass",
+      "observed": 0
+    },
+    {
+      "requirement": "every ASR-noisy segment traceable to its own reference turns",
+      "status": "pass",
+      "observed": {
+        "provenance_failures": 0,
+        "ordering_failures": 0
+      }
+    },
+    {
+      "requirement": "legitimate cases carry counter-evidence, not fraud signals",
+      "status": "pass",
+      "observed": 14
+    },
+    {
+      "requirement": "indeterminate cases do not assert an outcome",
+      "status": "pass",
+      "observed": 14
+    }
+  ],
+  "passed": 23,
+  "failed": 0
+}

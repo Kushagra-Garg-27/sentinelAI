@@ -1,0 +1,134 @@
+{
+  "scope": {
+    "cases": 100,
+    "id_range": "SYN_CASE_000451-SYN_CASE_000550",
+    "batches_1_to_5": "not modified",
+    "batch_7": "not generated"
+  },
+  "primary_composition_table": {
+    "asr_paired": 35,
+    "hinglish_codeswitch": 20,
+    "hindi_asr": 15,
+    "english_asr": 10,
+    "fragmented_speech": 5,
+    "number_identifier": 5,
+    "speaker_attribution": 5,
+    "truncated_call": 5,
+    "legit_noisy": 5,
+    "table_total_memberships": 105,
+    "resolution": "5 cases hold two categories, so 105 memberships map onto exactly 100 cases"
+  },
+  "achieved_composition": {
+    "asr_paired": 35,
+    "legit_noisy": 5,
+    "fragmented_speech": 5,
+    "hindi_asr": 15,
+    "truncated_call": 5,
+    "number_identifier": 5,
+    "speaker_attribution": 5,
+    "english_asr": 10,
+    "hinglish_codeswitch": 20
+  },
+  "language_targets": {
+    "hindi": 30,
+    "english": 20,
+    "hinglish": 50
+  },
+  "language_achieved": {
+    "hinglish": 50,
+    "english": 20,
+    "hindi": 30
+  },
+  "paired_transcripts": {
+    "target_min": 35,
+    "achieved": 41
+  },
+  "severity_targets_pct": {
+    "light": 25,
+    "moderate": 40,
+    "heavy": 25,
+    "adversarial": 10
+  },
+  "severity_achieved": {
+    "moderate": 17,
+    "light": 10,
+    "adversarial": 4,
+    "heavy": 10
+  },
+  "difficulty_targets": {
+    "easy": 20,
+    "moderate": 35,
+    "difficult": 30,
+    "adversarial": 15
+  },
+  "difficulty_achieved": {
+    "moderate": 35,
+    "difficult": 30,
+    "easy": 20,
+    "adversarial": 15
+  },
+  "label_plan": {
+    "legitimate": 14,
+    "fraud": 72,
+    "indeterminate": 14
+  },
+  "flag_targets": {
+    "asr_materially_affects_interpretation": ">=25",
+    "identifier_recognition_difficult": ">=15",
+    "behavioral_signal_recognition_difficult": ">=10",
+    "number_challenge": ">=5",
+    "speaker_attribution_difficult": ">=5",
+    "fragmented": ">=5",
+    "truncated": ">=5",
+    "legitimate_noisy": ">=5",
+    "graph_linked": "~20",
+    "entity_resolution_sensitive": "~10",
+    "asr_obscures_graph_relationship": "~5",
+    "graph_relationship_restored": "~5",
+    "ocr_evidence": "~10",
+    "ambiguous": "~15",
+    "incomplete_evidence": "~10",
+    "conflicting_evidence": "~10",
+    "gold_candidates": 10
+  },
+  "flag_achieved": {
+    "paired": 41,
+    "asr_materially_affects_interpretation": 27,
+    "entity_recognition_difficult": 18,
+    "identifier_recognition_difficult": 18,
+    "behavioral_signal_recognition_difficult": 14,
+    "number_challenge": 13,
+    "speaker_attribution_difficult": 12,
+    "fragmented": 13,
+    "truncated": 12,
+    "legitimate_noisy": 8,
+    "graph_linked": 22,
+    "entity_resolution_sensitive": 10,
+    "asr_obscures_graph_relationship": 5,
+    "graph_relationship_restored": 5,
+    "false_match_trap": 12,
+    "ambiguous": 15,
+    "incomplete_evidence": 12,
+    "conflicting_evidence": 10
+  },
+  "ocr_cases": 11,
+  "transaction_cases": 45,
+  "gold_candidates": {
+    "SYN_CASE_000451": "asr_signal_preservation",
+    "SYN_CASE_000453": "multilingual_hindi_reasoning",
+    "SYN_CASE_000454": "code_switching_reasoning",
+    "SYN_CASE_000455": "number_recognition",
+    "SYN_CASE_000457": "entity_false_match_trap",
+    "SYN_CASE_000460": "fraud_signal_obscured_by_asr",
+    "SYN_CASE_000462": "speaker_attribution",
+    "SYN_CASE_000464": "asr_induced_ambiguity",
+    "SYN_CASE_000473": "multimodal_recovery",
+    "SYN_CASE_000506": "legitimate_noisy_hard_negative"
+  },
+  "anti_shortcut_controls": [
+    "severity levels assigned independently of label",
+    "legitimate cases include heavy/adversarial ASR noise, formal language, deadlines and real payments",
+    "fraud cases include clean (level 1) transcripts and cases with no transaction evidence",
+    "ASR corruption never targets label-revealing words"
+  ]
+}

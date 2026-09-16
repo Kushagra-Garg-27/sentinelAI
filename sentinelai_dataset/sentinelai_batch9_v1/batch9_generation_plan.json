@@ -1,0 +1,30 @@
+{
+  "case_range": [
+    "SYN_CASE_000751",
+    "SYN_CASE_000850"
+  ],
+  "language_targets": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "register_targets": {
+    "highly_formal": 20,
+    "conversational": 25,
+    "informal": 20,
+    "bureaucratic_service": 15,
+    "highly_scripted": 10,
+    "indirect_subtle": 10
+  },
+  "linguistic_targets": {
+    "romanized": 23,
+    "semantic_parity": 15,
+    "legitimate_hard_negatives": 15,
+    "typology_ambiguity": 10,
+    "conflicting": 10,
+    "novel": 10,
+    "graph": 18,
+    "entity_resolution": 10
+  },
+  "stop_condition": "Do not generate Batch 10."
+}

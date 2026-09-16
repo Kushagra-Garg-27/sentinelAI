@@ -1,0 +1,61 @@
+{
+  "graph_scenarios": {
+    "clear_fraud_ring_structure": 20,
+    "multi_hop_weak_link_network": 20,
+    "benign_shared_infrastructure": 15,
+    "mixed_fraud_legitimate_community": 15,
+    "entity_resolution_challenge": 10,
+    "dormant_partial_infrastructure": 10,
+    "graph_conflicting_case": 5,
+    "graph_negative_control": 5
+  },
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "entity_resolution_status": [
+    "same_entity",
+    "different_entities",
+    "unresolved"
+  ],
+  "relationship_types": [
+    "communicated_with",
+    "paid",
+    "received_payment",
+    "used_identifier",
+    "shared_device",
+    "shared_account",
+    "shared_contact",
+    "referenced",
+    "associated_with",
+    "intermediary_for",
+    "beneficiary_of",
+    "common_service_provider"
+  ]
+}

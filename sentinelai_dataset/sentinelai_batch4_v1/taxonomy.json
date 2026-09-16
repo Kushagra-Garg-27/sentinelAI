@@ -1,0 +1,47 @@
+{
+  "case_categories": {
+    "digital_arrest": 30,
+    "police_impersonation": 20,
+    "cbi_or_government_impersonation": 20,
+    "related_authority_service_scam": 15,
+    "ambiguous_authority_interaction": 10,
+    "legitimate_authority_service_interaction": 5
+  },
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "progressions": [
+    "gradual_escalation",
+    "immediate_intimidation",
+    "multi_person_escalation",
+    "documentation_deception",
+    "nonfinancial_first_stage",
+    "authority_backed_payment",
+    "remote_custody",
+    "victim_refusal",
+    "partial_evidence",
+    "conflicting_workflow",
+    "voice_note_followup",
+    "callback_after_portal_search"
+  ],
+  "languages": [
+    "hi",
+    "en",
+    "hinglish"
+  ],
+  "classification_status": [
+    "fraudulent",
+    "uncertain",
+    "legitimate"
+  ]
+}

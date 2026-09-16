@@ -1,0 +1,37 @@
+{
+  "case_range": [
+    "SYN_CASE_000851",
+    "SYN_CASE_000950"
+  ],
+  "primary_composition": {
+    "known_typology_unusual_presentation": 25,
+    "genuine_novel_fraud_mechanism": 25,
+    "benign_unusual_hard_negative": 15,
+    "ambiguous_insufficient_evidence": 15,
+    "mixed_cross_typology_mechanism": 10,
+    "novel_legitimate_control": 10
+  },
+  "language_targets": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "audio": 80,
+    "noisy": 12,
+    "screenshots": 12,
+    "transactions": 58,
+    "graph": 22,
+    "entity_resolution": 11,
+    "incomplete": 12
+  },
+  "gold": 10,
+  "difficulty": {
+    "easy": 10,
+    "moderate": 20,
+    "difficult": 40,
+    "adversarial": 30
+  },
+  "constraint_resolution": "Exact primary composition necessarily yields 60 fraudulent, 25 legitimate, and 15 uncertain cases; this preserves the requested 25 legitimate controls and 15 genuinely uncertain cases rather than relabeling them to force the approximate fraud target.",
+  "stop_condition": "Do not generate Batch 11."
+}

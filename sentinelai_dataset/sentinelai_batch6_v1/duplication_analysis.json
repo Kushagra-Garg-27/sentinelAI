@@ -1,0 +1,74 @@
+{
+  "method": {
+    "exact": "sha256 over the authoritative transcript representation",
+    "near_duplicate": "Jaccard over 5-gram token shingles, flag threshold 0.45",
+    "semantic_proxy": "TF-IDF cosine over case transcripts, flag threshold 0.72",
+    "template_analysis": "dialogue skeleton usage counts",
+    "asr_pair_validation": "per-segment provenance: every noisy segment must be derivable from the reference turns it aligns to, in monotonic order (primary check); whole-transcript IDF-weighted similarity to every other reference (advisory)"
+  },
+  "exact_duplicates": [],
+  "exact_duplicate_count": 0,
+  "cases_without_transcript_excluded_from_exact_check": [
+    "SYN_CASE_000463",
+    "SYN_CASE_000487"
+  ],
+  "full_case_exact_duplicates": [],
+  "asr_pair_similarity_metric": "IDF-weighted token recall of the reference by the noisy transcript",
+  "near_duplicate_flagged_pairs": [],
+  "near_duplicate_flagged_count": 0,
+  "max_jaccard_observed": 0.0,
+  "semantic_similarity_flagged_pairs": [
+    {
+      "pair": [
+        "SYN_CASE_000538",
+        "SYN_CASE_000550"
+      ],
+      "tfidf_cosine": 0.863
+    }
+  ],
+  "semantic_similarity_flagged_count": 1,
+  "dialogue_skeleton_usage": {
+    "LS03": 2,
+    "FS07": 6,
+    "FS08": 6,
+    "TS06": 3,
+    "FS05": 5,
+    "FS01": 5,
+    "FS02": 6,
+    "FS12": 5,
+    "LS02": 4,
+    "FS09": 8,
+    "TS04": 1,
+    "FS04": 5,
+    "FS03": 3,
+    "LS05": 4,
+    "FS10": 6,
+    "FS14": 4,
+    "FS13": 5,
+    "TS03": 3,
+    "FS11": 4,
+    "TS01": 3,
+    "TS05": 2,
+    "FS06": 4,
+    "LS04": 3,
+    "TS02": 2,
+    "LS01": 1
+  },
+  "max_skeleton_share_pct": 8.0,
+  "asr_pair_provenance_failures": [],
+  "asr_pair_ordering_failures": [],
+  "asr_pair_similarity_advisory": {
+    "cases_where_another_reference_scores_marginally_higher": [
+      {
+        "case": "SYN_CASE_000464",
+        "own_similarity": 0.686,
+        "best_other": "SYN_CASE_000488",
+        "other_similarity": 0.724,
+        "severity": "adversarial"
+      }
+    ],
+    "interpretation": "expected at heavy/adversarial severity: after deep degradation the surviving tokens are mostly shared boilerplate. Per-segment provenance confirms the correct pairing."
+  },
+  "semantic_duplicate_acceptability": "review_required",
+  "verdict": "review_required"
+}

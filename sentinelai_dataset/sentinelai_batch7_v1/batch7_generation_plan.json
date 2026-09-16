@@ -1,0 +1,55 @@
+{
+  "batch": "BATCH_7",
+  "case_id_range": [
+    "SYN_CASE_000551",
+    "SYN_CASE_000650"
+  ],
+  "purpose": "Ambiguity, conflicting evidence, uncertain outcomes, and evidence reconciliation",
+  "primary_scenarios": {
+    "genuine_ambiguity_insufficient_evidence": 25,
+    "conflicting_evidence": 25,
+    "fraud_with_strong_counter_evidence": 15,
+    "legitimate_with_suspicious_evidence": 15,
+    "incomplete_incident_reconstruction": 10,
+    "evidence_source_disagreement": 10
+  },
+  "outcomes": {
+    "fraudulent": 35,
+    "legitimate": 35,
+    "uncertain": 30
+  },
+  "languages": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "complaint": 100,
+    "audio": 80,
+    "asr_pairs": 23,
+    "screenshot_ocr": 12,
+    "transactions": 55
+  },
+  "conflict_subsets": {
+    "graph_conflicts": 15,
+    "asr_conflicts": 15,
+    "ocr_conflicts": 10,
+    "transaction_conflicts": 15
+  },
+  "difficulty": {
+    "easy": 10,
+    "moderate": 25,
+    "difficult": 40,
+    "adversarial": 25
+  },
+  "gold_candidates": 15,
+  "ground_truth_requirements": [
+    "Separate known, likely, uncertain, contradicted, and should-not-infer statements.",
+    "Represent both sides of material conflicts with evidence references.",
+    "Treat not-observed as distinct from did-not-happen.",
+    "Assign behavioral signals only from behavioral evidence.",
+    "Use no SentinelAI predictions or derived decisions."
+  ],
+  "comparison_scope": "All locally available prior batches; Batch 6 availability is reported explicitly.",
+  "stop_condition": "Generate Batch 7 only; do not generate Batch 8."
+}

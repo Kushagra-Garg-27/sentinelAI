@@ -1,0 +1,47 @@
+{
+  "known_typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "primary_composition": {
+    "known_typology_unusual_presentation": 25,
+    "genuine_novel_fraud_mechanism": 25,
+    "benign_unusual_hard_negative": 15,
+    "ambiguous_insufficient_evidence": 15,
+    "mixed_cross_typology_mechanism": 10,
+    "novel_legitimate_control": 10
+  },
+  "open_set_status": [
+    "known",
+    "known_unusual",
+    "novel",
+    "mixed",
+    "uncertain"
+  ]
+}

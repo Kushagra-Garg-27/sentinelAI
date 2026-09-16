@@ -1,0 +1,49 @@
+## /data/raw/sentinelai_batch4_cases.jsonl
+
+- Shape: 100 rows x 30 columns
+- Duplicate rows: 0
+- Candidate key columns (distinct == rows): case_id, complaint_text, entities
+
+| column | type | non-null | distinct | values |
+| --- | --- | --- | --- | --- |
+| case_id | text | 100% | 100 | top: SYN_CASE_000251 (1), SYN_CASE_000252 (1), SYN_CASE_000253 (1), SYN_CASE_000254 (1), SYN_CASE_000255 (1) |
+| batch | text | 100% | 1 | top: BATCH_4 (100) |
+| case_type | text | 100% | 6 | top: digital_arrest (30), police_impersonation (20), cbi_or_government_impersonation (20), related_authority_service_scam (15), ambiguous_authority_interaction (10) |
+| related_authority_subtype | text | 15% | 4 | top: a false immigration document review (4), a fake regulatory compliance check (4), a fake court-notice service fee (4), a fictitious customs declaration hold (3) |
+| language | text | 100% | 3 | top: hinglish (50), hi (30), en (20) |
+| language_codes | text | 100% | 3 | top: ["hi", "en"] (50), ["hi"] (30), ["en"] (20) |
+| dataset_split | text | 100% | 3 | top: development (70), validation (15), test (15) |
+| victim_profile | text | 100% | 5 | top: {"behavior": "skeptical", "type": "young (20), {"behavior": "frightened", "type": "reti (20), {"behavior": "asks_questions", "type": " (20), {"behavior": "consults_family", "type":  (20), {"behavior": "refuses_payment", "type":  (20) |
+| scammer_profile | text | 95% | 16 | top: {"fictional": true, "name": "Coordinator (19), {"fictional": true, "name": "Inspector R (10), {"fictional": true, "name": "Reviewer M. (10), {"fictional": true, "name": "Officer A.  (10), {"fictional": true, "name": "Inspector D (10) |
+| service_agent_profile | text | 5% | 1 | top: {"fictional": true, "organization": "Syn (5) |
+| attack_progression | text | 100% | 12 | top: gradual_escalation (9), immediate_intimidation (9), multi_person_escalation (9), documentation_deception (9), nonfinancial_first_stage (8) |
+| evidence_type | text | 100% | 7 | top: ["complaint_text", "audio"] (48), ["complaint_text", "audio", "transaction (24), ["complaint_text"] (11), ["complaint_text", "audio", "screenshot" (8), ["complaint_text", "transaction"] (7) |
+| complaint_text | text | 100% | 100 | top: I received a documentation deception int (3), I received a immediate intimidation inte (3), I received a authority backed payment in (3), I received a victim refusal interaction  (3), I received a remote custody interaction  (2) |
+| transcript | text | 80% | 80 | top: SCAMMER: Main Interagency Reference Cent (7), SCAMMER: Main Regional Verification Unit (6), SCAMMER: Main Civic Inquiry Desk (fictio (6), SCAMMER: मैं Interagency Reference Centr (6), SCAMMER: You searched for a portal conta (6) |
+| clean_transcript | text | 80% | 80 | top: SCAMMER: Main Interagency Reference Cent (7), SCAMMER: Main Regional Verification Unit (6), SCAMMER: Main Civic Inquiry Desk (fictio (6), SCAMMER: मैं Interagency Reference Centr (6), SCAMMER: You searched for a portal conta (6) |
+| noisy_transcript | text | 25% | 25 | top: SCAMMER: मैं Civic Inquiry Desk (fiction (4), SCAMMER: You searched for a portal conta (3), SCAMMER: मैं Interagency Reference Centr (3), SCAMMER: Main Interagency Reference Cent (3), SCAMMER: I am Coordinator T. Bedi from P (2) |
+| asr_noise | text | 100% | 7 | top: {"corruption_types": [], "present": fals (75), {"corruption_types": ["hesitation_artifa (16), {"corruption_types": ["proper_name_error (7), {"corruption_types": ["hindi_english_bou (2) |
+| screenshot_data | text | 12% | 12 | top: {"contains_real_logo_or_seal": false, "m (12) |
+| transaction_data | text | 31% | 31 | top: [{"amount": 3200, "channel": "synthetic_ (9), [{"amount": 125000, "channel": "syntheti (6), [{"amount": 11800, "channel": "synthetic (5), [{"amount": 47000, "channel": "synthetic (5), [{"amount": 750, "channel": "synthetic_u (3) |
+| entities | text | 100% | 100 | top: [{"role": "reported_authority_contact",  (70), [{"role": "service_contact", "type": "ph (10), [{"role": "caller", "type": "phone", "va (8), [{"role": "mule", "type": "bank_account" (4), [{"role": "bridge_device", "type": "devi (4) |
+| ground_truth | text | 100% | 93 | top: {"annotator_rationale": "Behavioral evid (85), {"annotator_rationale": "Evidence is inc (10), {"annotator_rationale": "Official self-s (5) |
+| graph_expectations | text | 100% | 21 | top: {"expected_cluster": null, "graph_linked (80), {"expected_cluster": "B4_DEV_CL1", "grap (5), {"expected_cluster": "B4_DEV_CL2", "grap (5), {"expected_cluster": "B4_VAL_CL1", "grap (5), {"expected_cluster": "B4_TES_CL1", "grap (5) |
+| difficulty | text | 100% | 2 | top: medium (66), hard (34) |
+| ambiguity | text | 100% | 3 | top: low (75), medium (15), high (10) |
+| incomplete_evidence | number | 100% | 2 | 0 → 1, mean 0.15 |
+| novel_case | number | 100% | 2 | 0 → 1, mean 0.1 |
+| gold_evaluation_candidate | number | 100% | 2 | 0 → 1, mean 0.1 |
+| notes_for_evaluator | text | 100% | 3 | top: Use evidence-linked behavior rather than (71), Preserve uncertainty and do not infer mi (25), Authority vocabulary is legitimate; rely (4) |
+| narrative_template_id | text | 100% | 97 | top: B4_DEV_MULTI_PERSON_ESCALATION_DIGITAL_A (3), B4_DEV_DOCUMENTATION_DECEPTION_POLICE_IM (3), B4_DEV_PARTIAL_EVIDENCE_RELATED_AUTHORIT (3), B4_DEV_VOICE_NOTE_FOLLOWUP_POLICE_IMPERS (3), B4_DEV_IMMEDIATE_INTIMIDATION_DIGITAL_AR (2) |
+| generation_provenance | text | 100% | 1 | top: {"seed": 440251, "synthetic": true} (100) |
+
+**Warnings:**
+
+- ⚠️ `batch` is constant
+- ⚠️ `related_authority_subtype` is 85% null
+- ⚠️ `service_agent_profile` is 95% null
+- ⚠️ `noisy_transcript` is 75% null
+- ⚠️ `screenshot_data` is 88% null
+- ⚠️ `transaction_data` is 69% null
+- ⚠️ `generation_provenance` is constant
+

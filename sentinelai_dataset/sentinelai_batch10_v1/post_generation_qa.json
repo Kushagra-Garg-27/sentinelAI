@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "independent_qa_passed": true,
+  "prior_baseline": 850,
+  "all_prior_batches_available": true,
+  "novelty_quality": {
+    "genuine_novel_cases": 25,
+    "unique_novelty_types": 25,
+    "quality_classifications": {
+      "behaviorally_novel": 25,
+      "language_only": 0,
+      "known_typology_unusual": 25,
+      "uncertain": 15
+    },
+    "rationales_complete": 25,
+    "closest_known_typology_recorded": 25,
+    "language_only_cases_retained_as_novel": 0
+  },
+  "leakage": {
+    "entity_ids": 0,
+    "transaction_ids": 0,
+    "evidence_excerpts": 0,
+    "cross_split_entities": 0,
+    "cross_split_relationships": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case_range": [
+    "SYN_CASE_000951",
+    "SYN_CASE_001050"
+  ],
+  "primary_composition": {
+    "corroborating_multimodal": 20,
+    "conflicting_modality": 25,
+    "complementary_evidence": 20,
+    "incomplete_missing_modality": 15,
+    "misleading_low_reliability": 10,
+    "multimodal_legitimate_hard_negative": 10
+  },
+  "outcome_target": {
+    "fraudulent": "60-70",
+    "legitimate": "15-25",
+    "uncertain": "10-20"
+  },
+  "language": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "audio": 80,
+    "noise": 12,
+    "pairs": 5,
+    "screenshots": 18,
+    "transactions": 58,
+    "graph": 22,
+    "entity_resolution": 11
+  },
+  "gold": 10,
+  "counterfactual": 30,
+  "recovery": 10,
+  "contradiction_as_evidence": 5,
+  "difficulty": {
+    "easy": 10,
+    "moderate": 20,
+    "difficult": 40,
+    "adversarial": 30
+  },
+  "stop_condition": "Do not generate Batch 12."
+}

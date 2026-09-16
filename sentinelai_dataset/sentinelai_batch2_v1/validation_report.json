@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "unique_case_ids": true,
+    "synthetic_entities": true,
+    "valid_evidence_references": true,
+    "transaction_consistency": true,
+    "language_distribution_exact": true,
+    "difficulty_distribution_exact": true,
+    "outcome_distribution_exact": true,
+    "asr_pair_count": true,
+    "entity_split_leakage_count": 0,
+    "template_split_leakage_count": 0,
+    "prediction_leakage_absent": true
+  }
+}

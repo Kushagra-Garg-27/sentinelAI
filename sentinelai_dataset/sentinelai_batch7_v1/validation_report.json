@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000551",
+      "SYN_CASE_000650"
+    ],
+    "scenarios": {
+      "evidence_source_disagreement": 10,
+      "conflicting_evidence": 25,
+      "genuine_ambiguity_insufficient_evidence": 25,
+      "legitimate_with_suspicious_evidence": 15,
+      "incomplete_incident_reconstruction": 10,
+      "fraud_with_strong_counter_evidence": 15
+    },
+    "outcomes": {
+      "fraudulent": 35,
+      "uncertain": 30,
+      "legitimate": 35
+    },
+    "languages": {
+      "hinglish": 50,
+      "en": 20,
+      "hi": 30
+    },
+    "difficulty": {
+      "adversarial": 25,
+      "moderate": 25,
+      "difficult": 40,
+      "easy": 10
+    },
+    "audio": 80,
+    "asr_pairs": 23,
+    "screenshots": 12,
+    "transactions": 55,
+    "gold": 15,
+    "graph_conflicts": 15,
+    "asr_conflicts": 15,
+    "ocr_conflicts": 10,
+    "transaction_conflicts": 15,
+    "prior_cases_compared": 450,
+    "prior_entity_reuse": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "template_leakage": 0
+  }
+}

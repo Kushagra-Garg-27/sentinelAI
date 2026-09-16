@@ -1,0 +1,127 @@
+{
+  "dataset": "SentinelAI synthetic evaluation dataset",
+  "batch": 6,
+  "batch_theme": "ASR robustness, multilingual speech, code-switching and noisy evidence",
+  "purpose": "evaluation only; not a training corpus",
+  "case_id_range": [
+    "SYN_CASE_000451",
+    "SYN_CASE_000550"
+  ],
+  "case_count": 100,
+  "generator_seed": 20260913,
+  "contains_model_predictions": false,
+  "distributions": {
+    "language": {
+      "hinglish": 50,
+      "english": 20,
+      "hindi": 30
+    },
+    "label": {
+      "legitimate": 14,
+      "fraud": 72,
+      "indeterminate": 14
+    },
+    "typology": {
+      "legit_insurance_renewal": 2,
+      "identity_document": 4,
+      "upi_payment": 6,
+      "indeterminate": 14,
+      "government_impersonation": 5,
+      "kyc_verification": 6,
+      "police_impersonation": 6,
+      "courier_customs": 6,
+      "otp_payment": 5,
+      "job": 5,
+      "digital_arrest": 7,
+      "loan": 4,
+      "legit_municipal_property_tax": 2,
+      "account_compromise": 4,
+      "legit_utility_bill_reminder": 2,
+      "investment_trading": 5,
+      "bank_verification": 5,
+      "legit_courier_delivery_coordination": 2,
+      "legit_hr_onboarding_verification": 2,
+      "utility_service": 3,
+      "other_unknown": 1,
+      "legit_bank_complaint_callback": 2,
+      "legit_school_fee_reminder": 2
+    },
+    "composition_categories": {
+      "asr_paired": 35,
+      "legit_noisy": 5,
+      "fragmented_speech": 5,
+      "hindi_asr": 15,
+      "truncated_call": 5,
+      "number_identifier": 5,
+      "speaker_attribution": 5,
+      "english_asr": 10,
+      "hinglish_codeswitch": 20
+    },
+    "asr_severity_paired": {
+      "moderate": 17,
+      "light": 10,
+      "adversarial": 4,
+      "heavy": 10
+    },
+    "difficulty": {
+      "moderate": 35,
+      "difficult": 30,
+      "easy": 20,
+      "adversarial": 15
+    },
+    "flags": {
+      "paired": 41,
+      "asr_materially_affects_interpretation": 27,
+      "entity_recognition_difficult": 18,
+      "identifier_recognition_difficult": 18,
+      "behavioral_signal_recognition_difficult": 14,
+      "number_challenge": 13,
+      "speaker_attribution_difficult": 12,
+      "fragmented": 13,
+      "truncated": 12,
+      "legitimate_noisy": 8,
+      "graph_linked": 22,
+      "entity_resolution_sensitive": 10,
+      "asr_obscures_graph_relationship": 5,
+      "graph_relationship_restored": 5,
+      "false_match_trap": 12,
+      "ambiguous": 15,
+      "incomplete_evidence": 12,
+      "conflicting_evidence": 10
+    }
+  },
+  "identifier_namespaces": {
+    "prefixes": [
+      "SYN_CASE_",
+      "SYN_PHONE_06",
+      "SYN_UPI_06",
+      "SYN_BANK_06",
+      "SYN_EMAIL_06",
+      "SYN_DEVICE_06",
+      "SYN_DOC_06",
+      "SYN_TXN_06",
+      "SYN_REF_06",
+      "SYN_OCR_06",
+      "SYN_CLUSTER_06"
+    ],
+    "reservation_rule": "all batch-6 non-case identifiers use the 06xxx numeric block so they cannot collide with batches 1-5"
+  },
+  "script_conventions": {
+    "hindi": "Devanagari",
+    "hinglish": "romanised Hindi + English terms",
+    "numbers": "reference transcripts render spoken numerals as digits; ASR output may render them as words or corrupted digits"
+  },
+  "schema_files": [
+    "cases.jsonl",
+    "entities.jsonl",
+    "relationships.jsonl",
+    "evidence_excerpts.jsonl"
+  ],
+  "evidence_modalities": [
+    "audio/transcript",
+    "complaint_text",
+    "transaction_metadata",
+    "screenshot_ocr",
+    "graph_context"
+  ]
+}

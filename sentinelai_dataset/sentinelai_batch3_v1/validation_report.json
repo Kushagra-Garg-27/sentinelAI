@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "checks": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000151",
+      "SYN_CASE_000250"
+    ],
+    "segments": {
+      "legitimate": 60,
+      "ambiguous": 10,
+      "legitimate_hard_negative": 20,
+      "conflicting_signal": 10
+    },
+    "languages": {
+      "hi": 30,
+      "hinglish": 50,
+      "en": 20
+    },
+    "audio": 80,
+    "asr_pairs": 25,
+    "screenshots": 15,
+    "gold_candidates": 10,
+    "entity_cases": 60,
+    "cross_case_graph": 30,
+    "graph_false_positive": 10,
+    "entity_split_leaks": 0,
+    "prior_entity_reuse": 0,
+    "prediction_leakage_absent": true
+  }
+}

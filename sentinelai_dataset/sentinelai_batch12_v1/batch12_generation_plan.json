@@ -1,0 +1,44 @@
+{
+  "case_range": [
+    "SYN_CASE_001051",
+    "SYN_CASE_001150"
+  ],
+  "primary_composition": {
+    "adversarial_multimodal_fraud": 20,
+    "adversarial_legitimate_hard_negative": 15,
+    "adversarial_ambiguous": 15,
+    "adversarial_open_set": 15,
+    "adversarial_graph_entity": 10,
+    "adversarial_asr_language": 10,
+    "gold_standard_case": 15
+  },
+  "difficulty": {
+    "easy": 5,
+    "moderate": 10,
+    "difficult": 35,
+    "adversarial": 50
+  },
+  "language": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "failure_mode_minimums": {
+    "asr": 10,
+    "linguistic": 15,
+    "ocr": 10,
+    "transaction_ambiguity": 15,
+    "graph": 15,
+    "entity_resolution": 10,
+    "incomplete": 15,
+    "conflicting": 20,
+    "open_set": 15,
+    "legitimate_hard_negative": 15,
+    "typology_confusion": 15,
+    "signal_subtlety": 15
+  },
+  "counterfactual": 40,
+  "gold": 15,
+  "master_size": 1150,
+  "stop_condition": "Final batch; do not generate Batch 13."
+}

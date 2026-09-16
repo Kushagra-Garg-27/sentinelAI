@@ -1,0 +1,59 @@
+{
+  "batch": "BATCH_4",
+  "case_id_range": [
+    "SYN_CASE_000251",
+    "SYN_CASE_000350"
+  ],
+  "purpose": "Authority impersonation, digital arrest, government impersonation, and legitimate authority discrimination",
+  "category_counts": {
+    "digital_arrest": 30,
+    "police_impersonation": 20,
+    "cbi_or_government_impersonation": 20,
+    "related_authority_service_scam": 15,
+    "ambiguous_authority_interaction": 10,
+    "legitimate_authority_service_interaction": 5
+  },
+  "language_counts": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "evidence_targets": {
+    "audio_transcript": 80,
+    "clean_noisy_asr_pairs": 25,
+    "screenshot_ocr": 12
+  },
+  "robustness_targets": {
+    "graph_linked_cases": 20,
+    "incomplete_evidence_cases": 15,
+    "novel_cases": 10,
+    "gold_candidates": 10
+  },
+  "graph_structures": [
+    "rotating_chain",
+    "weak_bridge",
+    "multi_hop_payment_path",
+    "benign_service_mesh"
+  ],
+  "progression_families": [
+    "gradual_escalation",
+    "immediate_intimidation",
+    "multi_person_escalation",
+    "documentation_deception",
+    "nonfinancial_first_stage",
+    "authority_backed_payment",
+    "remote_custody",
+    "victim_refusal",
+    "partial_evidence",
+    "conflicting_workflow",
+    "voice_note_followup",
+    "callback_after_portal_search"
+  ],
+  "split_counts": {
+    "development": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "safety": "All identifiers, people, organizations, cases, transactions, and documents are fictional. No SentinelAI predictions are generated.",
+  "stop_condition": "Generate Batch 4 only; do not generate Batch 5."
+}

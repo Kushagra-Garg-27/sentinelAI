@@ -1,0 +1,15 @@
+{
+  "signals": {
+    "authority_impersonation": 18,
+    "urgency_fear": 34,
+    "threat_or_coercion": 19,
+    "secrecy_instruction": 15,
+    "request_for_sensitive_information": 15,
+    "request_for_money_transfer": 15,
+    "suspicious_payment_instruction": 15,
+    "identity_verification_pressure": 15,
+    "isolation_from_family_or_authorities": 15,
+    "fake_case_or_legal_threat": 19,
+    "suspicious_scripted_language": 75
+  }
+}

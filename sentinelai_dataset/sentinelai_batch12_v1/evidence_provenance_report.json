@@ -1,0 +1,9 @@
+{
+  "cases_with_provenance": 100,
+  "evidence_ids": 395,
+  "entity_ids": 130,
+  "transaction_ids": 66,
+  "relationship_ids": 145,
+  "broken_references": 0,
+  "all_material_conclusions_traceable": true
+}

@@ -1,0 +1,61 @@
+{
+  "typologies": {
+    "digital_arrest": 10,
+    "police_impersonation": 8,
+    "cbi_or_government_impersonation": 8,
+    "kyc_verification": 8,
+    "bank_account_verification": 8,
+    "courier_customs_scam": 7,
+    "otp_or_payment_scam": 7,
+    "upi_payment_scam": 7,
+    "investment_or_trading_scam": 7,
+    "loan_scam": 7,
+    "job_scam": 6,
+    "identity_document_scam": 6,
+    "utility_bill_or_service_scam": 5,
+    "account_compromise": 5,
+    "other_or_unknown": 1
+  },
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "patterns": [
+    "routine_then_escalation",
+    "document_first_intimidation",
+    "polite_low_pressure_harvest",
+    "multi_person_handoff",
+    "victim_refusal_early",
+    "delayed_payment_request",
+    "text_then_voice",
+    "voice_then_document",
+    "partial_interaction",
+    "inconsistency_discovered"
+  ],
+  "progression_endpoints": [
+    "attempt_refused",
+    "sensitive_info_not_disclosed",
+    "money_requested_not_sent",
+    "single_transfer",
+    "multiple_transactions",
+    "partial_compliance",
+    "recognized_midway",
+    "inconsistency_discovered",
+    "unclear_legitimacy",
+    "insufficient_evidence"
+  ],
+  "outcomes": [
+    "fraudulent",
+    "legitimate",
+    "uncertain"
+  ]
+}

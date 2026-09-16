@@ -1,0 +1,29 @@
+{
+  "semantic_parity": {
+    "cases": 15,
+    "groups": 5,
+    "behaviors": [
+      "secrecy_instruction",
+      "request_for_sensitive_information",
+      "request_for_money_transfer",
+      "threat_or_coercion",
+      "identity_verification_pressure"
+    ],
+    "literal_translation_templates_used": false
+  },
+  "negative_signal_cases": 15,
+  "typology_ambiguity": 10,
+  "conflicting_evidence": 10,
+  "novel_linguistic_cases": 10,
+  "anti_keyword_audit": {
+    "cases_passed": 100,
+    "keyword_only_labels": 0,
+    "language_only_labels": 0,
+    "demographic_shortcut_labels": 0
+  },
+  "findings": [
+    "Fraud appears in formal, informal, bureaucratic, conversational, scripted, and indirect registers.",
+    "Legitimate cases contain firm deadlines and security terminology but retain safe-channel counter-evidence.",
+    "Parity groups express equivalent behavior through different register and language structures rather than literal translation."
+  ]
+}

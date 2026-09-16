@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "independent_qa_passed": true,
+  "prior_baseline": 950,
+  "all_prior_batches_available": true,
+  "provenance": {
+    "cases_with_provenance_index": 100,
+    "evidence_ids": 393,
+    "entity_ids": 136,
+    "transaction_ids": 63,
+    "relationship_ids": 152,
+    "broken_evidence_refs": 0,
+    "broken_entity_refs": 0,
+    "broken_transaction_refs": 0,
+    "broken_relationship_refs": 0,
+    "all_material_claims_traceable": true
+  },
+  "leakage": {
+    "entity_ids": 0,
+    "transaction_ids": 0,
+    "evidence_excerpts": 0,
+    "cross_split_entities": 0,
+    "cross_split_relationships": 0
+  }
+}

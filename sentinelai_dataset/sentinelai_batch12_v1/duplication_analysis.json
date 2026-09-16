@@ -1,0 +1,64 @@
+{
+  "exact_duplicates": 0,
+  "within_batch_max_5gram_jaccard": 0.7455,
+  "near_duplicates_at_or_above_0_85": [],
+  "prior_cases_compared": 1050,
+  "prior_batch_availability": [
+    {
+      "batch": "batch1",
+      "available": true,
+      "cases": 50
+    },
+    {
+      "batch": "batch2",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch3",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch4",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch5",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch6",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch7",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch8",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch9",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch10",
+      "available": true,
+      "cases": 100
+    },
+    {
+      "batch": "batch11",
+      "available": true,
+      "cases": 100
+    }
+  ],
+  "cross_batch_pairs_at_or_above_0_70": []
+}

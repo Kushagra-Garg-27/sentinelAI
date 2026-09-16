@@ -1,0 +1,81 @@
+{
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "languages": [
+    "hi",
+    "en",
+    "hinglish"
+  ],
+  "registers": {
+    "highly_formal": 20,
+    "conversational": 25,
+    "informal": 20,
+    "bureaucratic_service": 15,
+    "highly_scripted": 10,
+    "indirect_subtle": 10
+  },
+  "language_styles": {
+    "hi": [
+      "devanagari_heavy",
+      "conversational_hindi",
+      "formal_hindi",
+      "colloquial_hindi",
+      "mixed_terminology_hindi",
+      "indirect_polite_hindi",
+      "bureaucratic_hindi"
+    ],
+    "en": [
+      "indian_english",
+      "formal_professional",
+      "conversational_english",
+      "bureaucratic_service_english",
+      "informal_english",
+      "highly_scripted_english",
+      "subtle_english"
+    ],
+    "hinglish": [
+      "hindi_dominant",
+      "english_dominant",
+      "balanced_switching",
+      "sentence_level_switching",
+      "phrase_level_switching",
+      "technical_english_terms",
+      "financial_english_terms",
+      "legal_english_terms",
+      "natural_conversational_switching"
+    ]
+  },
+  "entity_resolution_status": [
+    "same_entity",
+    "different_entities",
+    "unresolved"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "primary_composition": {
+    "incomplete_missing_modality": 15,
+    "conflicting_modality": 25,
+    "corroborating_multimodal": 20,
+    "complementary_evidence": 20,
+    "multimodal_legitimate_hard_negative": 10,
+    "misleading_low_reliability": 10
+  },
+  "modality_combinations": {
+    "complaint_text+audio+transaction+screenshot+graph": 3,
+    "complaint_text+audio+transaction": 30,
+    "complaint_text": 7,
+    "complaint_text+audio": 21,
+    "complaint_text+audio+transaction+screenshot": 6,
+    "complaint_text+audio+transaction+graph": 8,
+    "complaint_text+transaction": 6,
+    "complaint_text+audio+graph": 7,
+    "complaint_text+transaction+screenshot": 3,
+    "complaint_text+transaction+graph": 2,
+    "complaint_text+audio+screenshot": 5,
+    "complaint_text+screenshot+graph": 1,
+    "complaint_text+graph": 1
+  },
+  "corroborating_cases": 20,
+  "complementary_cases": 20,
+  "no_single_modality_sufficient_complementary": 20,
+  "counterfactual_cases": 30,
+  "evidence_recovery_cases": 10,
+  "anti_majority_rule": "Evidence quality and provenance, not modality count, determine resolution."
+}

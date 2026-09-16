@@ -1,0 +1,133 @@
+{
+  "dataset_name": "SentinelAI Synthetic Fraud Dataset — 50 Case Pilot",
+  "version": "1.0-pilot",
+  "synthetic": true,
+  "total_cases": 50,
+  "languages": [
+    "hi",
+    "en",
+    "hinglish"
+  ],
+  "language_targets": {
+    "hi": 0.3,
+    "en": 0.2,
+    "hinglish": 0.5
+  },
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signal_taxonomy": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "entity_types": [
+    "phone",
+    "upi",
+    "bank_account",
+    "email",
+    "url",
+    "device"
+  ],
+  "generation_method": "LLM-assisted deterministic synthetic generation with curated scenario templates",
+  "ground_truth_method": "independently structured, evidence-linked annotations",
+  "contains_real_personal_data": false,
+  "contains_real_financial_identifiers": false,
+  "case_segment_distribution": {
+    "obvious": 10,
+    "ambiguous": 10,
+    "graph_linked": 10,
+    "conflicting": 5,
+    "novel": 5,
+    "mixed_general": 10
+  },
+  "dataset_split_distribution": {
+    "development": 35,
+    "validation": 8,
+    "test": 7
+  },
+  "language_distribution": {
+    "hi": 15,
+    "en": 10,
+    "hinglish": 25
+  },
+  "typology_distribution": {
+    "digital_arrest": 3,
+    "police_impersonation": 4,
+    "cbi_or_government_impersonation": 4,
+    "kyc_verification": 4,
+    "bank_account_verification": 4,
+    "courier_customs_scam": 4,
+    "otp_or_payment_scam": 4,
+    "upi_payment_scam": 3,
+    "investment_or_trading_scam": 2,
+    "loan_scam": 2,
+    "job_scam": 2,
+    "identity_document_scam": 2,
+    "utility_bill_or_service_scam": 3,
+    "account_compromise": 3,
+    "other_or_unknown": 6
+  },
+  "signal_distribution": {
+    "authority_impersonation": 8,
+    "urgency_fear": 32,
+    "request_for_money_transfer": 15,
+    "suspicious_payment_instruction": 19,
+    "secrecy_instruction": 9,
+    "threat_or_coercion": 12,
+    "fake_case_or_legal_threat": 7,
+    "isolation_from_family_or_authorities": 3,
+    "suspicious_scripted_language": 16,
+    "request_for_sensitive_information": 12,
+    "identity_verification_pressure": 1
+  },
+  "entity_statistics": {
+    "unique_entities": 111,
+    "entity_occurrences": 226,
+    "usage_buckets": {
+      "isolated": 60,
+      "shared_2_to_5": 39,
+      "large_cluster_6_plus": 12
+    },
+    "clusters": {
+      "SYN_CLUSTER_0001": 6,
+      "SYN_CLUSTER_0002": 4,
+      "SYN_CLUSTER_0003": 4,
+      "SYN_CLUSTER_0004": 4,
+      "SYN_CLUSTER_0005": 3,
+      "SYN_CLUSTER_0006": 3
+    },
+    "relationships": 402
+  },
+  "gold_evaluation_count": 10,
+  "challenge_test_count": 4,
+  "validation": {
+    "status": "passed",
+    "error_count": 0,
+    "warning_count": 4,
+    "max_transcript_5gram_jaccard": 0.8387
+  },
+  "safety_notice": "All names, organizations, identifiers, transactions, screenshots, and events are fictional. Records are for defensive fraud-detection research only."
+}

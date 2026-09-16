@@ -1,0 +1,92 @@
+{
+  "dataset": {
+    "total_cases": 100,
+    "scenario_counts": {
+      "evidence_source_disagreement": 10,
+      "conflicting_evidence": 25,
+      "genuine_ambiguity_insufficient_evidence": 25,
+      "legitimate_with_suspicious_evidence": 15,
+      "incomplete_incident_reconstruction": 10,
+      "fraud_with_strong_counter_evidence": 15
+    },
+    "outcome_counts": {
+      "fraudulent": 35,
+      "uncertain": 30,
+      "legitimate": 35
+    },
+    "language_counts": {
+      "hinglish": 50,
+      "en": 20,
+      "hi": 30
+    },
+    "difficulty_counts": {
+      "adversarial": 25,
+      "moderate": 25,
+      "difficult": 40,
+      "easy": 10
+    },
+    "evidence_counts": {
+      "complaint_text": 100,
+      "audio": 80,
+      "transaction": 55,
+      "screenshot": 12
+    }
+  },
+  "signals": {
+    "authority_impersonation": 7,
+    "urgency_fear": 26,
+    "threat_or_coercion": 0,
+    "secrecy_instruction": 35,
+    "request_for_sensitive_information": 26,
+    "request_for_money_transfer": 26,
+    "suspicious_payment_instruction": 26,
+    "identity_verification_pressure": 35,
+    "isolation_from_family_or_authorities": 26,
+    "fake_case_or_legal_threat": 0,
+    "suspicious_scripted_language": 26
+  },
+  "conflict_coverage": {
+    "graph": 15,
+    "asr": 15,
+    "ocr": 10,
+    "transaction": 15,
+    "conflict_types": {
+      "transcript_vs_complaint": 15,
+      "transcript_vs_transaction": 15,
+      "transcript_vs_screenshot": 14,
+      "ocr_vs_structured_metadata": 14,
+      "graph_vs_current_incident": 14,
+      "asr_vs_clean_reference": 14,
+      "victim_interpretation_vs_evidence": 14
+    }
+  },
+  "graph": {
+    "unique_entities": 131,
+    "relationships": 126,
+    "connected_components": 90,
+    "graph_conflict_cases": 15
+  },
+  "calibration_audit": {
+    "uncertain_cases_with_explicit_unknowns": 30,
+    "fraud_cases_with_supported_signals": 35,
+    "legitimate_cases_with_counter_evidence": 35,
+    "conflict_cases_with_both_sides": 65
+  },
+  "counterfactual_audit_cases": 37,
+  "quality": {
+    "exact_duplicates": 0,
+    "semantic_duplicates_over_0_85": 0,
+    "cross_batch_flags_over_0_70": 0,
+    "prior_entity_reuse": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "template_leakage": 0,
+    "prediction_leakage": 0,
+    "evidence_reference_errors": 0
+  },
+  "known_limitations": [
+    "Batch 6 files were not present locally if marked unavailable in the comparison report.",
+    "Semantic comparison uses token cosine and five-gram Jaccard rather than multilingual embeddings.",
+    "No audio waveforms or real documents are included."
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "dataset": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_001051",
+      "SYN_CASE_001150"
+    ],
+    "composition": {
+      "adversarial_legitimate_hard_negative": 15,
+      "adversarial_multimodal_fraud": 20,
+      "adversarial_graph_entity": 10,
+      "adversarial_asr_language": 10,
+      "gold_standard_case": 15,
+      "adversarial_open_set": 15,
+      "adversarial_ambiguous": 15
+    },
+    "outcomes": {
+      "legitimate": 18,
+      "fraudulent": 64,
+      "uncertain": 18
+    },
+    "languages": {
+      "en": 20,
+      "hi": 30,
+      "hinglish": 50
+    },
+    "difficulty": {
+      "adversarial": 50,
+      "easy": 5,
+      "moderate": 10,
+      "difficult": 35
+    },
+    "typologies": {
+      "digital_arrest": 7,
+      "upi_payment_scam": 8,
+      "other_or_unknown": 14,
+      "identity_document_scam": 4,
+      "account_compromise": 6,
+      "loan_scam": 6,
+      "police_impersonation": 6,
+      "investment_or_trading_scam": 4,
+      "cbi_or_government_impersonation": 7,
+      "otp_or_payment_scam": 10,
+      "courier_customs_scam": 6,
+      "bank_account_verification": 7,
+      "kyc_verification": 6,
+      "job_scam": 6,
+      "utility_bill_or_service_scam": 3
+    },
+    "adversarial_count": 50,
+    "legitimate": 18,
+    "uncertain": 18,
+    "open_set": 17,
+    "graph": 19,
+    "entity_resolution": 10,
+    "asr": 12,
+    "ocr": 12,
+    "contradiction": 25,
+    "incomplete": 15,
+    "counterfactual": 50,
+    "gold": 15,
+    "transaction_cases": 60,
+    "prior_cases_compared": 1050,
+    "prior_entity_reuse": 0,
+    "prior_transaction_reuse": 0,
+    "copied_evidence": 0,
+    "prediction_leakage": 0,
+    "provenance_errors": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0,
+    "cross_batch_flags": 0,
+    "structurally_distinct": 30
+  },
+  "failure_mode_matrix": {
+    "transaction_ambiguity": 18,
+    "incomplete_evidence": 15,
+    "conflicting_evidence": 25,
+    "legitimate_hard_negative": 18,
+    "typology_confusion": 15,
+    "signal_subtlety": 20,
+    "number_identifier_trap": 19,
+    "linguistic_code_switching": 17,
+    "ocr_challenge": 12,
+    "graph_ambiguity": 19,
+    "entity_resolution": 10,
+    "asr_degradation": 12,
+    "open_set": 17
+  },
+  "family_counts": {
+    "A_strong_fraud_weak_single_modality": 10,
+    "B_strong_looking_legitimate": 10,
+    "C_strong_looking_fraud_actually_uncertain": 10,
+    "D_novel_mistaken_for_known": 10,
+    "E_known_disguised_as_novel": 10,
+    "F_graph_trap": 10,
+    "G_entity_resolution_trap": 10,
+    "H_asr_semantic_trap": 10,
+    "I_ocr_semantic_trap": 10,
+    "J_complaint_reliability_trap": 10
+  },
+  "signals": {
+    "authority_impersonation": 6,
+    "urgency_fear": 17,
+    "threat_or_coercion": 17,
+    "secrecy_instruction": 11,
+    "request_for_sensitive_information": 11,
+    "request_for_money_transfer": 6,
+    "suspicious_payment_instruction": 6,
+    "identity_verification_pressure": 11,
+    "isolation_from_family_or_authorities": 11,
+    "fake_case_or_legal_threat": 6,
+    "suspicious_scripted_language": 19
+  },
+  "evidence": {
+    "complaint_text": 100,
+    "audio": 87,
+    "transaction": 60,
+    "screenshot": 12
+  },
+  "modality_combinations": {
+    "complaint_text+audio+transaction": 44,
+    "complaint_text+audio": 20,
+    "complaint_text+audio+transaction+screenshot+graph": 4,
+    "complaint_text+audio+screenshot": 5,
+    "complaint_text+graph": 1,
+    "complaint_text+audio+transaction+graph": 6,
+    "complaint_text+audio+graph": 7,
+    "complaint_text+transaction": 3,
+    "complaint_text": 6,
+    "complaint_text+audio+transaction+screenshot": 1,
+    "complaint_text+screenshot": 1,
+    "complaint_text+transaction+screenshot": 1,
+    "complaint_text+transaction+graph": 1
+  },
+  "graph": {
+    "unique_entities": 130,
+    "relationships": 145,
+    "fraud_cases": 14,
+    "legitimate_cases": 5,
+    "uncertain_cases": 0
+  },
+  "entity_resolution": {
+    "same_entity": 4,
+    "different_entities": 4,
+    "unresolved": 2
+  },
+  "quality": {
+    "prediction_leakage": 0,
+    "provenance_errors": 0,
+    "identifier_reuse": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0
+  }
+}

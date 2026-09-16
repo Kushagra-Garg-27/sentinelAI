@@ -1,0 +1,93 @@
+"""
+Fraud Intelligence — Typology Classifier.
+
+Classifies evidence into a fixed scam taxonomy using prompted Qwen3-8B
+(architecture.md Section 5.3, FR-008).
+Fixed taxonomy:
+- digital_arrest
+- customs_courier_scam
+- investment_sebi_fraud
+- sextortion
+- lottery_scam
+- job_fraud
+- legitimate
+- other_fraud
+"""
+
+import logging
+from typing import Any
+
+from sentinel.services.llm import classify_typology_fallback, generate_completion
+
+logger = logging.getLogger("sentinel.fraud.typology")
+
+FIXED_TYPOLOGIES = [
+    "digital_arrest",
+    "customs_courier_scam",
+    "investment_sebi_fraud",
+    "sextortion",
+    "lottery_scam",
+    "job_fraud",
+    "legitimate",
+    "other_fraud",
+]
+
+SYSTEM_PROMPT = f"""You are SentinelAI Fraud Intelligence, an expert Indian cybercrime analyst.
+Classify the submitted case evidence into exactly one of the following fixed typologies:
+{', '.join(FIXED_TYPOLOGIES)}
+
+Definitions & Precedence:
+- digital_arrest: Victim is held on video/Skype call, threatened with arrest warrants by fake police/CBI officers, or subjected to "digital arrest" (even if an intercepted parcel or drugs is the initial pretext).
+- customs_courier_scam: Demands for customs clearance or parcel delivery fees WITHOUT video call digital arrest or police confinement.
+- investment_sebi_fraud: Fraudulent stock trading groups, institutional shares, SEBI advisory claims, high-return crypto schemes.
+- sextortion: Video call blackmail with explicit/intimate recordings.
+- lottery_scam: Fictitious lottery, KBC prize, lucky draw requiring fee.
+- job_fraud: Part-time work-from-home, Telegram tasks, YouTube likes with prepaid deposit traps.
+- legitimate: Routine banking inquiries, normal customer queries, no threats or demands for credentials/urgent money transfer.
+- other_fraud: Cybercrime not matching the categories above.
+
+Output strictly valid JSON matching this schema:
+{{
+  "typology_label": "one of the fixed typologies",
+  "confidence": 0.0 - 1.0,
+  "rationale": "one sentence explaining why this typology fits the evidence"
+}}"""
+
+TYPOLOGY_PROMPT = """Analyze the following case evidence and determine its fraud typology:
+
+---
+{text}
+---
+
+Output strictly JSON:"""
+
+
+async def classify_typology(text: str) -> dict[str, Any]:
+    """
+    Classify case evidence into the fixed typology taxonomy.
+    Uses Qwen3-8B via Ollama, falling back to deterministic classification when offline.
+    """
+    if not text or not text.strip():
+        return {
+            "typology_label": "other_fraud",
+            "confidence": 0.50,
+            "rationale": "Insufficient evidence provided for definitive classification.",
+        }
+
+    prompt = TYPOLOGY_PROMPT.format(text=text.strip())
+    response = await generate_completion(prompt=prompt, system_prompt=SYSTEM_PROMPT, require_json=True)
+
+    if isinstance(response, dict) and "typology_label" in response:
+        label = response.get("typology_label", "").lower().strip()
+        if label in FIXED_TYPOLOGIES:
+            conf = float(response.get("confidence", 0.85))
+            rationale = response.get("rationale", "").strip()
+            return {
+                "typology_label": label,
+                "confidence": max(0.0, min(1.0, conf)),
+                "rationale": rationale,
+                "engine": "qwen3:8b",
+            }
+
+    logger.info("Using deterministic heuristic fallback for fraud typology classification.")
+    return classify_typology_fallback(text)

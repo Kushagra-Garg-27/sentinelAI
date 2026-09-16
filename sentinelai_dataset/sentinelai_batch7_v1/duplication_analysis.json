@@ -1,0 +1,102 @@
+{
+  "exact_duplicates": 0,
+  "within_batch_max_5gram_jaccard": 0.7959,
+  "near_duplicates_at_or_above_0_85": [],
+  "prior_cases_compared": 450,
+  "prior_batch_availability": [
+    {
+      "batch": "batch1",
+      "cases": 50,
+      "available": true
+    },
+    {
+      "batch": "batch2",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch3",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch4",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch5",
+      "cases": 100,
+      "available": true
+    },
+    {
+      "batch": "batch6",
+      "cases": 0,
+      "available": false
+    }
+  ],
+  "cross_batch_max_5gram_jaccard": 0,
+  "cross_batch_pairs_at_or_above_0_70": [],
+  "top_within_pairs": [
+    {
+      "case_a": "SYN_CASE_000605",
+      "case_b": "SYN_CASE_000621",
+      "jaccard": 0.796,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000558",
+      "case_b": "SYN_CASE_000575",
+      "jaccard": 0.796,
+      "token_cosine": 0.97
+    },
+    {
+      "case_a": "SYN_CASE_000572",
+      "case_b": "SYN_CASE_000622",
+      "jaccard": 0.792,
+      "token_cosine": 0.969
+    },
+    {
+      "case_a": "SYN_CASE_000551",
+      "case_b": "SYN_CASE_000579",
+      "jaccard": 0.787,
+      "token_cosine": 0.95
+    },
+    {
+      "case_a": "SYN_CASE_000586",
+      "case_b": "SYN_CASE_000613",
+      "jaccard": 0.74,
+      "token_cosine": 0.949
+    },
+    {
+      "case_a": "SYN_CASE_000565",
+      "case_b": "SYN_CASE_000597",
+      "jaccard": 0.719,
+      "token_cosine": 0.976
+    },
+    {
+      "case_a": "SYN_CASE_000582",
+      "case_b": "SYN_CASE_000607",
+      "jaccard": 0.714,
+      "token_cosine": 0.976
+    },
+    {
+      "case_a": "SYN_CASE_000617",
+      "case_b": "SYN_CASE_000650",
+      "jaccard": 0.709,
+      "token_cosine": 0.972
+    },
+    {
+      "case_a": "SYN_CASE_000611",
+      "case_b": "SYN_CASE_000624",
+      "jaccard": 0.709,
+      "token_cosine": 0.972
+    },
+    {
+      "case_a": "SYN_CASE_000590",
+      "case_b": "SYN_CASE_000650",
+      "jaccard": 0.709,
+      "token_cosine": 0.972
+    }
+  ]
+}

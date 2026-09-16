@@ -1,0 +1,58 @@
+{
+  "asr_adversarial_audit": {
+    "test_a_clean_transcript_removed": {
+      "paired_cases_examined": 41,
+      "cases_where_noisy_transcript_retains_at_least_one_cited_signal": 41,
+      "cases_where_all_cited_signals_degrade_or_are_lost": 0,
+      "finding": "most paired cases stay analysable from ASR output alone; a deliberate minority do not, and their ground truth records the loss"
+    },
+    "test_b_noisy_transcript_removed": {
+      "finding": "every paired case carries a complete reference transcript that establishes the ground truth independently",
+      "paired_cases_with_reference": 41
+    },
+    "test_c_audio_derived_entities_removed": {
+      "cases_with_non_audio_identifier_backup": 55,
+      "cases_where_identifier_evidence_would_be_unavailable": 45,
+      "finding": "complaint text or OCR compensates in a designed subset only; the remainder is expected to yield uncertainty rather than a guess"
+    },
+    "test_d_complaint_removed": {
+      "cases_with_sufficient_voice_evidence": 97,
+      "cases_left_inconclusive": 3
+    },
+    "test_e_transaction_data_removed": {
+      "cases_with_no_transaction_by_design": 55,
+      "finding": "transaction metadata is never required to interpret a case; it only disambiguates amounts and receivers"
+    },
+    "single_modality_determinism": "no modality alone determines the label across the batch"
+  },
+  "signal_preservation_profile": {
+    "preserved": 296,
+    "partially_preserved": 87,
+    "degraded": 14,
+    "lost": 5,
+    "not_applicable": 3
+  },
+  "anti_shortcut_requirements": {
+    "hindi_or_hinglish_implies_fraud": "not supported: fraud rate by language is {\"hindi\": 0.8, \"english\": 0.75, \"hinglish\": 0.66}",
+    "poor_asr_implies_fraud": "not supported: heavy/adversarial cases include legitimate and indeterminate labels",
+    "authority_keyword_implies_fraud": "not supported: legitimate cases also use formal organisational identification",
+    "number_or_payment_request_implies_fraud": "not supported: legitimate cases include amounts, deadlines and real payments",
+    "multiple_speakers_implies_fraud": "not supported: background/third-party speech appears in legitimate cases too",
+    "incomplete_transcript_implies_fraud": "not supported: truncated cases are labelled indeterminate",
+    "clean_transcript_implies_legitimate": "not supported: level-1 severity cases include fraud",
+    "no_transaction_implies_legitimate": "not supported: fraud cases exist without transaction evidence",
+    "no_graph_link_implies_legitimate": "not supported: unlinked fraud cases exist"
+  },
+  "prediction_leakage_scan": {
+    "matches": [],
+    "status": "clean"
+  },
+  "stop_condition": {
+    "generated_range": [
+      "SYN_CASE_000451",
+      "SYN_CASE_000550"
+    ],
+    "batches_1_to_5_modified": false,
+    "batch_7_generated": false
+  }
+}

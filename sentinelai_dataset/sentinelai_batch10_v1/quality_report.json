@@ -1,0 +1,126 @@
+{
+  "dataset": {
+    "case_count": 100,
+    "case_range": [
+      "SYN_CASE_000851",
+      "SYN_CASE_000950"
+    ],
+    "primary_composition": {
+      "benign_unusual_hard_negative": 15,
+      "known_typology_unusual_presentation": 25,
+      "genuine_novel_fraud_mechanism": 25,
+      "mixed_cross_typology_mechanism": 10,
+      "novel_legitimate_control": 10,
+      "ambiguous_insufficient_evidence": 15
+    },
+    "outcomes": {
+      "legitimate": 25,
+      "fraudulent": 60,
+      "uncertain": 15
+    },
+    "languages": {
+      "hi": 30,
+      "hinglish": 50,
+      "en": 20
+    },
+    "difficulty": {
+      "easy": 10,
+      "moderate": 20,
+      "difficult": 40,
+      "adversarial": 30
+    },
+    "typology_distribution": {
+      "digital_arrest": 5,
+      "police_impersonation": 4,
+      "cbi_or_government_impersonation": 4,
+      "kyc_verification": 4,
+      "other_or_unknown": 50,
+      "bank_account_verification": 4,
+      "courier_customs_scam": 4,
+      "otp_or_payment_scam": 4,
+      "upi_payment_scam": 4,
+      "investment_or_trading_scam": 4,
+      "loan_scam": 4,
+      "job_scam": 3,
+      "identity_document_scam": 2,
+      "utility_bill_or_service_scam": 2,
+      "account_compromise": 2
+    },
+    "known_unusual": 25,
+    "genuine_novel_fraud": 25,
+    "legitimate_novelty": 25,
+    "ambiguous": 15,
+    "mixed": 10,
+    "gold": 10,
+    "adversarial_novelty": 23,
+    "graph_linked": 22,
+    "entity_resolution": 11,
+    "audio": 80,
+    "noisy": 12,
+    "screenshots": 12,
+    "transaction_cases": 58,
+    "incomplete": 12,
+    "prior_cases_compared": 850,
+    "prior_entity_reuse": 0,
+    "prior_transaction_reuse": 0,
+    "copied_evidence": 0,
+    "entity_leakage": 0,
+    "relationship_leakage": 0,
+    "prediction_leakage": 0,
+    "evidence_errors": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0,
+    "cross_batch_flags": 0
+  },
+  "signals": {
+    "authority_impersonation": 3,
+    "urgency_fear": 5,
+    "threat_or_coercion": 5,
+    "secrecy_instruction": 14,
+    "request_for_sensitive_information": 13,
+    "request_for_money_transfer": 8,
+    "suspicious_payment_instruction": 8,
+    "identity_verification_pressure": 4,
+    "isolation_from_family_or_authorities": 7,
+    "fake_case_or_legal_threat": 3,
+    "suspicious_scripted_language": 20
+  },
+  "evidence": {
+    "complaint_text": 100,
+    "audio": 80,
+    "transaction": 58,
+    "screenshot": 12
+  },
+  "graph": {
+    "unique_entities": 136,
+    "relationships": 153,
+    "fraud_graph_cases": 11,
+    "legitimate_graph_cases": 6,
+    "uncertain_graph_cases": 5
+  },
+  "entity_resolution": {
+    "same_entity": 4,
+    "different_entities": 4,
+    "unresolved": 3
+  },
+  "open_set_status": {
+    "known_unusual": 40,
+    "novel": 35,
+    "mixed": 10,
+    "uncertain": 15
+  },
+  "novelty_quality": {
+    "behaviorally_novel": 25,
+    "language_only": 0,
+    "known_typology_unusual": 25,
+    "uncertain": 15
+  },
+  "quality": {
+    "prediction_leakage": 0,
+    "evidence_errors": 0,
+    "identifier_reuse": 0,
+    "split_leakage": 0,
+    "exact_duplicates": 0,
+    "near_duplicates": 0
+  }
+}

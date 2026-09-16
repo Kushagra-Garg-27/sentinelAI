@@ -1,0 +1,89 @@
+{
+  "validation_status": "passed",
+  "errors": [],
+  "warnings": [
+    "hinglish balance review SYN_CASE_000003",
+    "hinglish balance review SYN_CASE_000009",
+    "hinglish balance review SYN_CASE_000032",
+    "high transcript similarity 0.839 pair (24, 27)"
+  ],
+  "summary": {
+    "cases": 50,
+    "audio_cases": 36,
+    "transaction_cases": 37,
+    "screenshot_cases": 12,
+    "gold_cases": 10,
+    "challenge_test_cases": 4
+  },
+  "typology_distribution": {
+    "account_compromise": 3,
+    "bank_account_verification": 4,
+    "cbi_or_government_impersonation": 4,
+    "courier_customs_scam": 4,
+    "digital_arrest": 3,
+    "identity_document_scam": 2,
+    "investment_or_trading_scam": 2,
+    "job_scam": 2,
+    "kyc_verification": 4,
+    "loan_scam": 2,
+    "other_or_unknown": 6,
+    "otp_or_payment_scam": 4,
+    "police_impersonation": 4,
+    "upi_payment_scam": 3,
+    "utility_bill_or_service_scam": 3
+  },
+  "language_distribution": {
+    "hi": 15,
+    "en": 10,
+    "hinglish": 25
+  },
+  "signal_distribution": {
+    "authority_impersonation": 8,
+    "fake_case_or_legal_threat": 7,
+    "identity_verification_pressure": 1,
+    "isolation_from_family_or_authorities": 3,
+    "request_for_money_transfer": 15,
+    "request_for_sensitive_information": 12,
+    "secrecy_instruction": 9,
+    "suspicious_payment_instruction": 19,
+    "suspicious_scripted_language": 16,
+    "threat_or_coercion": 12,
+    "urgency_fear": 32
+  },
+  "entity_graph_statistics": {
+    "unique_entities": 111,
+    "entity_occurrences": 226,
+    "usage_buckets": {
+      "isolated": 60,
+      "shared_2_to_5": 39,
+      "large_cluster_6_plus": 12
+    },
+    "clusters": {
+      "SYN_CLUSTER_0001": 6,
+      "SYN_CLUSTER_0002": 4,
+      "SYN_CLUSTER_0003": 4,
+      "SYN_CLUSTER_0004": 4,
+      "SYN_CLUSTER_0005": 3,
+      "SYN_CLUSTER_0006": 3
+    },
+    "relationships": 402
+  },
+  "potential_quality_problems": [
+    "Pilot scale limits reliable estimation of rare typology performance.",
+    "Some natural-language variety is template-assisted; human review should score realism and regional neutrality before scale-up.",
+    "Graph-linked cases deliberately reuse clear synthetic hubs; full-scale generation should add bridge nodes, dormant hubs, and mixed-role entities without causing split leakage.",
+    "Ambiguous cases currently emphasize safe independent verification; the scaled set should add more legitimate-but-urgent contexts and partial recordings.",
+    "No actual audio waveforms or rendered screenshots are included; only transcripts and safe mock OCR descriptions are present.",
+    "Severity is qualitative ground truth, not a SentinelAI prediction or numeric score."
+  ],
+  "recommended_changes_before_scaling": [
+    "Run blinded human review on all 10 gold pilot cases for language naturalness, label support, and false-positive realism.",
+    "Add controlled ASR-noise variants only after preserving a clean transcript reference, with word-level corruption metadata.",
+    "Expand each typology with multiple distinct narratives rather than multiplying lexical variants.",
+    "Pre-plan entity communities per split and test Louvain recovery against expected clusters before batch generation.",
+    "Calibrate the 1,100-case mix to 65% strong, 17.5% ambiguous, 10% conflicting, and 7.5% novel while allowing overlap annotations.",
+    "Keep challenge_test entities and ring motifs unseen in development; validate leakage after every batch.",
+    "Add more false-positive-like legitimate support and bank-verification records with explicit consent boundaries.",
+    "Use duplicate detection based on semantic embeddings plus n-gram overlap, not exact text alone."
+  ]
+}

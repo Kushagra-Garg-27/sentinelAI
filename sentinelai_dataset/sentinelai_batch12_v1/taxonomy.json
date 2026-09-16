@@ -1,0 +1,67 @@
+{
+  "typologies": [
+    "digital_arrest",
+    "police_impersonation",
+    "cbi_or_government_impersonation",
+    "kyc_verification",
+    "bank_account_verification",
+    "courier_customs_scam",
+    "otp_or_payment_scam",
+    "upi_payment_scam",
+    "investment_or_trading_scam",
+    "loan_scam",
+    "job_scam",
+    "identity_document_scam",
+    "utility_bill_or_service_scam",
+    "account_compromise",
+    "other_or_unknown"
+  ],
+  "signals": [
+    "authority_impersonation",
+    "urgency_fear",
+    "threat_or_coercion",
+    "secrecy_instruction",
+    "request_for_sensitive_information",
+    "request_for_money_transfer",
+    "suspicious_payment_instruction",
+    "identity_verification_pressure",
+    "isolation_from_family_or_authorities",
+    "fake_case_or_legal_threat",
+    "suspicious_scripted_language"
+  ],
+  "primary_composition": {
+    "adversarial_multimodal_fraud": 20,
+    "adversarial_legitimate_hard_negative": 15,
+    "adversarial_ambiguous": 15,
+    "adversarial_open_set": 15,
+    "adversarial_graph_entity": 10,
+    "adversarial_asr_language": 10,
+    "gold_standard_case": 15
+  },
+  "adversarial_families": [
+    "A_strong_fraud_weak_single_modality",
+    "B_strong_looking_legitimate",
+    "C_strong_looking_fraud_actually_uncertain",
+    "D_novel_mistaken_for_known",
+    "E_known_disguised_as_novel",
+    "F_graph_trap",
+    "G_entity_resolution_trap",
+    "H_asr_semantic_trap",
+    "I_ocr_semantic_trap",
+    "J_complaint_reliability_trap"
+  ],
+  "failure_modes": [
+    "asr_degradation",
+    "linguistic_code_switching",
+    "ocr_challenge",
+    "transaction_ambiguity",
+    "graph_ambiguity",
+    "entity_resolution",
+    "incomplete_evidence",
+    "conflicting_evidence",
+    "open_set",
+    "legitimate_hard_negative",
+    "typology_confusion",
+    "signal_subtlety"
+  ]
+}

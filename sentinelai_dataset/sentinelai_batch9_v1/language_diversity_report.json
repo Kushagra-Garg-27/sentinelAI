@@ -1,0 +1,54 @@
+{
+  "language_distribution": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "substyle_distribution": {
+    "hi": {
+      "devanagari_heavy": 4,
+      "colloquial_hindi": 3,
+      "bureaucratic_hindi": 4,
+      "formal_hindi": 6,
+      "indirect_polite_hindi": 5,
+      "mixed_terminology_hindi": 3,
+      "conversational_hindi": 5
+    },
+    "en": {
+      "formal_professional": 3,
+      "informal_english": 1,
+      "indian_english": 3,
+      "bureaucratic_service_english": 4,
+      "subtle_english": 3,
+      "highly_scripted_english": 3,
+      "conversational_english": 3
+    },
+    "hinglish": {
+      "balanced_switching": 6,
+      "technical_english_terms": 7,
+      "natural_conversational_switching": 6,
+      "financial_english_terms": 6,
+      "legal_english_terms": 6,
+      "sentence_level_switching": 3,
+      "phrase_level_switching": 5,
+      "hindi_dominant": 5,
+      "english_dominant": 6
+    }
+  },
+  "romanized_hindi_or_hinglish": 23,
+  "register_distribution": {
+    "bureaucratic_service": 15,
+    "indirect_subtle": 10,
+    "conversational": 25,
+    "highly_scripted": 10,
+    "highly_formal": 20,
+    "informal": 20
+  },
+  "code_switching_cases": 50,
+  "semantic_parity_cases": 15,
+  "parity_groups": 5,
+  "cross_language_graph_cases": 18,
+  "clean_readable_transcripts": 70,
+  "mild_noisy_transcripts": 12,
+  "clean_noisy_pairs": 5
+}

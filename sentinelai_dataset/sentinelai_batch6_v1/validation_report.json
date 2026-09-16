@@ -1,0 +1,179 @@
+{
+  "scope": "structural and rule validation of batch 6 artifacts",
+  "checks": [
+    {
+      "check": "jsonl_well_formed",
+      "status": "pass",
+      "detail": "0 malformed lines"
+    },
+    {
+      "check": "case_count_exactly_100",
+      "status": "pass",
+      "detail": "100"
+    },
+    {
+      "check": "case_ids_000451_to_000550_complete",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "no_duplicate_case_ids",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "language_hindi_30",
+      "status": "pass",
+      "detail": "30"
+    },
+    {
+      "check": "language_english_20",
+      "status": "pass",
+      "detail": "20"
+    },
+    {
+      "check": "language_hinglish_50",
+      "status": "pass",
+      "detail": "50"
+    },
+    {
+      "check": "primary_composition_table_exact",
+      "status": "pass",
+      "detail": "{\"asr_paired\": 35, \"legit_noisy\": 5, \"fragmented_speech\": 5, \"hindi_asr\": 15, \"truncated_call\": 5, \"number_identifier\": 5, \"speaker_attribution\": 5, \"english_asr\": 10, \"hinglish_codeswitch\": 20}"
+    },
+    {
+      "check": "transcript_evidence_at_least_90",
+      "status": "pass",
+      "detail": "98"
+    },
+    {
+      "check": "paired_cases_at_least_35",
+      "status": "pass",
+      "detail": "41"
+    },
+    {
+      "check": "asr_materially_affects_at_least_25",
+      "status": "pass",
+      "detail": "27"
+    },
+    {
+      "check": "entity_recognition_difficult_at_least_15",
+      "status": "pass",
+      "detail": "18"
+    },
+    {
+      "check": "behavioral_signal_difficult_at_least_10",
+      "status": "pass",
+      "detail": "14"
+    },
+    {
+      "check": "number_challenge_at_least_5",
+      "status": "pass",
+      "detail": "13"
+    },
+    {
+      "check": "speaker_attribution_at_least_5",
+      "status": "pass",
+      "detail": "12"
+    },
+    {
+      "check": "fragmented_at_least_5",
+      "status": "pass",
+      "detail": "13"
+    },
+    {
+      "check": "truncated_at_least_5",
+      "status": "pass",
+      "detail": "12"
+    },
+    {
+      "check": "legitimate_noisy_at_least_5",
+      "status": "pass",
+      "detail": "8"
+    },
+    {
+      "check": "all_four_severity_levels_present",
+      "status": "pass",
+      "detail": "{\"moderate\": 17, \"light\": 10, \"adversarial\": 4, \"heavy\": 10}"
+    },
+    {
+      "check": "ocr_cases_about_10",
+      "status": "pass",
+      "detail": "11"
+    },
+    {
+      "check": "transaction_distribution_realistic",
+      "status": "pass",
+      "detail": "45"
+    },
+    {
+      "check": "every_case_has_complaint_text",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "every_signal_evidence_supported",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "entity_and_excerpt_references_valid",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "clean_noisy_alignment_valid",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "canonical_number_values_validated",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "speaker_attribution_validated",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "no_prediction_or_label_leakage",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "check": "zero_exact_duplicates",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "asr_pairs_aligned_to_own_reference",
+      "status": "pass",
+      "detail": "{\"provenance\": [], \"ordering\": []}"
+    },
+    {
+      "check": "typology_no_single_dominant",
+      "status": "pass",
+      "detail": "max share 14.0%"
+    },
+    {
+      "check": "identifiers_synthetic_only",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "gold_candidates_10",
+      "status": "pass",
+      "detail": "10"
+    },
+    {
+      "check": "no_batch7_or_extra_cases",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "passed": 34,
+  "failed": 0,
+  "failures": [],
+  "malformed_lines": []
+}

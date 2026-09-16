@@ -1,0 +1,121 @@
+{
+  "batch": "BATCH_2",
+  "case_id_range": [
+    "SYN_CASE_000051",
+    "SYN_CASE_000150"
+  ],
+  "total_cases": 100,
+  "typology_plan": {
+    "fraudulent_reference_cases": {
+      "digital_arrest": 6,
+      "police_impersonation": 5,
+      "cbi_or_government_impersonation": 5,
+      "kyc_verification": 5,
+      "bank_account_verification": 5,
+      "courier_customs_scam": 5,
+      "otp_or_payment_scam": 5,
+      "upi_payment_scam": 6,
+      "investment_or_trading_scam": 6,
+      "loan_scam": 5,
+      "job_scam": 5,
+      "identity_document_scam": 5,
+      "utility_bill_or_service_scam": 5,
+      "account_compromise": 5,
+      "other_or_unknown": 7
+    },
+    "legitimate_or_nonfraud_cases": 20,
+    "rule": "Legitimate cases retain an interaction_domain but use other_or_unknown as the non-applicable fraud typology."
+  },
+  "language_plan": {
+    "hi": 30,
+    "en": 20,
+    "hinglish": 50
+  },
+  "signal_plan": {
+    "reduce_relative_prevalence": [
+      "urgency_fear",
+      "suspicious_payment_instruction",
+      "suspicious_scripted_language"
+    ],
+    "increase_naturally": [
+      "identity_verification_pressure",
+      "isolation_from_family_or_authorities",
+      "authority_impersonation",
+      "fake_case_or_legal_threat"
+    ],
+    "annotation_rule": "Every positive signal must point to an exact evidence excerpt; legitimate counter-evidence is separately referenced."
+  },
+  "legitimate_hard_negative_plan": {
+    "legitimate_total": 20,
+    "hard_negatives": 16,
+    "domains": [
+      "bank_kyc",
+      "bank_account_verification",
+      "courier",
+      "customer_support",
+      "payment_support",
+      "utility_support",
+      "government_service",
+      "identity_verification"
+    ],
+    "placement": "Primarily ambiguous/conflicting strata; some share benign service entities."
+  },
+  "graph_plan": {
+    "isolated_entity_target": "40-60%",
+    "shared_2_to_5_target": "30-40%",
+    "large_community_target": "10-20%",
+    "structures": [
+      "chain_with_tail",
+      "two_subcommunities_with_bridge",
+      "cycle_with_chords",
+      "weakly_connected_ladder",
+      "benign_shared_service_component",
+      "bow_tie_challenge",
+      "path_with_dormant_bridge"
+    ],
+    "rules": [
+      "No simple all-case star ring",
+      "Shared does not imply fraudulent",
+      "Topology families differ by split",
+      "All identifiers are split-scoped"
+    ]
+  },
+  "asr_noise_plan": {
+    "audio_cases": 80,
+    "paired_clean_noisy_cases": 45,
+    "low": 18,
+    "medium": 18,
+    "high": 9
+  },
+  "difficulty_plan": {
+    "strong_indicator": 65,
+    "ambiguous": 18,
+    "conflicting": 10,
+    "novel": 7
+  },
+  "split_plan": {
+    "development": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "gold_evaluation_plan": 12,
+  "forbidden_outputs": [
+    "risk_score",
+    "priority_tier",
+    "SentinelAI explanation"
+  ],
+  "validation_gates": [
+    "schema",
+    "synthetic identifiers",
+    "evidence references",
+    "transaction consistency",
+    "language mix",
+    "signal balance",
+    "entity leakage",
+    "narrative leakage",
+    "near duplicates",
+    "semantic duplicates",
+    "graph topology",
+    "ASR pairing"
+  ]
+}

@@ -6,7 +6,7 @@
 
 ### Core Design Principles
 1. **Intelligence Operations Command Aesthetic**:
-   - Sleek, deep-space dark palette (`#0a0e1a` base) inspired by modern cybersecurity incident response and SOC (Security Operations Center) platforms.
+   - Sleek, deep-space dark palette (`#070a13` base) inspired by modern cybersecurity incident response and SOC (Security Operations Center) platforms.
    - High-contrast visual hierarchy enabling instantaneous assessment of threat level, fraud typology, and operational priority.
 2. **"Don't Make the Analyst Think" (Triage-First Hierarchy)**:
    - Primary visual weight is anchored on **Auditable Risk Score (0–100)** and **Priority Tier (CRITICAL / HIGH / MEDIUM / LOW)**.
@@ -16,6 +16,8 @@
    - Explanations are directly linked to underlying data sources (Voice transcript, OCR extracted text, Transaction metadata, Louvain graph rings).
 4. **Tactical Micro-Interactions**:
    - Smooth glassmorphic surfaces (`backdrop-filter: blur(12px)`), radiant accent glows, crisp border lines, and reactive feedback states during multi-stage AI analysis execution.
+5. **Dedicated Single-Analyst Role Architecture**:
+   - Simplified role and access model focused squarely on the `analyst` persona (`analyst / analyst123`), removing extraneous multi-tier admin overhead while keeping auditable session tracking via JWT tokens.
 
 ---
 
@@ -23,47 +25,68 @@
 
 All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/src/App.css) utilizing native CSS Custom Properties (`:root`).
 
-### 2.1 Color Palette
+### 2.1 Color Palette & Variables
 ```css
 :root {
-  /* Background Hierarchy */
-  --bg-primary: #0a0e1a;          /* Deepest canvas background */
-  --bg-secondary: #111827;        /* Secondary panels, header, sidebars */
-  --bg-card: #1a2236;             /* Card surfaces, modals, containers */
-  --bg-card-hover: #1f2a42;       /* Hover elevation */
+  /* Canvas & Panel Surfaces */
+  --bg-primary: #070a13;          /* Deepest canvas background */
+  --bg-secondary: #0d1322;        /* Header, secondary panels, inputs */
+  --bg-sidebar: #090d18;          /* Dedicated left navigation rail */
+  --bg-card: #121a2d;             /* Container cards, modals, drawers */
+  --bg-card-hover: #18223c;       /* Card hover elevation */
+  --bg-card-subtle: #0f1728;      /* Recessed content sections */
+  --bg-glass: rgba(18, 26, 45, 0.75); /* Glassmorphic backdrops */
 
   /* Text Hierarchy */
-  --text-primary: #e5e7eb;        /* High-emphasis body and headings */
-  --text-secondary: #9ca3af;      /* Secondary metadata and field labels */
-  --text-muted: #6b7280;          /* Captions, timestamps, disabled items */
+  --text-primary: #f1f5f9;        /* High-emphasis body and headings */
+  --text-secondary: #94a3b8;      /* Secondary metadata and field labels */
+  --text-muted: #64748b;          /* Captions, timestamps, disabled items */
   --text-accent: #60a5fa;         /* Interactive links and primary highlights */
 
   /* Semantic Intelligence Accents */
-  --accent-blue: #3b82f6;         /* Primary brand, info, network nodes */
-  --accent-blue-glow: rgba(59, 130, 246, 0.15);
-  --accent-green: #10b981;        /* Low risk, legitimate, confirmed action */
-  --accent-green-glow: rgba(16, 185, 129, 0.15);
+  --accent-primary: #3b82f6;      /* Primary brand, info, network nodes */
+  --accent-primary-hover: #2563eb;
+  --accent-primary-glow: rgba(59, 130, 246, 0.25);
+  --accent-indigo: #6366f1;       /* Secondary accent / routing tabs */
+  --accent-emerald: #10b981;      /* Low risk, legitimate, confirmed action */
+  --accent-emerald-glow: rgba(16, 185, 129, 0.2);
   --accent-amber: #f59e0b;        /* Medium risk, review pending, warning */
+  --accent-amber-glow: rgba(245, 158, 11, 0.2);
   --accent-red: #ef4444;          /* Critical risk, digital arrest, fraud alert */
+  --accent-red-glow: rgba(239, 68, 68, 0.25);
   --accent-purple: #8b5cf6;       /* Louvain graph clusters, syndicate rings */
+  --accent-purple-glow: rgba(139, 92, 246, 0.2);
 
-  /* Borders & Dividers */
+  /* Borders & Focus States */
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.16);
+  --border-focus: rgba(96, 165, 250, 0.4);
 
   /* Border Radii */
-  --radius-sm: 6px;               /* Badges, chips, small buttons */
-  --radius-md: 10px;              /* Standard cards, inputs, buttons */
-  --radius-lg: 16px;              /* Large modals, detail drawers */
+  --radius-xs: 4px;
+  --radius-sm: 8px;               /* Badges, chips, small buttons */
+  --radius-md: 12px;              /* Standard cards, inputs, buttons */
+  --radius-lg: 18px;              /* Modals, drawers, major containers */
+  --radius-full: 9999px;
+
+  /* Shadows & Elevation */
+  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px var(--accent-primary-glow);
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Layout Constants */
+  --header-height: 64px;
+  --sidebar-width: 250px;
+  --sidebar-collapsed-width: 72px;
 }
 ```
 
-### 2.2 Priority Tier Color Coding
-| Tier | Score Range | Background | Text Color | Glow / Border |
+### 2.2 Priority Tier Visual Specifications
+| Tier | Score Range | Background | Text Color | Glow / Border Effect |
 | :--- | :---: | :---: | :---: | :--- |
 | **CRITICAL** | 85–100 | `rgba(239, 68, 68, 0.15)` | `#ef4444` | `0 0 12px rgba(239, 68, 68, 0.4)` |
 | **HIGH** | 70–84 | `rgba(249, 115, 22, 0.15)` | `#f97316` | `0 0 10px rgba(249, 115, 22, 0.3)` |
@@ -72,180 +95,199 @@ All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/s
 
 ---
 
-## 3. Information Architecture & Navigation
+## 3. Information Architecture & Navigation Structure
 
-The application is structured into a persistent **Global Header**, **Primary Workspace Tabs**, and an interactive **Slide-over Case Detail Drawer**.
+The application employs a **Collapsible Sidebar + Top Header** layout driven by **React Router v7** (`react-router-dom`), coupled with an authenticated route guard.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 🛡️ SentinelAI  |  AI Intelligence Operations Center     [System Online] [👤 Analyst1] │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│  [📋 Incident Queue (12)]   [📥 Ingest Evidence]   [🛑 Watchlist]   [📐 Architecture]   │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                        │
-│                               WORKSPACE VIEW AREA                                      │
-│                                                                                        │
-│  - Incident Queue: Filterable case cards, priority sorting, demo seeder                │
-│  - Ingest Evidence: Multi-modal form (audio, screenshot, transaction data)             │
-│  - Watchlist: Confirmed fraud identifiers, cross-case stats, analyst entry form        │
-│  - Architecture: 4-agent intelligence pipeline breakdown & auditable math scoring      │
-│                                                                                        │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+│ 🛡️ SentinelAI  | Digital Public Safety Intelligence  [SYSTEM OPERATIONAL] [👤 Analyst]  │
+├──────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ [☰] Toggle   │                                                                         │
+│ 📊 Dashboard │  MAIN WORKSPACE VIEW (React Router v7)                                  │
+│ 📥 Queue     │                                                                         │
+│ ☁️ Intake    │  - /            : Executive KPI metrics, risk curves, typologies        │
+│ 🛑 Watchlist │  - /queue       : Priority incident queue, triage drawer, SVG/graph     │
+│ ⚙️ Arch      │  - /intake      : Multi-modal evidence ingest (audio, OCR, narrative)   │
+│              │  - /watchlist   : Fraud registry (phone, UPI, bank), provenance         │
+│ [Agent Core] │  - /architecture: Transparent 4-agent math, LangGraph, explainability   │
+└──────────────┴─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 3.1 Primary Navigation Tabs
-1. **`queue` (Incident Queue & Triage)**:
-   - Central triage view displaying active cases sorted by `risk_score DESC` then `submitted_at DESC`.
-   - Filter bar: `All Cases`, `Submitted`, `In Review`, `Confirmed`, `Rejected`.
-   - Action triggers: `⚡ Load Demo Scenario` (one-click scenario generation) and `Batch Seeding`.
-2. **`intake` (Evidence Ingest & Normalization)**:
-   - Primary intake portal for live victims and complaints.
-   - Accepts multi-modal inputs: Complaint narrative text, structured transaction fields (amount, UPI, bank, beneficiary), audio call recordings (.mp3, .wav), screenshot images (.png, .jpg).
-3. **`watchlist` (Fraud Watchlist Registry)**:
-   - Searchable, filterable directory of confirmed cybercrime identifiers (`phone`, `upi`, `bank_account`).
-   - Displays enrollment provenance (`confirmed_by_case_id`) and dynamic case connectivity (`total_linked_cases`).
-   - Operational controls: Authenticated analysts can directly enroll or remove entries.
-4. **`architecture` (Platform Transparency & Auditable Specs)**:
-   - Deep-dive documentation viewer directly inside the application for auditors, compliance officers, and analysts.
-   - Explains the mathematical threat fusion weighting formula and explainable AI bounds.
+### 3.1 Primary Application Routes
+1. **`LoginPage` (`/login`)**:
+   - Secure authentication gate for analysts (`analyst / analyst123` or one-click quick demo access).
+   - Manages JWT tokens in `localStorage` via [`AuthContext`](file:///d:/edi/frontend/src/context/AuthContext.jsx).
+2. **`DashboardPage` (`/`)**:
+   - High-level SOC operations overview for team leads and triage analysts.
+   - Live KPI cards: Total Cases, Critical Threats, Confirmed Syndicates, Mean Triage Time.
+   - Interactive charts using **Recharts**: Risk score distribution histogram, 24-hour intake trendline, and fraud typology distribution.
+3. **`QueuePage` (`/queue`)**:
+   - Primary operational triage workspace.
+   - Status filters (`All`, `Submitted`, `In Review`, `Confirmed`, `Rejected`) and severity filters.
+   - Fast demo scenario generator (`⚡ Load Demo Scenario`) and dataset batch loader.
+   - Deep-dive slide-over modal: [`CaseDetailModal`](file:///d:/edi/frontend/src/components/Queue/CaseDetailModal.jsx).
+4. **`IntakePage` (`/intake`)**:
+   - Multi-modal evidence intake workspace for new incident reports.
+   - Accepts victim narratives, structured transaction details (UPI VPA, bank, IFSC, amount), call recording audio files (`.mp3`, `.wav`), and scam screenshots (`.png`, `.jpg`).
+   - Dispatches requests directly to the LangGraph pipeline with live processing indicators.
+5. **`WatchlistPage` (`/watchlist`)**:
+   - Central directory of confirmed scam indicators (`phone`, `upi`, `bank_account`).
+   - Displays enrollment source case ID, confirmation timestamp, and cross-case network count.
+   - Provides direct manual analyst enrollment and deletion capabilities.
+6. **`ArchitecturePage` (`/architecture`)**:
+   - Auditable white-box transparency portal explaining the mathematical threat formula:
+     $$\text{Risk} = 0.35 \times W + 0.25 \times C + 0.20 \times A + 0.20 \times G$$
+   - Details LangGraph agent state transitions and local LLM runtime specifications.
 
 ---
 
 ## 4. Key Component Design Specifications
 
-### 4.1 Global Header (`.app-header`)
-- **Brand Title**: Shield emblem (`🛡️ SentinelAI`) with clean uppercase subtitle.
-- **System Health Indicator**: Live dot pulse (Green `#10b981` when FastAPI backend is healthy; Red `#ef4444` on failure).
-- **User Identity Chip**: Displays current analyst name, role badge (`ANALYST`), and a `Sign Out` button.
+### 4.1 Global Header (`Header.jsx`)
+- **Brand Title**: Shield badge (`🛡️ SentinelAI`) with tactical subtitle.
+- **Sidebar Collapse Toggle**: Hamburger button with fluid rotation state.
+- **Live System Health Pill**: Polling backend `/api/v1/health/ready` every 30 seconds:
+  - Green (`SYSTEM OPERATIONAL`) when DB, LLM, and Storage components are fully ready.
+  - Amber (`DEGRADED (HEURISTIC)`) if local LLM is starting or running deterministic fallbacks.
+  - Red (`BACKEND OFFLINE`) on network or server failure.
+- **Analyst Profile**: Displays `analyst` badge and explicit `Logout` action.
 
-### 4.2 Incident Queue (`.queue-container`)
-- **Summary Metrics Bar**:
-  - Total Active Cases
-  - Critical Incidents Counter
-  - Confirmed Rings Counter
-  - Average Processing Time
-- **Filter Pills**: Pill-shaped status toggles with active indicator glow.
-- **Case Cards (`.case-card`)**:
-  - **Header**: Case reference number (e.g. `Case #c99dc005`), submission relative timestamp.
-  - **Risk Gauge**: Prominent circular/pill score badge (`100/100 HIGH`) with semantic color matching.
-  - **Typology Chip**: Scam category label (e.g., `Digital Arrest`, `Customs Courier Scam`, `SEBI Investment Fraud`).
-  - **Narrative Snippet**: 2-line truncated complaint text.
-  - **Extracted Entity Chips**: Monospace pills with icons (`📞 9810011223`, `💳 syn_upi_7101`, `🏦 SYN_BANK_7102`).
-  - **Fraud Ring Cluster Flag**: Highlighted purple tag (`🔗 Fraud Ring Cluster #e8bb43a4 (3 Cases)`) when Louvain community detection connects the case to a multi-victim syndicate.
+### 4.2 Collapsible Sidebar (`Sidebar.jsx`)
+- Compact rail state (`72px`) and expanded state (`250px`).
+- High-contrast Lucide icons for all views with active route indicator line.
+- Footer status badge detailing the **Multi-Agent Core** (LangGraph, Whisper ASR, local Ollama `qwen2.5:3b`, Louvain community detection).
 
-### 4.3 Case Detail Modal / Drawer (`.modal-overlay`, `.case-detail-container`)
-A full-featured slide-over view for deep case inspection and decision execution:
-1. **Action Bar**:
-   - `[✓ Confirm Alert]`: High-priority primary button. Marks case confirmed, permanently enrolls linked entities onto watchlist, and triggers automated re-scoring of all connected network cases.
-   - `[✗ Reject Alert]`: Marks incident as false positive or legitimate control.
-   - `[⚡ Re-Run Analysis]`: Re-executes the 4 intelligence modules against updated models or watchlists.
-2. **Threat Fusion Scorecard**:
-   - Large radial visual score display (`Score: 88/100`).
-   - Mathematical formula breakdown card showing contribution weights:
-     $$\text{Risk} = 0.35 \times W + 0.25 \times C + 0.20 \times A + 0.20 \times G$$
-   - Evidence-grounded natural language explanation generated by Qwen3-8B.
-3. **Module Intelligence Breakdown Cards**:
-   - **Voice Intelligence (`.module-card`)**: Full multilingual transcript (English, Hindi, Hinglish), detected authority impersonation excerpt, urgency/coercion markers with confidence meters.
-   - **Fraud Intelligence (`.module-card`)**: Scam typology classifier rationale, deterministic watchlist match telemetry.
-   - **Graph Intelligence (`.module-card`)**: Louvain community ring ID, cross-case linkage statistics, geospatial circle mapping (telecom circle and bank headquarters).
-4. **Interactive Network Graph Visualizer (`.graph-viewport`)**:
-   - Custom SVG bipartite graph representation.
-   - Hexagonal blue nodes for **Cases**; Circular nodes for **Entities** (Green for UPI, Orange for Phone, Purple for Bank Account).
-   - Watchlist entities are accented with glowing crimson borders.
-   - Connecting lines highlight shared entity paths across cases.
+### 4.3 Executive Dashboard (`DashboardPage.jsx`)
+- **Metric Cards (`StatCard.jsx`)**:
+  - Total Active Cases (with sub-metrics for under review)
+  - Critical Priority Incidents (highlighted red border)
+  - Confirmed Scam Rings (purple syndicate cluster count)
+  - Mean Investigation Latency (seconds from intake to decision)
+- **Visual Analytics**:
+  - Recharts bar chart for risk distribution tiers (Low, Medium, High, Critical).
+  - Typology breakdown pie/bar chart showing Digital Arrest, Customs Courier, SEBI Investment, etc.
 
-### 4.4 Evidence Intake Form (`.intake-form`)
-- **Card-based Sectioning**:
-  - Section 1: Complaint Narrative & Victim Statement (rich textarea).
-  - Section 2: Financial Transaction Metadata (inputs for amount, UPI VPA, beneficiary bank, IFSC).
-  - Section 3: Multi-modal File Dropzones (Audio call recordings, screenshot images).
-- **Validation & Progress States**:
-  - Live file size & extension checking.
-  - Submit button transitions to animated progress indicator: `[Ingesting Evidence & Running AI Analysis...]`.
+### 4.4 Incident Queue & Triage (`QueuePage.jsx`)
+- **Filter Pills**: Responsive filter tabs showing live badge counters.
+- **Case Card (`.case-card`)**:
+  - Header: Case ID, relative timestamp.
+  - Prominent risk pill (`88/100 HIGH`) with pulse glow.
+  - Fraud Typology tag and narrative excerpt.
+  - Monospace entity chips with icons (`📞 Phone`, `💳 UPI`, `🏦 Bank`).
+  - Syndicate Ring tag if linked to a Louvain community cluster.
 
-### 4.5 Fraud Watchlist View (`.watchlist-container`)
-- **Type Filter Tabs**: `All Identifiers`, `UPI Addresses`, `Phone Numbers`, `Bank Accounts`.
-- **Data Table**:
-  - Monospace entity value with one-click copy icon.
-  - Type badge with distinctive icon.
-  - Enrollment timestamp and provenance source (`Case #...`).
-  - Active network connectivity (`Linked Cases: 3`).
-  - Analyst `Delete` action button.
-- **Analyst Enrollment Modal**: Fast keyboard-accessible modal to enroll suspect accounts manually.
+### 4.5 Case Detail Modal (`CaseDetailModal.jsx` & `EntityGraphPanel.jsx`)
+- **Action Controls**:
+  - `[✓ Confirm Alert]`: Confirms case, auto-enrolls all linked entities onto the watchlist, triggers network re-scoring.
+  - `[✗ Reject Alert]`: Flags false positive and archives case.
+  - `[⚡ Re-Run Analysis]`: Re-triggers the LangGraph state machine.
+- **Threat Fusion Scorecard (`ThreatFusionCard.jsx`)**:
+  - Circular visual gauge with score breakdown and mathematical weights.
+  - Natural language explanation generated by Ollama `qwen2.5:3b` (or deterministic heuristic fallback).
+- **Module Intelligence Cards (`SignalCard.jsx`)**:
+  - Voice Intelligence: Audio transcript, authority impersonation excerpt, coercion confidence bar.
+  - Fraud Intelligence: Scam classification rationale, watchlist matches.
+  - Graph Intelligence: Louvain ring community ID, shared entities count, geospatial routing.
+- **Network Graph Visualizer (`EntityGraphPanel.jsx`)**:
+  - Interactive SVG & ForceGraph bipartite visualizer showing Case and Entity nodes.
+  - Color-coded: Blue (Case), Green (UPI), Orange (Phone), Purple (Bank Account).
+  - Red glowing ring for entities currently enrolled on the fraud watchlist.
+
+### 4.6 Multi-Modal Intake Form (`IntakePage.jsx`)
+- Three structured sections: Narrative statement, financial transaction metadata, file dropzones.
+- Live file extension checking and client-side validation.
+- Animated multi-stage analysis progress bar upon submission.
+
+### 4.7 Fraud Watchlist Registry (`WatchlistPage.jsx`)
+- Category filter tabs: `All`, `UPI Addresses`, `Phone Numbers`, `Bank Accounts`.
+- Monospace identifier values with one-click copy to clipboard.
+- Case provenance tracking and active linked cases count.
+- Modal for manual suspect enrollment by analysts.
 
 ---
 
-## 5. Responsive Design & Layout Specifications
+## 5. Responsive Breakpoint Adaptations
 
-| Breakpoint | Target Devices | Layout Adaptations |
+| Breakpoint | Target Screen | Layout Adaptations |
 | :--- | :--- | :--- |
-| **`1440px+`** (Desktop XL) | High-res monitors, SOC command walls | 3-column incident queue grid; side-by-side graph and intelligence cards in detail view. |
-| **`1024px – 1439px`** (Laptop) | Standard laptops and analyst workstations | 2-column queue grid; stacked graph with collapsible intelligence drawers. |
-| **`768px – 1023px`** (Tablet) | Field tablets, iPad Pro | Single column queue; header nav collapses to sliding tab strip; modal takes full width. |
-| **`< 768px`** (Mobile fallback)| Smartphones, emergency triage | Fluid column stack, compact case cards with minimized graphs and vertical tables. |
+| **`1440px+`** (Desktop XL) | High-res SOC command screens | 3-column incident queue; side-by-side graph and intelligence cards in detail view. |
+| **`1024px – 1439px`** (Laptop) | Standard laptops / workstations | 2-column queue; stacked graph with full-width intelligence accordions. |
+| **`768px – 1023px`** (Tablet) | Field tablets / iPad | Sidebar auto-collapses to icon rail; 1-column queue; full-screen modal drawer. |
+| **`< 768px`** (Mobile) | Mobile fallback triage | Sidebar drawer, stacked KPI cards, compact case cards with condensed pills. |
 
 ---
 
-## 6. Micro-Interactions & Animation Guidelines
+## 6. Frontend Technology Stack & Directory Structure
 
-1. **Card Hover Elevation**:
-   ```css
-   .case-card {
-     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                 box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                 border-color 0.2s ease;
-   }
-   .case-card:hover {
-     transform: translateY(-2px);
-     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-     border-color: var(--border-hover);
-   }
-   ```
-2. **Pulse Animation for Live Alerts & Health**:
-   - System health dot features subtle pulse animation:
-   ```css
-   @keyframes pulse-glow {
-     0%, 100% { opacity: 1; transform: scale(1); }
-     50% { opacity: 0.6; transform: scale(1.15); }
-   }
-   ```
-3. **Modal Entrance**:
-   - Backdrop blurs with `backdrop-filter: blur(8px)`.
-   - Drawer slides smoothly from bottom or center with ease-out cubic curve (`cubic-bezier(0.16, 1, 0.3, 1)`).
-
----
-
-## 7. Frontend Technology Stack & Directory Structure
-
-- **Framework**: React 19 + Vite 6
-- **Styling**: Pure Vanilla CSS with centralized tokens (maximum performance, zero hydration overhead, no framework lock-in)
-- **HTTP Client**: Axios with Bearer token request/response interceptors
-- **Icons**: Inline SVG / Unicode tactical emojis for ultra-fast rendering with zero external font bloat
+- **Framework**: React 19 + Vite 8
+- **Routing**: React Router v7 (`react-router-dom`)
+- **Iconography**: `lucide-react` (cybersecurity/SOC vector icons)
+- **Data Visualization**: `recharts` (analytical charts) & `react-force-graph-2d` (entity graph)
+- **HTTP Client**: Axios with Bearer token authentication interceptors
+- **Styling**: Vanilla CSS with custom CSS variables (high performance, zero layout shifts)
+- **Local LLM Integration**: Ollama `qwen2.5:3b` with seamless deterministic heuristic fallback
 
 ```
 d:/edi/frontend/
-├── design.md              <-- This comprehensive design specification
-├── index.html             <-- HTML5 entry with Inter font preloading
-├── package.json           <-- React 19, Vite, Axios dependencies
-├── vite.config.js         <-- Fast HMR development server configuration
+├── design.md                      <-- Complete frontend architecture specification
+├── index.html                     <-- HTML5 entry point with Google Fonts
+├── package.json                   <-- React 19, Vite 8, React Router v7, Lucide, Recharts
+├── vite.config.js                 <-- Vite dev & build configuration
 └── src/
-    ├── main.jsx           <-- React root mount point
-    ├── index.css          <-- Base document styles and typography resets
-    ├── App.jsx            <-- Primary dashboard UI, state management, views
-    ├── App.css            <-- Central design system tokens and component styles
-    └── api/
-        └── client.js      <-- Centralized Axios client & API endpoints
+    ├── main.jsx                   <-- React root DOM renderer
+    ├── index.css                  <-- Global base resets
+    ├── App.jsx                    <-- Router shell & AuthProvider wrapper
+    ├── App.css                    <-- Central SOC design system & component styles
+    ├── api/
+    │   └── client.js              <-- Axios client, interceptors, and endpoint bindings
+    ├── services/
+    │   └── api.js                 <-- Specialized service layer
+    ├── context/
+    │   └── AuthContext.jsx        <-- Analyst authentication provider
+    ├── hooks/
+    │   └── useAuth.js             <-- Custom authentication hook
+    └── components/
+        ├── Layout/
+        │   ├── AppLayout.jsx      <-- Main application layout with Sidebar + Header
+        │   ├── Header.jsx         <-- Top bar with health monitor and user menu
+        │   └── Sidebar.jsx        <-- Collapsible tactical navigation rail
+        ├── Auth/
+        │   └── LoginPage.jsx      <-- Analyst authentication screen
+        ├── Dashboard/
+        │   └── DashboardPage.jsx  <-- SOC overview with KPI cards and Recharts
+        ├── Queue/
+        │   ├── QueuePage.jsx      <-- Incident triage list with sorting & filters
+        │   ├── CaseDetailModal.jsx<-- Deep-dive investigation modal
+        │   ├── EntityGraphPanel.jsx<-- SVG / ForceGraph network visualizer
+        │   ├── SignalCard.jsx     <-- Agent intelligence signal card
+        │   └── ThreatFusionCard.jsx<-- Mathematical risk breakdown & LLM summary
+        ├── Intake/
+        │   └── IntakePage.jsx     <-- Multi-modal evidence ingestion form
+        ├── Watchlist/
+        │   └── WatchlistPage.jsx  <-- Fraud registry with enrollment modal
+        ├── Architecture/
+        │   └── ArchitecturePage.jsx<-- 4-agent pipeline & math formula inspector
+        └── common/
+            ├── StatCard.jsx       <-- Reusable KPI metric card
+            ├── ConfidenceBar.jsx  <-- Visual confidence meter
+            ├── LoadingSkeleton.jsx<-- Skeleton loading placeholder
+            └── ErrorBoundary.jsx  <-- React error boundary
 ```
 
 ---
 
-## 8. Summary Checklist for Frontend Polish
+## 7. Implementation Checklist & Verification
 
-- [x] High-contrast dark theme SOC aesthetic
-- [x] Clear risk score and priority tier visual hierarchy
-- [x] Human-in-the-loop decision buttons (`Confirm Alert` / `Reject Alert`)
-- [x] Explainable natural language threat summary
-- [x] Multi-case Louvain fraud ring cluster tags
-- [x] Interactive bipartite case-entity graph visualizer
-- [x] Mobile and tablet responsive breakpoint adaptations
-- [x] One-click demo scenario & synthetic dataset integration
+- [x] High-contrast dark SOC aesthetic (`#070a13` canvas, cyan/blue intelligence accents)
+- [x] Responsive collapsible sidebar navigation + persistent header
+- [x] Client-side routing with React Router v7 (`/`, `/queue`, `/intake`, `/watchlist`, `/architecture`, `/login`)
+- [x] Dedicated single-analyst authentication model (`analyst / analyst123`)
+- [x] Executive Dashboard with live KPI counters and Recharts analytics
+- [x] Incident Queue with severity badges, status filtering, and fast demo seeder
+- [x] Mathematical Threat Fusion scorecard with auditable weights
+- [x] Multi-agent intelligence breakdown (Voice ASR, Scam Typology, Graph Rings)
+- [x] Interactive bipartite case-entity network graph visualizer
+- [x] Fraud Watchlist management with provenance and enrollment modals
+- [x] Multi-modal evidence intake (narrative, transactions, audio, screenshots)
+- [x] Local Ollama `qwen2.5:3b` integration with automatic deterministic heuristic fallback

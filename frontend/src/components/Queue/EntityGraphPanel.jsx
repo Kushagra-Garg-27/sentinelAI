@@ -22,10 +22,10 @@ export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
   useEffect(() => {
     const updateDimensions = () => {
       if (containerRef.current) {
-        const { clientWidth } = containerRef.current;
+        const { clientWidth, clientHeight } = containerRef.current;
         setDimensions({
           width: Math.max(300, clientWidth),
-          height: 350,
+          height: clientHeight && clientHeight > 100 ? clientHeight : 350,
         });
       }
     };

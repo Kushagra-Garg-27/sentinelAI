@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   X,
   Zap,
@@ -12,6 +12,8 @@ import {
   BookOpenCheck,
   Fingerprint,
   GitCommit,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import ThreatFusionCard from './ThreatFusionCard';
 import SignalCard from './SignalCard';
@@ -31,6 +33,18 @@ export function CaseDetailModal({
   actionLoading,
 }) {
   const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'playbook' | 'fingerprint' | 'provenance' | 'graph' | 'audit'
+  const [isFullscreen, setIsFullscreen] = useState(true);
+
+  // Keyboard shortcut: Escape to close modal
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   if (!caseData) return null;
 
@@ -87,8 +101,14 @@ export function CaseDetailModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-dialog-large" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={`modal-backdrop ${isFullscreen ? 'modal-backdrop-fullscreen' : ''}`}
+      onClick={onClose}
+    >
+      <div
+        className={`modal-dialog-large ${isFullscreen ? 'modal-fullscreen' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="modal-header">
           <div className="modal-header-info">
@@ -102,9 +122,19 @@ export function CaseDetailModal({
             </span>
           </div>
 
-          <button className="btn-modal-close" onClick={onClose} title="Close inspection">
-            <X size={20} />
-          </button>
+          <div className="modal-header-actions">
+            <button
+              className="btn-modal-action-icon"
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              title={isFullscreen ? 'Restore windowed view' : 'Open in full screen'}
+              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Open Fullscreen'}
+            >
+              {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            </button>
+            <button className="btn-modal-close" onClick={onClose} title="Close inspection (Esc)">
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         {/* Action Bar (Human-in-the-loop & Pipeline Trigger) */}

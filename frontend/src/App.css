@@ -954,6 +954,15 @@ body {
   justify-content: center;
   padding: 1.5rem;
   animation: fadeIn 0.2s ease;
+  transition: all 0.25s ease;
+}
+
+.modal-backdrop.modal-backdrop-fullscreen {
+  padding: 0;
+  background: rgba(4, 7, 14, 0.95);
+  backdrop-filter: blur(12px);
+  align-items: stretch;
+  justify-content: stretch;
 }
 
 .modal-dialog-large {
@@ -967,6 +976,17 @@ body {
   flex-direction: column;
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8);
   overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-dialog-large.modal-fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .modal-dialog-sm {
@@ -984,6 +1004,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .modal-title-row {
@@ -1007,19 +1028,89 @@ body {
   margin-top: 0.2rem;
 }
 
-.btn-modal-close {
-  background: transparent;
-  border: none;
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-modal-action-icon {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
-  font-size: 1.4rem;
-  cursor: pointer;
-  padding: 0.25rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-xs);
-  transition: color 0.15s;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-modal-action-icon:hover {
+  background: rgba(43, 138, 237, 0.2);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.btn-modal-close {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .btn-modal-close:hover {
-  color: var(--text-primary);
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+/* ── Fullscreen Modal Responsive Enhancements ────────── */
+.modal-fullscreen .modal-header {
+  padding: 1.1rem 2.25rem;
+  background: var(--bg-card);
+}
+
+.modal-fullscreen .modal-action-bar {
+  padding: 0.85rem 2.25rem;
+  background: var(--bg-card-subtle);
+}
+
+.modal-fullscreen .modal-threat-banner {
+  padding: 0.85rem 2.25rem;
+}
+
+.modal-fullscreen .modal-threat-banner .threat-explanation-box {
+  max-height: 80px;
+}
+
+.modal-fullscreen .modal-nav-tabs {
+  padding: 0 2.25rem;
+  gap: 0.5rem;
+}
+
+.modal-fullscreen .modal-tab-btn {
+  padding: 0.85rem 1.25rem;
+  font-size: 0.88rem;
+}
+
+.modal-fullscreen .modal-tab-body {
+  padding: 1.75rem 2.25rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.modal-fullscreen .graph-canvas-container {
+  height: 560px;
 }
 
 .modal-action-bar {

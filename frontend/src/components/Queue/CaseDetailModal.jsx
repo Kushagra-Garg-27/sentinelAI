@@ -11,16 +11,12 @@ import {
   Clock,
   History,
   BookOpenCheck,
-  Fingerprint,
-  GitCommit,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
 import SignalCard from './SignalCard';
 import EntityGraphPanel from './EntityGraphPanel';
 import PlaybookPanel from '../Playbook/PlaybookPanel';
-import FingerprintPanel from '../Fingerprint/FingerprintPanel';
-import ProvenanceTimeline from '../Provenance/ProvenanceTimeline';
 
 export function CaseDetailModal({
   caseData,
@@ -32,7 +28,7 @@ export function CaseDetailModal({
   analyzing,
   actionLoading,
 }) {
-  const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'playbook' | 'fingerprint' | 'provenance' | 'graph' | 'audit'
+  const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'playbook' | 'graph' | 'audit'
   const [isFullscreen, setIsFullscreen] = useState(true);
 
   // Keyboard shortcut: Escape to close modal
@@ -211,21 +207,6 @@ export function CaseDetailModal({
             <span>Investigation Playbook</span>
           </button>
 
-          <button
-            className={`modal-tab-btn ${activeTab === 'fingerprint' ? 'active' : ''}`}
-            onClick={() => setActiveTab('fingerprint')}
-          >
-            <Fingerprint size={15} />
-            <span>Fraud Fingerprint</span>
-          </button>
-
-          <button
-            className={`modal-tab-btn ${activeTab === 'provenance' ? 'active' : ''}`}
-            onClick={() => setActiveTab('provenance')}
-          >
-            <GitCommit size={15} />
-            <span>Evidence Provenance</span>
-          </button>
 
           <button
             className={`modal-tab-btn ${activeTab === 'graph' ? 'active' : ''}`}
@@ -336,15 +317,6 @@ export function CaseDetailModal({
             <PlaybookPanel caseId={id} />
           )}
 
-          {/* 3. Fraud Pattern Fingerprint Tab */}
-          {activeTab === 'fingerprint' && (
-            <FingerprintPanel caseId={id} onInspectCase={onInspectCase} />
-          )}
-
-          {/* 4. Evidence Provenance Tab */}
-          {activeTab === 'provenance' && (
-            <ProvenanceTimeline caseId={id} />
-          )}
 
           {/* 5. Graph Tab */}
           {activeTab === 'graph' && (

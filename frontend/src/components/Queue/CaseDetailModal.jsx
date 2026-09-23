@@ -7,6 +7,7 @@ import {
   FileText,
   Share2,
   ShieldAlert,
+  AlertTriangle,
   Clock,
   History,
   BookOpenCheck,
@@ -15,12 +16,39 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
-import ThreatFusionCard from './ThreatFusionCard';
 import SignalCard from './SignalCard';
 import EntityGraphPanel from './EntityGraphPanel';
 import PlaybookPanel from '../Playbook/PlaybookPanel';
 import FingerprintPanel from '../Fingerprint/FingerprintPanel';
 import ProvenanceTimeline from '../Provenance/ProvenanceTimeline';
+
+function formatThreatRationale(text) {
+  if (!text) return null;
+  const cleaned = text
+    .replace(/^###\s*Executive Summary:?\s*/i, '')
+    .replace(/^#+\s*/gm, '')
+    .trim();
+
+  const paragraphs = cleaned.split(/\n\s*\n/).filter(Boolean);
+
+  return (
+    <div className="threat-rationale-content">
+      {paragraphs.map((p, idx) => {
+        const parts = p.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <p key={idx} className="threat-rationale-para">
+            {parts.map((part, pIdx) => {
+              if (part.startsWith('**') && part.endsWith('**')) {
+                return <strong key={pIdx}>{part.slice(2, -2)}</strong>;
+              }
+              return part;
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export function CaseDetailModal({
   caseData,
@@ -109,84 +137,91 @@ export function CaseDetailModal({
         className={`modal-dialog-large ${isFullscreen ? 'modal-fullscreen' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Consolidated Systematic Header */}
         <div className="modal-header">
           <div className="modal-header-info">
             <div className="modal-title-row">
-              <h2 className="modal-title">Case Intelligence File #{id.slice(0, 8)}</h2>
+              <h2 className="modal-title">Case Intelligence #{id.slice(0, 8)}</h2>
               <span className={`status-badge status-${status}`}>{status.toUpperCase()}</span>
+
+              {/* Systematic Threat Score & Priority Pill */}
+              {caseData?.risk_score !== null && caseData?.risk_score !== undefined && (
+                <span
+                  className={`threat-score-pill threat-score-${(caseData.priority_tier || 'LOW').toLowerCase()}`}
+                  title={`Threat Score: ${caseData.risk_score}/100 (${caseData.priority_tier || 'Risk'})`}
+                >
+                  <AlertTriangle size={13} />
+                  <strong>{caseData.risk_score}</strong>/100 {caseData.priority_tier || 'RISK'}
+                </span>
+              )}
+
+              {/* Syndicate Cluster Pill if correlated */}
+              {caseData?.cluster_id && (
+                <span
+                  className="cluster-pill-header"
+                  title={`Linked to Syndicate Cluster #${caseData.cluster_id}`}
+                >
+                  <Share2 size={12} />
+                  <span>Cluster #{String(caseData.cluster_id).slice(0, 8)}</span>
+                </span>
+              )}
             </div>
+
             <span className="modal-timestamp">
               <Clock size={12} />
               Submitted: {new Date(submitted_at).toLocaleString()}
             </span>
           </div>
 
+          {/* Unified Operational Actions & Controls */}
           <div className="modal-header-actions">
+            <button
+              className="btn btn-sm btn-pipeline-action"
+              onClick={() => onAnalyze(id)}
+              disabled={analyzing}
+              title="Re-run 4-Agent LangGraph Intelligence Pipeline"
+            >
+              <Zap size={14} className={analyzing ? 'spin' : ''} />
+              <span>{analyzing ? 'Analyzing...' : signals.length > 0 ? 'Re-run Pipeline' : 'Run Pipeline'}</span>
+            </button>
+
+            <button
+              className="btn btn-sm btn-success"
+              onClick={handleConfirm}
+              disabled={actionLoading || status === 'confirmed'}
+              title="Confirm verified fraud incident and push linked entities to Watchlist"
+            >
+              <CheckCircle size={14} />
+              <span>{status === 'confirmed' ? 'Confirmed Fraud' : 'Confirm Fraud'}</span>
+            </button>
+
+            <button
+              className="btn btn-sm btn-ghost-danger"
+              onClick={handleReject}
+              disabled={actionLoading || status === 'rejected'}
+              title="Dismiss / reject false positive"
+            >
+              <XCircle size={14} />
+              <span>{status === 'rejected' ? 'Rejected' : 'Dismiss / Reject'}</span>
+            </button>
+
+            <div className="header-divider" />
+
             <button
               className="btn-modal-action-icon"
               onClick={() => setIsFullscreen(!isFullscreen)}
               title={isFullscreen ? 'Restore windowed view' : 'Open in full screen'}
               aria-label={isFullscreen ? 'Exit Fullscreen' : 'Open Fullscreen'}
             >
-              {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
             <button className="btn-modal-close" onClick={onClose} title="Close inspection (Esc)">
-              <X size={20} />
+              <X size={18} />
             </button>
           </div>
         </div>
 
-        {/* Action Bar (Human-in-the-loop & Pipeline Trigger) */}
-        <div className="modal-action-bar">
-          <div className="pipeline-trigger-col">
-            <button
-              className="btn btn-primary btn-run-pipeline"
-              onClick={() => onAnalyze(id)}
-              disabled={analyzing}
-            >
-              <Zap size={16} className={analyzing ? 'spin' : ''} />
-              <span>
-                {analyzing
-                  ? 'Executing LangGraph Pipeline...'
-                  : signals.length > 0
-                  ? 'Re-run 4-Agent Pipeline'
-                  : 'Run AI Threat Assessment'}
-              </span>
-            </button>
-          </div>
-
-          {/* Decision Buttons (Human-in-the-loop) */}
-          <div className="decision-buttons-group">
-            <button
-              className="btn btn-success"
-              onClick={handleConfirm}
-              disabled={actionLoading || status === 'confirmed'}
-              title="Confirm as verified cybercrime incident and push linked entities to Fraud Watchlist"
-            >
-              <CheckCircle size={16} />
-              <span>{status === 'confirmed' ? 'Confirmed Fraud' : 'Confirm Fraud (+Watchlist)'}</span>
-            </button>
-            <button
-              className="btn btn-danger"
-              onClick={handleReject}
-              disabled={actionLoading || status === 'rejected'}
-              title="Reject false positive / benign report"
-            >
-              <XCircle size={16} />
-              <span>{status === 'rejected' ? 'Rejected' : 'Dismiss / Reject'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Persistent Threat Intelligence Banner (Option A: Always Visible) */}
-        {caseData?.risk_score !== null && caseData?.risk_score !== undefined && (
-          <div className="modal-threat-banner">
-            <ThreatFusionCard caseData={caseData} />
-          </div>
-        )}
-
-        {/* Modal Navigation Tabs (6 Clean, Non-overlapping Tabs) */}
+        {/* Modal Navigation Tabs (Directly Below Unified Header) */}
         <div className="modal-nav-tabs">
           <button
             className={`modal-tab-btn ${activeTab === 'evidence' ? 'active' : ''}`}
@@ -293,6 +328,26 @@ export function CaseDetailModal({
 
                 {/* Right Column: Specialist Agent Detections */}
                 <div className="evidence-col-signals">
+                  {/* AI Executive Threat Briefing */}
+                  {caseData?.explanation && (
+                    <div className="executive-assessment-card">
+                      <div className="assessment-card-header">
+                        <div className="assessment-title-wrap">
+                          <ShieldAlert size={15} className="text-cyan" />
+                          <h4>Threat Fusion Intelligence Synthesis</h4>
+                        </div>
+                        {caseData?.pipeline_metadata?.orchestrator && (
+                          <span className="assessment-engine-tag">
+                            {caseData.pipeline_metadata.orchestrator}
+                          </span>
+                        )}
+                      </div>
+                      <div className="assessment-card-body">
+                        {formatThreatRationale(caseData.explanation)}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="section-title-row">
                     <h3>Specialist Agent Detections ({uniqueSignals.length})</h3>
                     <span className="text-muted">

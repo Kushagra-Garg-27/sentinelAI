@@ -10,13 +10,11 @@ import {
   AlertTriangle,
   Clock,
   History,
-  BookOpenCheck,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
 import SignalCard from './SignalCard';
 import EntityGraphPanel from './EntityGraphPanel';
-import PlaybookPanel from '../Playbook/PlaybookPanel';
 
 export function CaseDetailModal({
   caseData,
@@ -28,7 +26,7 @@ export function CaseDetailModal({
   analyzing,
   actionLoading,
 }) {
-  const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'playbook' | 'graph' | 'audit'
+  const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'graph' | 'audit'
   const [isFullscreen, setIsFullscreen] = useState(true);
 
   // Keyboard shortcut: Escape to close modal
@@ -199,13 +197,6 @@ export function CaseDetailModal({
             <span>Evidence & Signals ({uniqueSignals.length})</span>
           </button>
 
-          <button
-            className={`modal-tab-btn ${activeTab === 'playbook' ? 'active' : ''}`}
-            onClick={() => setActiveTab('playbook')}
-          >
-            <BookOpenCheck size={15} />
-            <span>Investigation Playbook</span>
-          </button>
 
 
           <button
@@ -312,10 +303,6 @@ export function CaseDetailModal({
             </div>
           )}
 
-          {/* 2. Investigation Playbook Tab */}
-          {activeTab === 'playbook' && (
-            <PlaybookPanel caseId={id} />
-          )}
 
 
           {/* 5. Graph Tab */}

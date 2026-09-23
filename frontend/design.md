@@ -41,33 +41,33 @@ All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/s
   --text-primary: #f1f5f9;        /* High-emphasis body and headings */
   --text-secondary: #94a3b8;      /* Secondary metadata and field labels */
   --text-muted: #64748b;          /* Captions, timestamps, disabled items */
-  --text-accent: #60a5fa;         /* Interactive links and primary highlights */
+  --text-accent: #5da8f2;         /* Interactive links and primary highlights */
 
-  /* Semantic Intelligence Accents */
-  --accent-primary: #3b82f6;      /* Primary brand, info, network nodes */
-  --accent-primary-hover: #2563eb;
-  --accent-primary-glow: rgba(59, 130, 246, 0.25);
-  --accent-indigo: #6366f1;       /* Secondary accent / routing tabs */
-  --accent-emerald: #10b981;      /* Low risk, legitimate, confirmed action */
-  --accent-emerald-glow: rgba(16, 185, 129, 0.2);
-  --accent-amber: #f59e0b;        /* Medium risk, review pending, warning */
-  --accent-amber-glow: rgba(245, 158, 11, 0.2);
-  --accent-red: #ef4444;          /* Critical risk, digital arrest, fraud alert */
-  --accent-red-glow: rgba(239, 68, 68, 0.25);
-  --accent-purple: #8b5cf6;       /* Louvain graph clusters, syndicate rings */
-  --accent-purple-glow: rgba(139, 92, 246, 0.2);
+  /* Semantic Intelligence Accents (Bespoke Forensic Ops Palette) */
+  --accent-primary: #2b8aed;      /* Radar/SIGINT blue — primary brand, info, network nodes */
+  --accent-primary-hover: #1a6fd4;
+  --accent-primary-glow: rgba(43, 138, 237, 0.25);
+  --accent-indigo: #5a6acf;       /* Slate-indigo / routing tabs */
+  --accent-emerald: #0fa878;      /* Teal-shifted emerald — low risk, cleared, confirmed action */
+  --accent-emerald-glow: rgba(15, 168, 120, 0.2);
+  --accent-amber: #d4910a;        /* Intelligence advisory gold — medium risk, review pending */
+  --accent-amber-glow: rgba(212, 145, 10, 0.2);
+  --accent-red: #d93636;          /* Forensic red — critical risk, digital arrest alert */
+  --accent-red-glow: rgba(217, 54, 54, 0.25);
+  --accent-purple: #7c6bbf;       /* Desaturated slate-violet — Louvain graph clusters, syndicate rings */
+  --accent-purple-glow: rgba(124, 107, 191, 0.2);
 
   /* Borders & Focus States */
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(96, 165, 250, 0.4);
+  --border-focus: rgba(93, 168, 242, 0.4);
 
   /* Border Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;               /* Badges, chips, small buttons */
-  --radius-md: 12px;              /* Standard cards, inputs, buttons */
-  --radius-lg: 18px;              /* Modals, drawers, major containers */
-  --radius-full: 9999px;
+  --radius-xs: 4px;               /* Classification stamps, severity badges, alert cards */
+  --radius-sm: 8px;               /* Base stat cards, Threat Fusion card, small buttons */
+  --radius-md: 12px;              /* Standard containers, modals, inputs, buttons */
+  --radius-lg: 18px;              /* Major structural outer containers */
+  --radius-full: 9999px;          /* Status pills only */
 
   /* Shadows & Elevation */
   --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
@@ -75,8 +75,8 @@ All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/s
   --shadow-glow: 0 0 20px var(--accent-primary-glow);
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 
   /* Layout Constants */
   --header-height: 64px;
@@ -88,10 +88,15 @@ All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/s
 ### 2.2 Priority Tier Visual Specifications
 | Tier | Score Range | Background | Text Color | Glow / Border Effect |
 | :--- | :---: | :---: | :---: | :--- |
-| **CRITICAL** | 85–100 | `rgba(239, 68, 68, 0.15)` | `#ef4444` | `0 0 12px rgba(239, 68, 68, 0.4)` |
-| **HIGH** | 70–84 | `rgba(249, 115, 22, 0.15)` | `#f97316` | `0 0 10px rgba(249, 115, 22, 0.3)` |
-| **MEDIUM** | 40–69 | `rgba(245, 158, 11, 0.15)` | `#f59e0b` | `0 0 8px rgba(245, 158, 11, 0.25)` |
-| **LOW** | 0–39 | `rgba(16, 185, 129, 0.15)` | `#10b981` | `0 0 8px rgba(16, 185, 129, 0.2)` |
+| **CRITICAL** | 85–100 | `rgba(217, 54, 54, 0.2)` | `#f0a0a0` | `0 0 12px rgba(217, 54, 54, 0.35)` |
+| **HIGH** | 70–84 | `rgba(217, 54, 54, 0.2)` | `#f0a0a0` | `0 0 10px rgba(217, 54, 54, 0.3)` |
+| **MEDIUM** | 40–69 | `rgba(212, 145, 10, 0.2)` | `#f5d87a` | `0 0 8px rgba(212, 145, 10, 0.25)` |
+| **LOW** | 0–39 | `rgba(15, 168, 120, 0.2)` | `#6eddb5` | `0 0 8px rgba(15, 168, 120, 0.2)` |
+
+### 2.3 Visual Hierarchy & Grounding Rules
+- **Differentiated Urgency Surfaces**: Routine metrics use `radius-sm` (8px); critical alerts tighten to `radius-xs` (4px) with a prominent 3px solid `--accent-red` left severity strip and targeted glow.
+- **Classification Stamp Badges**: Severity tags use `radius-xs` (4px) with uppercase tracking, distinguishing operational severity markers from rounded decorative status pills.
+- **Evidentiary Grounding**: KPI metric cards provide explicit subtext signals detailing underlying distributions (e.g., breakdown between CRITICAL and HIGH alerts, or case linkage across Louvain syndicate rings) rather than isolated naked numbers.
 
 ---
 

@@ -8,6 +8,7 @@ export function StatCard({
   badge,
   badgeType = 'info', // 'danger' | 'warning' | 'success' | 'info'
   accentColor = 'primary', // 'primary' | 'red' | 'amber' | 'emerald' | 'purple'
+  signal,
   onClick,
 }) {
   return (
@@ -31,6 +32,7 @@ export function StatCard({
         )}
       </div>
 
+      {signal && <div className="stat-card-signal">{signal}</div>}
       {subtext && <div className="stat-card-subtext">{subtext}</div>}
     </div>
   );

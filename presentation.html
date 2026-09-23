@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelAI — Presentation Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.75);
+      --bg-card-hover: rgba(30, 41, 59, 0.85);
+      --border-color: rgba(56, 189, 248, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.4);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #06b6d4;
+      --cyan-glow: #22d3ee;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .ambient-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      background: 
+        radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.04) 0%, transparent 60%);
+    }
+
+    header {
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 28px;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-shield {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+      font-size: 16px;
+    }
+
+    .brand-text {
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-badge {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ctrl {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ctrl:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+    }
+
+    .btn-ctrl.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan-glow);
+    }
+
+    .deck-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 40px 60px 60px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97) translateY(12px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    .progress-bar-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 20;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--purple));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+    }
+
+    .slide-footer {
+      position: absolute;
+      bottom: 14px;
+      left: 60px;
+      right: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      z-index: 10;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 8px;
+    }
+
+    .slide-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-tag::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    h1.slide-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.7rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-subtitle {
+      font-size: 1.2rem;
+      color: #94a3b8;
+      max-width: 960px;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      width: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-glow);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.6;
+    }
+
+    .card-accent-red::before {
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+    }
+
+    .card-accent-amber::before {
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    }
+
+    .card-accent-green::before {
+      background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    }
+
+    .card-accent-purple::before {
+      background: linear-gradient(90deg, transparent, var(--purple), transparent);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      font-size: 1.3rem;
+    }
+
+    .card-body {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .card-body ul {
+      list-style-position: inside;
+      margin-top: 8px;
+    }
+
+    .card-body li {
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+    .pill-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .pill-cyan { background: rgba(6, 182, 212, 0.15); color: #38bdf8; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .pill-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+
+    .table-modern {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .table-modern th {
+      text-align: left;
+      padding: 12px 14px;
+      background: rgba(30, 41, 59, 0.7);
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .table-modern td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+
+    .table-modern tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .diagram-container {
+      background: rgba(10, 16, 31, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pipeline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .pipeline-node {
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 14px 18px;
+      text-align: center;
+      flex: 1;
+      margin: 0 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .pipeline-node:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .node-header {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .node-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pipeline-arrow {
+      color: var(--cyan);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 480px;
+      height: 280px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      border-top-left-radius: 12px;
+      border-left: 1px solid var(--cyan);
+      border-top: 1px solid var(--cyan);
+      box-shadow: -8px -8px 30px rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      z-index: 100;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notes-drawer.open {
+      transform: translateY(0);
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .notes-content {
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .notes-content p {
+      margin-bottom: 10px;
+    }
+
+    .nav-floating {
+      position: absolute;
+      bottom: 24px;
+      right: 60px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .btn-nav {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-nav:hover {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #070b14;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-shield">🛡️</div>
+      <span class="brand-text">SentinelAI</span>
+      <span class="header-badge">Decision Support • Law Enforcement</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn-ctrl" id="notesToggle" title="Toggle Presenter Notes (N)">
+        <span>🎙️</span> Notes (N)
+      </button>
+      <button class="btn-ctrl" id="fsToggle" title="Toggle Fullscreen (F)">
+        <span>⛶</span> Fullscreen (F)
+      </button>
+      <select class="btn-ctrl" id="slideSelect" style="padding: 6px 10px;"></select>
+    </div>
+  </header>
+
+  <!-- Deck Viewport (6 Focused Slides) -->
+  <div class="deck-container">
+
+    <!-- SLIDE 1: PROJECT INTRODUCTION & THE PROBLEM CRISIS -->
+    <div class="slide active" data-slide="1">
+      <div class="slide-tag">SentinelAI // Project Inception & Threat Landscape</div>
+      <h1 class="slide-title">SentinelAI — Tackling the Digital Arrest Epidemic</h1>
+      <div class="slide-subtitle">
+        An operational multi-agent decision support platform engineered to connect fragmented evidence and disrupt high-velocity extortion syndicates.
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent-red">
+          <div class="card-title" style="color: #f87171;">
+            <span>⚠️</span> The Modus Operandi
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Coercive Impersonation:</strong> Scammers pose as CBI, ED, Mumbai Cyber Police, or Supreme Court officials via Skype/WhatsApp video calls.</li>
+              <li><strong>Fake Legal Instruments:</strong> Fabricated arrest warrants, PMLA seizure notices, and bogus RBI escrow certificates.</li>
+              <li><strong>Hostage Confinement:</strong> Victims held in continuous 24–72hr video isolation under threat of immediate physical arrest.</li>
+              <li><strong>Layered Mule Laundering:</strong> Extorted funds routed across multi-state mule accounts within 15–30 minutes.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card card-accent-amber">
+          <div class="card-title" style="color: #fbbf24;">
+            <span>🛑</span> The Investigation Chokepoints
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Jurisdictional Silos:</strong> A complaint in Delhi and one in Bengaluru share the same mule account, but investigators cannot see the link.</li>
+              <li><strong>The 48-Hour Golden Window:</strong> Mules cash out while manual spreadsheet and CDR cross-referencing takes days.</li>
+              <li><strong>Evidence Cacophony:</strong> Disparate data — Hindi audio recordings, panicky text transcripts, and bank UTR numbers.</li>
+              <li><strong>Overworked Analysts:</strong> Hundreds of complaints arrive daily with no automated prioritization or syndicate linkage.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; padding: 12px 20px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px; font-size: 0.9rem; color: #fca5a5;">
+        <strong>The Problem:</strong> Over ₹1,750+ Crores lost to digital arrest and trading frauds. Syndicates operate at the speed of algorithms; law enforcement has been forced to investigate at the speed of spreadsheets.
+      </div>
+    </div>
+
+    <!-- SLIDE 2: SYSTEM ARCHITECTURE -->
+    <div class="slide" data-slide="2">
+      <div class="slide-tag">Engineering Blueprint</div>
+      <h1 class="slide-title">End-to-End System Architecture</h1>
+      <div class="slide-subtitle">
+        Multimodal Ingestion • LangGraph State Machine • Threat Fusion • Interactive Command Center
+      </div>
+
+      <div class="diagram-container">
+        <!-- Ingestion -->
+        <div class="pipeline-row">
+          <div class="pipeline-node" style="border-color: #38bdf8;">
+            <div class="node-header">Multimodal Ingestion</div>
+            <div class="node-sub">Audio (.wav/.mp3) • Complaint FIR • Bank/UPI TX • Screenshots</div>
+          </div>
+          <div class="pipeline-arrow">➔</div>
+          <div class="pipeline-node" style="border-color: #6366f1;">
+            <div class="node-header">Canonical Normalization</div>
+            <div class="node-sub">E.164 Phone format • UPI Handle parsing • IFSC Bank validation</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; color: var(--cyan); font-size: 0.85rem; font-family: 'JetBrains Mono'; margin: 4px 0;">
+          ▼ CONCURRENT LANGGRAPH STATEGRAPH EXECUTION ▼
+        </div>
+
+        <div class="pipeline-row">
+          <div class="pipeline-node card-accent-cyan">
+            <div class="node-header">Voice Intelligence</div>
+            <div class="node-sub">Whisper ASR • Hinglish Coercion Cues • Verbatim Quotes</div>
+          </div>
+          <div class="pipeline-node card-accent-amber">
+            <div class="node-header">Fraud Intelligence</div>
+            <div class="node-sub">7 Fixed Typologies • O(1) Watchlist Matching</div>
+          </div>
+          <div class="pipeline-node card-accent-purple">
+            <div class="node-header">Graph Intelligence</div>
+            <div class="node-sub">Cross-Case Entity Resolution • Louvain Clusters • Geo Vectors</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; color: var(--cyan); font-size: 0.85rem; font-family: 'JetBrains Mono'; margin: 4px 0;">
+          ▼ THREAT FUSION & DECISION CONVERGENCE ▼
+        </div>
+
+        <div class="pipeline-row">
+          <div class="pipeline-node" style="border-color: #ec4899; flex: 1.2;">
+            <div class="node-header">Threat Fusion Engine</div>
+            <div class="node-sub">Deterministic Math Scoring (0–100) • Evidence-Grounded Briefings</div>
+          </div>
+          <div class="pipeline-arrow">➔</div>
+          <div class="pipeline-node" style="border-color: #10b981; flex: 1.2;">
+            <div class="node-header">Analyst Command Center</div>
+            <div class="node-sub">Triage Queue • vis-network Graph • 1-Click Action & Watchlist Sync</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: 4 SPECIALIZED AGENTS -->
+    <div class="slide" data-slide="3">
+      <div class="slide-tag">Specialized Multi-Agent Core</div>
+      <h1 class="slide-title">The Four Intelligence Agents</h1>
+      <div class="slide-subtitle">
+        Deep multi-agent specialization feeding a unified operational picture.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🎙️</span> Agent 1: Voice Intelligence
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Whisper Multilingual ASR:</strong> Transcribes Hindi, Indian English, and complex Hinglish code-switching.</li>
+              <li><strong>Coercive Marker Extraction:</strong> Detects <code>authority_impersonation</code> (CBI/Police) and <code>urgency_fear</code> (immediate arrest threats).</li>
+              <li><strong>Court Grounding:</strong> Extracts verbatim timestamped quotes for court-admissible charge-sheets.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📋</span> Agent 2: Fraud Intelligence
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Fixed Legal Taxonomy:</strong> Classifies into 7 categories: <em>digital_arrest, customs_courier, investment_sebi, sextortion, lottery, job_fraud, legitimate</em>.</li>
+              <li><strong>Watchlist Correlation:</strong> Automated $O(1)$ lookup against active database watchlists of blacklisted UPIs and phone numbers.</li>
+              <li><strong>Heuristic Fallback:</strong> Rule-based semantic keyword matching if LLM is offline.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🕸️</span> Agent 3: Graph & Geo Intelligence
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Entity Resolution:</strong> Correlates phones, UPIs, and bank accounts across disparate historical cases.</li>
+              <li><strong>Louvain Syndicate Clustering:</strong> NetworkX community detection groups covert mule rings even when victims never spoke to each other.</li>
+              <li><strong>Geospatial Vectors:</strong> Maps victim origin to recipient mule states across India.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>⚖️</span> Agent 4: Threat Fusion Engine
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><strong>Mathematical Scoring:</strong> Weighted linear formula with priority tier allocation: CRITICAL, HIGH, MEDIUM, LOW.</li>
+              <li><strong>Grounded Briefing:</strong> Synthesizes plain-language intelligence reports citing exact signals, quotes, and connected cases.</li>
+              <li><strong>Action Guidance:</strong> Recommends immediate containment steps (e.g. 1930 freeze, bank escrow lock).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: SECURITY & DATA PRIVACY (SYNTHETIC -> REAL DATA BLUEPRINT) -->
+    <div class="slide" data-slide="4">
+      <div class="slide-tag">Security Architecture & Data Governance</div>
+      <h1 class="slide-title">Data Privacy & Security Measures</h1>
+      <div class="slide-subtitle">
+        Current synthetic evaluation sandbox and the production-grade security architecture designed for real-world deployment.
+      </div>
+
+      <div class="grid-2">
+        <!-- Current Prototype Sandbox -->
+        <div class="card card-accent-green">
+          <div class="card-title" style="color: #34d399;">
+            <span>🧪</span> Current State: Synthetic Data Sandbox
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom: 8px;">To maintain 100% ethical compliance and legal safety during development, SentinelAI operates on <strong>controlled synthetic datasets</strong>:</p>
+            <ul>
+              <li><strong>Zero Real PII Exposure:</strong> No real victim FIRs, real citizen Aadhaar, or actual suspect phone numbers were exposed or collected.</li>
+              <li><strong>Planted Syndicate Rings:</strong> Accurately simulates multi-hop mule networks (e.g. Operation CyberGrid) to validate detection algorithms without privacy risks.</li>
+              <li><strong>Deterministic Stress-Testing:</strong> Rigorously tests classification, graph clustering, and scoring across 46 automated integration tests.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Real Data Blueprint -->
+        <div class="card card-accent-cyan">
+          <div class="card-title" style="color: #38bdf8;">
+            <span>🛡️</span> Production Architecture for Real Data
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom: 8px;">If deployed on live Law Enforcement Agency (LEA) and 1930 NCRP streams, SentinelAI enforces a hardened security blueprint:</p>
+            <ul>
+              <li><strong>100% Sovereign Air-Gapping:</strong> Local Ollama engine (<code>qwen2.5:3b</code>) runs on-premise. Zero FIR or voice data is transmitted to foreign/public cloud APIs.</li>
+              <li><strong>PII Tokenization & Encryption:</strong> Automated redaction of Aadhaar/PAN; AES-256 at rest and TLS 1.3 in transit.</li>
+              <li><strong>Role-Based Access (RBAC) & MFA:</strong> Strict analyst vs supervisor privilege boundaries; JWT auth with salted bcrypt password hashing.</li>
+              <li><strong>Forensic Tamper-Evident Audit:</strong> Immutable chain-of-custody logging with request correlation IDs for court-admissible evidence.</li>
+              <li><strong>SQLi & Prompt Defense:</strong> Parameterized SQLAlchemy ORM queries and strict prompt boundary delimiter sanitization.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: COMPETITIVE DIFFERENTIATORS -->
+    <div class="slide" data-slide="5">
+      <div class="slide-tag">Market & Technological Edge</div>
+      <h1 class="slide-title">Why SentinelAI Outperforms Alternatives</h1>
+      <div class="slide-subtitle">
+        Purpose-built for Indian cybercrime dynamics, unlike generic commercial tools.
+      </div>
+
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Feature / Capability</th>
+            <th>Legacy Police Portals</th>
+            <th>Enterprise Cloud AML</th>
+            <th>Raw Cloud LLMs</th>
+            <th style="color: #38bdf8;">🛡️ SentinelAI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Multimodal Evidence (Audio/Text/UTR)</strong></td>
+            <td>❌ Text forms only</td>
+            <td>❌ Structured TX only</td>
+            <td>⚠️ Text prompts only</td>
+            <td><strong style="color: #34d399;">✅ Full Multimodal</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Air-Gapped Sovereign Deployment</strong></td>
+            <td>⚠️ Partial</td>
+            <td>❌ Multi-tenant SaaS</td>
+            <td>❌ External Cloud API</td>
+            <td><strong style="color: #34d399;">✅ 100% Local / On-Prem</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Syndicate Community Graphing</strong></td>
+            <td>❌ Manual keyword lookup</td>
+            <td>⚠️ Basic 1-hop links</td>
+            <td>❌ None</td>
+            <td><strong style="color: #34d399;">✅ Louvain Clustering</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Explainable Mathematical Risk Score</strong></td>
+            <td>❌ Static rule flags</td>
+            <td>⚠️ Black-box risk score</td>
+            <td>❌ Hallucinatory ratings</td>
+            <td><strong style="color: #34d399;">✅ Auditable 0–100 Formula</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Real-Time Watchlist Re-scoring</strong></td>
+            <td>❌ Slow manual batch</td>
+            <td>⚠️ Overnight sync</td>
+            <td>❌ Not supported</td>
+            <td><strong style="color: #34d399;">✅ Instant Reactive Re-score</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Indian Cybercrime Context (Hinglish/UPI)</strong></td>
+            <td>⚠️ Limited</td>
+            <td>❌ Foreign banking focus</td>
+            <td>⚠️ Generic</td>
+            <td><strong style="color: #34d399;">✅ Purpose-Built for India</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SLIDE 6: FUTURE ROADMAP -->
+    <div class="slide" data-slide="6">
+      <div class="slide-tag">Strategic Horizons</div>
+      <h1 class="slide-title">Future Roadmap — Advanced Horizons</h1>
+      <div class="slide-subtitle">
+        Proactive disruption capabilities designed to stay ahead of sophisticated syndicates.
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card card-accent-cyan">
+          <div class="card-title">
+            <span>⏳</span> 1. Temporal Fraud Networks
+          </div>
+          <div class="card-body">
+            Track how mule accounts and syndicate networks evolve over time. Model sleeper accounts, dormancy periods, and predict reactivation spikes before new scam campaigns launch.
+          </div>
+        </div>
+
+        <div class="card card-accent-green">
+          <div class="card-title">
+            <span>⚡</span> 2. Real-Time Network Alerts
+          </div>
+          <div class="card-body">
+            Sub-second streaming integration with telecom and banking switch APIs. Pushes instant alerts the moment a watchlisted phone or UPI initiates a transaction anywhere in India.
+          </div>
+        </div>
+
+        <div class="card card-accent-purple">
+          <div class="card-title">
+            <span>🔍</span> 3. Alert Deduplication & Case Similarity
+          </div>
+          <div class="card-body">
+            Cross-jurisdictional complaint fusion engine. Identifies multiple citizen FIRs stemming from the same incident and merges them into a single comprehensive investigation docket.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent-amber">
+          <div class="card-title">
+            <span>🧪</span> 4. Synthetic Crime Simulation Lab
+          </div>
+          <div class="card-body">
+            An adversarial sandbox to simulate complex financial crime rings and stress-test detection algorithms. Allows cyber cells to train analysts against novel syndicate tactics.
+          </div>
+        </div>
+
+        <div class="card card-accent-red">
+          <div class="card-title">
+            <span>🤖</span> 5. Investigation Co-Pilot
+          </div>
+          <div class="card-body">
+            Conversational agent assisting officers in deep-dive case queries, entity timeline generation, and drafting court-admissible charge-sheets citing statutory sections (e.g. IT Act 66D, BNS).
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Slide Footer -->
+  <div class="slide-footer">
+    <div>SENTINELAI // DECISION-SUPPORT INTELLIGENCE PLATFORM</div>
+    <div id="slideCounter">SLIDE 01 / 06</div>
+  </div>
+
+  <!-- Navigation floating pills -->
+  <div class="nav-floating">
+    <button class="btn-nav" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+    <button class="btn-nav" id="nextBtn" title="Next Slide (Right Arrow / Space)">▶</button>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Presenter Notes Drawer -->
+  <div class="notes-drawer" id="notesDrawer">
+    <div class="notes-header">
+      <span>PRESENTER NOTES // SLIDE <span id="notesSlideNum">1</span></span>
+      <button id="closeNotes" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem;">✕</button>
+    </div>
+    <div class="notes-content" id="notesContent">
+      <!-- Injected dynamically -->
+    </div>
+  </div>
+
+  <script>
+    // Speaker Notes Data (6 Slides)
+    const speakerNotes = {
+      1: `Good morning, esteemed panel and evaluators. Today we are presenting SentinelAI — an operational decision-support intelligence platform engineered specifically for Indian law enforcement, state cyber cells, and financial fraud response units.
+
+Across India, organized digital scams — particularly 'Digital Arrest' operations and high-velocity mule account rings — are causing devastating harm. Victims are held in coercive psychological isolation over video calls by criminals impersonating CBI, ED, or police officers, while extorted funds are layered through mule accounts within 15 to 30 minutes.
+
+The fundamental crisis on the ground is evidence fragmentation. When an FIR is registered in Delhi and another in Bengaluru sharing the same mule UPI or burner phone, neither investigator knows it. Manual cross-referencing takes days, while syndicates cash out in hours. SentinelAI bridges this critical gap.`,
+
+      2: `Here is the complete architectural blueprint of SentinelAI. Ingestion starts with raw multimodal inputs: audio call recordings, victim complaint FIR texts, transaction UTR numbers, and screenshot evidence.
+
+Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.
+
+Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in under 4.5 seconds.`,
+
+      3: `Let's examine our four specialized intelligence agents:
+
+1. Voice Intelligence transcribes Hindi and Hinglish audio evidence using Whisper ASR, mining specific coercion markers like authority impersonation and urgency/fear with verbatim timestamped quotes.
+2. Fraud Intelligence classifies the scam into our strict 7-class taxonomy and runs instant O(1) matching against the active Fraud Watchlist.
+3. Graph & Geospatial Intelligence performs cross-case entity resolution and applies NetworkX Louvain community detection to expose hidden multi-hop mule syndicate rings across state borders.
+4. The Threat Fusion Engine applies transparent arithmetic (0 to 100 risk score) and synthesizes plain-language intelligence briefings with recommended containment actions.`,
+
+      4: `Let us address data privacy and platform security — a paramount consideration in law enforcement technology.
+
+Currently, during our prototype and evaluation phase, SentinelAI operates strictly on high-fidelity Synthetic Datasets. This deliberate design decision guarantees zero risk to real citizen privacy, zero exposure of confidential FIR records, and zero legal liability while allowing us to simulate complex multi-hop crime rings.
+
+However, if and when SentinelAI is deployed onto live police data streams, our architecture is already built with enterprise sovereign security:
+First, 100% on-premise air-gapped deployment with local Ollama inference, ensuring zero citizen data leaves the police intranet.
+Second, automated PII tokenization and AES-256 encryption.
+Third, strict Role-Based Access Control (RBAC) with cryptographic JWT authentication and bcrypt password hashing.
+Fourth, immutable chain-of-custody audit logging for legal court admissibility.
+And fifth, complete defense against SQL injection via parameterized SQLAlchemy ORM and prompt injection defenses.`,
+
+      5: `Why does SentinelAI win over existing alternatives?
+
+Traditional police portals are largely passive complaint repositories — they record cases but cannot connect the dots automatically. Commercial enterprise AML tools are built for Wall Street corporate compliance, not coercive cyber extortion, Hinglish audio, and Indian UPI layering. And generic cloud LLMs violate national data sovereignty while hallucinating unreliable risk scores.
+
+SentinelAI is purpose-built: multimodal, 100% sovereign and air-gapped, mathematically grounded, and equipped with automated Louvain syndicate clustering.`,
+
+      6: `Finally, our future roadmap directly targets the evolving sophistication of organized crime:
+
+1. Temporal Fraud Networks will trace how mule syndicates hibernate and reactivate accounts over time.
+2. Real-Time Network Alerts will trigger sub-second notifications to banking switches.
+3. Our Case Similarity & Deduplication Engine will combine fragmented FIRs into unified master dockets.
+4. The Synthetic Crime Simulation Lab will allow agencies to simulate complex cyber syndicates to stress-test their operational readiness.
+5. And an Investigation Co-Pilot will assist officers in drafting court-ready charge sheets with cited evidence chains.
+
+Thank you, and we welcome your questions and look forward to demonstrating SentinelAI live.`
+    };
+
+    // Presentation Logic
+    let currentSlide = 1;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const slideSelect = document.getElementById('slideSelect');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesContent = document.getElementById('notesContent');
+    const notesSlideNum = document.getElementById('notesSlideNum');
+    const notesToggle = document.getElementById('notesToggle');
+
+    // Populate Slide Selector
+    slides.forEach((s, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx + 1;
+      const title = s.querySelector('.slide-title')?.innerText || `Slide ${idx + 1}`;
+      opt.innerText = `${String(idx + 1).padStart(2, '0')}. ${title.substring(0, 34)}...`;
+      slideSelect.appendChild(opt);
+    });
+
+    function showSlide(index) {
+      if (index < 1) index = 1;
+      if (index > totalSlides) index = totalSlides;
+
+      slides.forEach(s => s.classList.remove('active'));
+      const activeSlide = document.querySelector(`.slide[data-slide="${index}"]`);
+      if (activeSlide) activeSlide.classList.add('active');
+
+      currentSlide = index;
+      const progress = (currentSlide / totalSlides) * 100;
+      progressBar.style.width = `${progress}%`;
+      slideCounter.innerText = `SLIDE ${String(currentSlide).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      slideSelect.value = currentSlide;
+
+      // Update Notes
+      notesSlideNum.innerText = currentSlide;
+      notesContent.innerHTML = (speakerNotes[currentSlide] || 'No notes for this slide.')
+        .split('\n\n')
+        .map(p => `<p>${p}</p>`)
+        .join('');
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) showSlide(currentSlide - 1);
+    }
+
+    // Event Listeners
+    document.getElementById('nextBtn').addEventListener('click', nextSlide);
+    document.getElementById('prevBtn').addEventListener('click', prevSlide);
+    slideSelect.addEventListener('change', (e) => showSlide(Number(e.target.value)));
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        notesDrawer.classList.toggle('open');
+        notesToggle.classList.toggle('active');
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      } else if (e.key === 'Home') {
+        showSlide(1);
+      } else if (e.key === 'End') {
+        showSlide(totalSlides);
+      }
+    });
+
+    // Notes Toggle Button
+    notesToggle.addEventListener('click', () => {
+      notesDrawer.classList.toggle('open');
+      notesToggle.classList.toggle('active');
+    });
+
+    document.getElementById('closeNotes').addEventListener('click', () => {
+      notesDrawer.classList.remove('open');
+      notesToggle.classList.remove('active');
+    });
+
+    // Fullscreen Toggle Button
+    document.getElementById('fsToggle').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Init First Slide
+    showSlide(1);
+  </script>
+</body>
+</html>

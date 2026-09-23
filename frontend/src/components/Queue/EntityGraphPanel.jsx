@@ -1,17 +1,18 @@
 import React, { useRef, useState, useEffect } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
+import { forceCollide } from 'd3-force-3d';
 import { Share2, ZoomIn, ZoomOut, Maximize2, ShieldAlert } from 'lucide-react';
 
 const NODE_COLORS = {
-  case: '#3b82f6', // blue
-  phone: '#10b981', // emerald
-  upi: '#f59e0b', // amber
-  bank_account: '#8b5cf6', // purple
-  cluster: '#ec4899', // pink
-  watchlist: '#ef4444', // red
+  case: '#2b8aed', // radar blue
+  phone: '#0fa878', // teal-shifted emerald
+  upi: '#d4910a', // advisory gold
+  bank_account: '#7c6bbf', // slate-violet
+  cluster: '#d946ef', // cluster magenta
+  watchlist: '#d93636', // forensic red
 };
 
-export function EntityGraphPanel({ graphData, currentCaseId }) {
+export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
   const containerRef = useRef(null);
   const fgRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 600, height: 350 });
@@ -55,6 +56,52 @@ export function EntityGraphPanel({ graphData, currentCaseId }) {
   }));
 
   const data = { nodes, links };
+
+  // ── Configure d3 forces for clean spatial layout ──
+  useEffect(() => {
+    if (fgRef.current && nodes.length > 0) {
+      fgRef.current.d3Force('charge')?.strength(-220);
+      fgRef.current.d3Force('link')?.distance(75);
+      fgRef.current.d3Force('collide', forceCollide((node) => (node.size || 8) + 16));
+      fgRef.current.d3ReheatSimulation();
+    }
+  }, [nodes.length]);
+
+  // ── Touchpad gesture interaction (smooth pan & pinch-zoom) ──
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleWheel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (!fgRef.current) return;
+
+      if (e.ctrlKey) {
+        const currentZoom = fgRef.current.zoom() || 1;
+        const zoomDelta = -e.deltaY * 0.005;
+        const factor = Math.min(1.2, Math.max(0.8, 1 + zoomDelta));
+        const newZoom = Math.min(10, Math.max(0.1, currentZoom * factor));
+        fgRef.current.zoom(newZoom);
+      } else {
+        const currentZoom = fgRef.current.zoom() || 1;
+        const currentCenter = fgRef.current.centerAt();
+        if (!currentCenter) return;
+
+        const multiplier = e.deltaMode === 1 ? 24 : 1;
+        const dx = (e.deltaX * multiplier) / currentZoom;
+        const dy = (e.deltaY * multiplier) / currentZoom;
+
+        fgRef.current.centerAt(currentCenter.x + dx, currentCenter.y + dy);
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false, capture: true });
+    return () => {
+      container.removeEventListener('wheel', handleWheel, { capture: true });
+    };
+  }, [nodes.length]);
 
   const handleZoomIn = () => {
     if (fgRef.current) {
@@ -142,6 +189,11 @@ export function EntityGraphPanel({ graphData, currentCaseId }) {
           height={dimensions.height}
           graphData={data}
           backgroundColor="#090d16"
+          enablePanInteraction={true}
+          enableZoomInteraction={false}
+          cooldownTicks={120}
+          warmupTicks={20}
+          d3VelocityDecay={0.3}
           nodeLabel={(node) =>
             `${node.type?.toUpperCase() || 'NODE'}: ${node.label || node.value || node.id}${
               node.on_watchlist ? ' ⚠️ [WATCHLIST HIT]' : ''
@@ -154,12 +206,33 @@ export function EntityGraphPanel({ graphData, currentCaseId }) {
           linkDirectionalParticles={2}
           linkDirectionalParticleSpeed={0.005}
           linkDirectionalParticleColor={() => '#60a5fa'}
-          onNodeClick={(node) => setSelectedNode(node)}
-          onNodeHover={(node) => setHoveredNode(node)}
+          onNodeClick={(node) => {
+            setSelectedNode(node);
+            if (node.type === 'case' && onSelectCase) {
+              onSelectCase(node.id);
+            }
+          }}
+          onNodeHover={(node) => {
+            setHoveredNode(node);
+            if (containerRef.current) {
+              const canvas = containerRef.current.querySelector('canvas');
+              if (canvas) canvas.style.cursor = node ? 'pointer' : 'grab';
+            }
+          }}
           nodeCanvasObject={(node, ctx, globalScale) => {
             const label = node.label || node.value || (node.id ? String(node.id).slice(0, 8) : '');
             const fontSize = Math.max(10 / globalScale, 3);
             const radius = node.size || 6;
+            const isHovered = node === hoveredNode || node === selectedNode;
+
+            // Hover ring
+            if (isHovered) {
+              ctx.beginPath();
+              ctx.arc(node.x, node.y, radius + 4, 0, 2 * Math.PI, false);
+              ctx.strokeStyle = 'rgba(93, 168, 242, 0.9)';
+              ctx.lineWidth = 2 / globalScale;
+              ctx.stroke();
+            }
 
             // Draw circular node
             ctx.beginPath();
@@ -169,17 +242,17 @@ export function EntityGraphPanel({ graphData, currentCaseId }) {
 
             // Highlight ring for watchlist
             if (node.on_watchlist) {
-              ctx.strokeStyle = '#ef4444';
+              ctx.strokeStyle = '#d93636';
               ctx.lineWidth = 3 / globalScale;
               ctx.stroke();
             }
 
             // Draw text label
-            if (globalScale > 0.8 || node === hoveredNode || node === selectedNode) {
-              ctx.font = `${fontSize}px Inter, sans-serif`;
+            if (globalScale > 0.8 || isHovered) {
+              ctx.font = `${fontSize}px 'DM Sans', sans-serif`;
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillStyle = '#cbd5e1';
+              ctx.fillStyle = isHovered ? '#ffffff' : '#cbd5e1';
               ctx.fillText(label, node.x, node.y + radius + fontSize);
             }
           }}
@@ -197,6 +270,14 @@ export function EntityGraphPanel({ graphData, currentCaseId }) {
                 <ShieldAlert size={12} />
                 <span>CONFIRMED FRAUD ENTITY</span>
               </span>
+            )}
+            {selectedNode.type === 'case' && onSelectCase && (
+              <button
+                className="inspect-case-btn"
+                onClick={() => onSelectCase(selectedNode.id)}
+              >
+                View Case #{String(selectedNode.id).slice(0, 8)}
+              </button>
             )}
           </div>
           <button className="btn-close-inspect" onClick={() => setSelectedNode(null)}>

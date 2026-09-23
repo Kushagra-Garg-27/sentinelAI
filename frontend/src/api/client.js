@@ -73,6 +73,21 @@ export const submitDecision = (caseId, action) =>
 export const analyzeCase = (caseId) =>
   api.post(`/cases/${caseId}/analyze`);
 
+// Playbooks
+export const getCasePlaybook = (caseId) =>
+  api.get(`/cases/${caseId}/playbook`);
+
+export const togglePlaybookStep = (caseId, stepId) =>
+  api.post(`/cases/${caseId}/playbook/toggle-step`, { step_id: stepId });
+
+// Fraud Pattern Fingerprints
+export const getCaseFingerprint = (caseId) =>
+  api.get(`/cases/${caseId}/fingerprint`);
+
+// Evidence Provenance Timeline
+export const getCaseProvenance = (caseId) =>
+  api.get(`/cases/${caseId}/provenance`);
+
 // Watchlist
 export const getWatchlist = (type) =>
   api.get('/watchlist', { params: type ? { entity_type: type } : {} });
@@ -90,5 +105,9 @@ export const seedDemoCases = () =>
 // Dashboard & Aggregations
 export const getStats = () =>
   api.get('/stats');
+
+// Command Center
+export const getCommandCenter = (since) =>
+  api.get('/command-center', { params: since ? { since } : {} });
 
 export default api;

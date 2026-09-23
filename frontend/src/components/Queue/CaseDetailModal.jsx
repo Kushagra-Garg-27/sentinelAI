@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   X,
   Zap,
@@ -8,12 +8,17 @@ import {
   Share2,
   ShieldAlert,
   Clock,
-  Layers,
   History,
+  BookOpenCheck,
+  Fingerprint,
+  GitCommit,
 } from 'lucide-react';
 import ThreatFusionCard from './ThreatFusionCard';
 import SignalCard from './SignalCard';
 import EntityGraphPanel from './EntityGraphPanel';
+import PlaybookPanel from '../Playbook/PlaybookPanel';
+import FingerprintPanel from '../Fingerprint/FingerprintPanel';
+import ProvenanceTimeline from '../Provenance/ProvenanceTimeline';
 
 export function CaseDetailModal({
   caseData,
@@ -21,10 +26,11 @@ export function CaseDetailModal({
   onClose,
   onAnalyze,
   onDecision,
+  onInspectCase,
   analyzing,
   actionLoading,
 }) {
-  const [activeTab, setActiveTab] = useState('assessment'); // 'assessment' | 'graph' | 'evidence' | 'audit'
+  const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'playbook' | 'fingerprint' | 'provenance' | 'graph' | 'audit'
 
   if (!caseData) return null;
 
@@ -41,6 +47,36 @@ export function CaseDetailModal({
     actions = [],
     entities = [],
   } = caseData;
+
+  const uniqueSignals = useMemo(() => {
+    if (!signals || !Array.isArray(signals)) return [];
+    const seen = new Set();
+    const result = [];
+    for (const sig of signals) {
+      if (!sig || typeof sig !== 'object') continue;
+      const type = (sig.type || '').trim().toLowerCase();
+      const meta = sig.metadata || {};
+      const entityVal = (meta.entity_value || meta.entity_id || '').toString().trim().toLowerCase();
+      const typoLabel = (meta.typology_label || meta.typology || sig.label || '').toString().trim().toLowerCase();
+      const excerpt = (sig.excerpt || '').trim().toLowerCase();
+
+      let key = `${type}:${excerpt}`;
+      if (type === 'typology') {
+        key = `typology:${typoLabel}`;
+      } else if (
+        (type === 'watchlist_match' || type === 'entity_link' || type === 'cross_case_link' || type === 'graph_link') &&
+        entityVal
+      ) {
+        key = `${type}:${meta.entity_type || ''}:${entityVal}`;
+      }
+
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(sig);
+      }
+    }
+    return result;
+  }, [signals]);
 
   const handleConfirm = () => {
     onDecision(id, 'confirm');
@@ -113,14 +149,45 @@ export function CaseDetailModal({
           </div>
         </div>
 
-        {/* Modal Navigation Tabs */}
+        {/* Persistent Threat Intelligence Banner (Option A: Always Visible) */}
+        {caseData?.risk_score !== null && caseData?.risk_score !== undefined && (
+          <div className="modal-threat-banner">
+            <ThreatFusionCard caseData={caseData} />
+          </div>
+        )}
+
+        {/* Modal Navigation Tabs (6 Clean, Non-overlapping Tabs) */}
         <div className="modal-nav-tabs">
           <button
-            className={`modal-tab-btn ${activeTab === 'assessment' ? 'active' : ''}`}
-            onClick={() => setActiveTab('assessment')}
+            className={`modal-tab-btn ${activeTab === 'evidence' ? 'active' : ''}`}
+            onClick={() => setActiveTab('evidence')}
           >
-            <Layers size={15} />
-            <span>Threat Assessment & Signals ({signals.length})</span>
+            <FileText size={15} />
+            <span>Evidence & Signals ({uniqueSignals.length})</span>
+          </button>
+
+          <button
+            className={`modal-tab-btn ${activeTab === 'playbook' ? 'active' : ''}`}
+            onClick={() => setActiveTab('playbook')}
+          >
+            <BookOpenCheck size={15} />
+            <span>Investigation Playbook</span>
+          </button>
+
+          <button
+            className={`modal-tab-btn ${activeTab === 'fingerprint' ? 'active' : ''}`}
+            onClick={() => setActiveTab('fingerprint')}
+          >
+            <Fingerprint size={15} />
+            <span>Fraud Fingerprint</span>
+          </button>
+
+          <button
+            className={`modal-tab-btn ${activeTab === 'provenance' ? 'active' : ''}`}
+            onClick={() => setActiveTab('provenance')}
+          >
+            <GitCommit size={15} />
+            <span>Evidence Provenance</span>
           </button>
 
           <button
@@ -129,14 +196,6 @@ export function CaseDetailModal({
           >
             <Share2 size={15} />
             <span>Syndicate Entity Graph</span>
-          </button>
-
-          <button
-            className={`modal-tab-btn ${activeTab === 'evidence' ? 'active' : ''}`}
-            onClick={() => setActiveTab('evidence')}
-          >
-            <FileText size={15} />
-            <span>Submitted Evidence</span>
           </button>
 
           <button
@@ -150,43 +209,107 @@ export function CaseDetailModal({
 
         {/* Tab Body */}
         <div className="modal-tab-body">
-          {/* 1. Assessment Tab */}
-          {activeTab === 'assessment' && (
-            <div className="tab-pane">
-              <ThreatFusionCard caseData={caseData} />
+          {/* 1. Evidence & Agent Signals Split-Pane */}
+          {activeTab === 'evidence' && (
+            <div className="tab-pane evidence-tab-pane">
+              <div className="evidence-split-layout">
+                {/* Left Column: Submitted Primary Evidence */}
+                <div className="evidence-col-primary">
+                  <div className="section-title-row">
+                    <h3>Submitted Incident Evidence</h3>
+                    <span className="text-muted">
+                      Primary victim statements, Whisper ASR recordings & financial telemetry
+                    </span>
+                  </div>
 
-              <div className="signals-section">
-                <div className="section-title-row">
-                  <h3>Specialist Agent Signals ({signals.length})</h3>
-                  <span className="text-muted">
-                    Linguistic deception, typology classification, and watchlist detections
-                  </span>
+                  {complaint_text && (
+                    <div className="evidence-card">
+                      <h4>Complaint Statement / Incident Report</h4>
+                      <div className="evidence-text-content">{complaint_text}</div>
+                    </div>
+                  )}
+
+                  {transcript && (
+                    <div className="evidence-card">
+                      <h4>Voice Recording Transcript (Whisper ASR)</h4>
+                      <div className="evidence-text-content transcript-box">{transcript}</div>
+                    </div>
+                  )}
+
+                  {transaction_data && (
+                    <div className="evidence-card">
+                      <h4>Financial Transaction Telemetry</h4>
+                      <pre className="evidence-code-block">
+                        {JSON.stringify(transaction_data, null, 2)}
+                      </pre>
+                    </div>
+                  )}
+
+                  <div className="evidence-files-grid">
+                    {audio_file_ref && (
+                      <div className="file-attachment-card">
+                        <span className="file-type-pill">AUDIO EVIDENCE</span>
+                        <span className="file-path-text">{audio_file_ref}</span>
+                      </div>
+                    )}
+                    {screenshot_file_ref && (
+                      <div className="file-attachment-card">
+                        <span className="file-type-pill">SCREENSHOT EVIDENCE</span>
+                        <span className="file-path-text">{screenshot_file_ref}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {signals.length > 0 ? (
-                  <div className="signals-grid">
-                    {signals.map((sig, idx) => (
-                      <SignalCard key={idx} signal={sig} />
-                    ))}
+                {/* Right Column: Specialist Agent Detections */}
+                <div className="evidence-col-signals">
+                  <div className="section-title-row">
+                    <h3>Specialist Agent Detections ({uniqueSignals.length})</h3>
+                    <span className="text-muted">
+                      Extracted NLP markers, voice stress, typology & cross-case links
+                    </span>
                   </div>
-                ) : (
-                  <div className="empty-signals-box">
-                    <ShieldAlert size={28} />
-                    <p>No intelligence signals recorded yet.</p>
-                    <button
-                      className="btn btn-sm btn-primary"
-                      onClick={() => onAnalyze(id)}
-                      disabled={analyzing}
-                    >
-                      Run 4-Agent Pipeline
-                    </button>
-                  </div>
-                )}
+
+                  {uniqueSignals.length > 0 ? (
+                    <div className="signals-grid signals-grid-vertical">
+                      {uniqueSignals.map((sig, idx) => (
+                        <SignalCard key={idx} signal={sig} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="empty-signals-box">
+                      <ShieldAlert size={28} />
+                      <p>No intelligence signals recorded yet.</p>
+                      <button
+                        className="btn btn-sm btn-primary"
+                        onClick={() => onAnalyze(id)}
+                        disabled={analyzing}
+                      >
+                        Run 4-Agent Pipeline
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
 
-          {/* 2. Graph Tab */}
+          {/* 2. Investigation Playbook Tab */}
+          {activeTab === 'playbook' && (
+            <PlaybookPanel caseId={id} />
+          )}
+
+          {/* 3. Fraud Pattern Fingerprint Tab */}
+          {activeTab === 'fingerprint' && (
+            <FingerprintPanel caseId={id} onInspectCase={onInspectCase} />
+          )}
+
+          {/* 4. Evidence Provenance Tab */}
+          {activeTab === 'provenance' && (
+            <ProvenanceTimeline caseId={id} />
+          )}
+
+          {/* 5. Graph Tab */}
           {activeTab === 'graph' && (
             <div className="tab-pane">
               <div className="section-title-row">
@@ -220,50 +343,7 @@ export function CaseDetailModal({
             </div>
           )}
 
-          {/* 3. Evidence Tab */}
-          {activeTab === 'evidence' && (
-            <div className="tab-pane evidence-tab-pane">
-              {complaint_text && (
-                <div className="evidence-card">
-                  <h4>Complaint Statement / Incident Report</h4>
-                  <div className="evidence-text-content">{complaint_text}</div>
-                </div>
-              )}
-
-              {transcript && (
-                <div className="evidence-card">
-                  <h4>Voice Recording Transcript (Whisper ASR)</h4>
-                  <div className="evidence-text-content transcript-box">{transcript}</div>
-                </div>
-              )}
-
-              {transaction_data && (
-                <div className="evidence-card">
-                  <h4>Financial Transaction Telemetry</h4>
-                  <pre className="evidence-code-block">
-                    {JSON.stringify(transaction_data, null, 2)}
-                  </pre>
-                </div>
-              )}
-
-              <div className="evidence-files-grid">
-                {audio_file_ref && (
-                  <div className="file-attachment-card">
-                    <span className="file-type-pill">AUDIO EVIDENCE</span>
-                    <span className="file-path-text">{audio_file_ref}</span>
-                  </div>
-                )}
-                {screenshot_file_ref && (
-                  <div className="file-attachment-card">
-                    <span className="file-type-pill">SCREENSHOT EVIDENCE</span>
-                    <span className="file-path-text">{screenshot_file_ref}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* 4. Audit Log Tab */}
+          {/* 6. Audit Log Tab */}
           {activeTab === 'audit' && (
             <div className="tab-pane">
               <div className="section-title-row">

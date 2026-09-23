@@ -58,6 +58,7 @@ async def check_watchlist(
 
     # 3. Query entities table where value is in candidate_values and on_watchlist is True
     matches = []
+    matched_entity_ids: set[uuid.UUID] = set()
     stmt = (
         select(Entity, WatchlistEntry)
         .outerjoin(WatchlistEntry, WatchlistEntry.entity_id == Entity.id)
@@ -67,8 +68,11 @@ async def check_watchlist(
     rows = result.all()
 
     for entity, wl_entry in rows:
+        if entity.id in matched_entity_ids:
+            continue
         ent_val_clean = entity.value.strip().lower()
         if ent_val_clean in candidate_values or any(ent_val_clean in cand for cand in candidate_values):
+            matched_entity_ids.add(entity.id)
             prior_case_id_str = str(wl_entry.confirmed_by_case_id) if wl_entry and wl_entry.confirmed_by_case_id else None
             matches.append({
                 "type": "watchlist_match",

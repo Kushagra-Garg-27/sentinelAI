@@ -17,6 +17,7 @@ from sentinel.agents.graph_intelligence import analyze_graph
 from sentinel.agents.threat_fusion import fuse_threat_intelligence
 from sentinel.agents.voice_intelligence import analyze_voice
 from sentinel.orchestration.state import SentinelState
+from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.orchestration.workflow")
 
@@ -128,12 +129,11 @@ async def threat_fusion_node(
 
     logger.info("[LangGraph] Executing Threat Fusion Node for Case %s", state.get("case_id"))
 
-    # Aggregate all signals emitted across stages
-    existing = list(case.signals or [])
+    # Aggregate all fresh signals emitted across intelligence stages
     voice_sig = state.get("voice_signals") or []
     fraud_sig = state.get("fraud_signals") or []
     graph_sig = state.get("graph_signals") or []
-    accumulated = existing + voice_sig + fraud_sig + graph_sig
+    accumulated = deduplicate_signals(voice_sig + fraud_sig + graph_sig)
 
     try:
         risk_score, priority_tier, explanation = await fuse_threat_intelligence(

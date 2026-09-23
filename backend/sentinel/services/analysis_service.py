@@ -20,6 +20,7 @@ from sentinel.models.case import Case
 from sentinel.orchestration.state import SentinelState
 from sentinel.orchestration.workflow import compiled_sentinel_workflow
 from sentinel.services.case_service import get_case_by_id
+from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.analysis_service")
 
@@ -56,7 +57,7 @@ async def analyze_case(
         "voice_signals": [],
         "fraud_signals": [],
         "graph_signals": [],
-        "accumulated_signals": list(case.signals or []),
+        "accumulated_signals": [],
         "typology_info": {},
         "cluster_id": str(case.cluster_id) if case.cluster_id else None,
         "graph_topology": {},
@@ -86,7 +87,7 @@ async def analyze_case(
     if final_state.get("transcript") and not case.transcript:
         case.transcript = final_state["transcript"]
 
-    case.signals = final_state.get("accumulated_signals") or []
+    case.signals = deduplicate_signals(final_state.get("accumulated_signals") or [])
     case.risk_score = final_state.get("risk_score")
     case.priority_tier = final_state.get("priority_tier")
     case.explanation = final_state.get("explanation")

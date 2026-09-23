@@ -22,34 +22,6 @@ import PlaybookPanel from '../Playbook/PlaybookPanel';
 import FingerprintPanel from '../Fingerprint/FingerprintPanel';
 import ProvenanceTimeline from '../Provenance/ProvenanceTimeline';
 
-function formatThreatRationale(text) {
-  if (!text) return null;
-  const cleaned = text
-    .replace(/^###\s*Executive Summary:?\s*/i, '')
-    .replace(/^#+\s*/gm, '')
-    .trim();
-
-  const paragraphs = cleaned.split(/\n\s*\n/).filter(Boolean);
-
-  return (
-    <div className="threat-rationale-content">
-      {paragraphs.map((p, idx) => {
-        const parts = p.split(/(\*\*[^*]+\*\*)/g);
-        return (
-          <p key={idx} className="threat-rationale-para">
-            {parts.map((part, pIdx) => {
-              if (part.startsWith('**') && part.endsWith('**')) {
-                return <strong key={pIdx}>{part.slice(2, -2)}</strong>;
-              }
-              return part;
-            })}
-          </p>
-        );
-      })}
-    </div>
-  );
-}
-
 export function CaseDetailModal({
   caseData,
   graphData,
@@ -328,26 +300,6 @@ export function CaseDetailModal({
 
                 {/* Right Column: Specialist Agent Detections */}
                 <div className="evidence-col-signals">
-                  {/* AI Executive Threat Briefing */}
-                  {caseData?.explanation && (
-                    <div className="executive-assessment-card">
-                      <div className="assessment-card-header">
-                        <div className="assessment-title-wrap">
-                          <ShieldAlert size={15} className="text-cyan" />
-                          <h4>Threat Fusion Intelligence Synthesis</h4>
-                        </div>
-                        {caseData?.pipeline_metadata?.orchestrator && (
-                          <span className="assessment-engine-tag">
-                            {caseData.pipeline_metadata.orchestrator}
-                          </span>
-                        )}
-                      </div>
-                      <div className="assessment-card-body">
-                        {formatThreatRationale(caseData.explanation)}
-                      </div>
-                    </div>
-                  )}
-
                   <div className="section-title-row">
                     <h3>Specialist Agent Detections ({uniqueSignals.length})</h3>
                     <span className="text-muted">

@@ -26,6 +26,7 @@ export function CaseDetailModal({
   onAnalyze,
   onDecision,
   analyzing,
+  analyzingElapsed = 0,
   actionLoading,
 }) {
   const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'graph' | 'audit'
@@ -229,7 +230,7 @@ export function CaseDetailModal({
               title="Re-run 4-Agent LangGraph Intelligence Pipeline"
             >
               <Zap size={14} className={analyzing ? 'spin' : ''} />
-              <span>{analyzing ? 'Analyzing...' : signals.length > 0 ? 'Re-run Pipeline' : 'Run Pipeline'}</span>
+              <span>{analyzing ? `Analyzing... ${analyzingElapsed}s` : signals.length > 0 ? 'Re-run Pipeline' : 'Run Pipeline'}</span>
             </button>
 
             <button

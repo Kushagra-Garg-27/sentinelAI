@@ -10,8 +10,9 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
 from sentinel.agents.graph_intelligence.graph_builder import compute_clusters_and_cross_links
@@ -30,7 +31,11 @@ from sentinel.schemas.case import (
     CasePublic,
     EntityPublic,
 )
-from sentinel.services.analysis_service import analyze_case
+from sentinel.services.analysis_service import (
+    _in_flight_case_ids,
+    analyze_case,
+    schedule_background_analysis,
+)
 from sentinel.services.case_service import get_case_by_id, ingest_or_merge_case, list_cases
 
 logger = logging.getLogger("sentinel.api.cases")
@@ -297,14 +302,54 @@ async def submit_case_decision(
 @router.post("/{case_id}/analyze", response_model=CaseDetail)
 async def analyze_case_endpoint(
     case_id: uuid.UUID,
+    background: bool = Query(default=False),
     current_analyst: Analyst = Depends(get_current_analyst),
     db: AsyncSession = Depends(get_db),
-) -> CaseDetail:
+) -> CaseDetail | JSONResponse:
     """
-    Run Voice and Fraud Intelligence analysis on a submitted case.
-    Emits structured signals for authority impersonation, urgency/fear, and typology.
+    Run Voice, Fraud, Graph Intelligence and Threat Fusion on a submitted case.
+    When background=true, marks status='processing', launches async task, and returns 202.
     """
-    case = await analyze_case(case_id, db)
+    case = await get_case_by_id(db, case_id)
+    if not case:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Case with ID {case_id} not found.",
+        )
+
+    if case_id in _in_flight_case_ids:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="already_processing",
+        )
+
+    if background:
+        _in_flight_case_ids.add(case_id)
+        case.status = "processing"
+        await db.commit()
+
+        async_bind = getattr(db, "bind", None)
+        session_factory = (
+            async_sessionmaker(async_bind, class_=AsyncSession, expire_on_commit=False)
+            if isinstance(async_bind, AsyncEngine)
+            else None
+        )
+        schedule_background_analysis(case_id, session_factory=session_factory)
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"id": str(case.id), "status": "processing"},
+        )
+
+    _in_flight_case_ids.add(case_id)
+    try:
+        case = await analyze_case(case_id, db)
+    finally:
+        _in_flight_case_ids.discard(case_id)
+
+    refreshed = await get_case_by_id(db, case_id)
+    if refreshed is not None:
+        case = refreshed
+
     entities = []
     if case.entity_links:
         for link in case.entity_links:

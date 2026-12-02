@@ -14,6 +14,7 @@ import logging
 import time
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -30,6 +31,15 @@ from sentinel.services.ocr import extract_text_from_image_with_status
 from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.analysis_service")
+
+# Shared registry of cases actively being analyzed by manual triggers or startup recovery.
+_in_flight_case_ids: set[uuid.UUID] = set()
+_background_tasks: set[asyncio.Task[Any]] = set()
+
+
+def is_case_in_flight(case_id: uuid.UUID) -> bool:
+    """Return True if analysis is already active for case_id."""
+    return case_id in _in_flight_case_ids
 
 
 async def analyze_case(
@@ -160,6 +170,8 @@ async def analyze_case(
     if "recovered_at" in prev_meta:
         new_pipeline_metadata["recovered_at"] = prev_meta["recovered_at"]
     case.pipeline_metadata = new_pipeline_metadata
+    if case.status == "processing":
+        case.status = "submitted"
 
     await db.commit()
     await db.refresh(case)
@@ -173,12 +185,64 @@ async def analyze_case(
     return case
 
 
+async def _run_background_analysis(
+    case_id: uuid.UUID,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+) -> None:
+    """Execute case analysis in an isolated DB session and record class-only failure telemetry."""
+    factory = session_factory or async_session_factory
+    try:
+        async with factory() as db:
+            await analyze_case(case_id, db)
+    except Exception as exc:  # noqa: BLE001 - intentional catch-all for background task boundary
+        exc_type = type(exc).__name__
+        logger.error("Background analysis failed for case %s: %s", str(case_id)[:8], exc_type)
+        try:
+            async with factory() as err_db:
+                case = (
+                    await err_db.execute(select(Case).where(Case.id == case_id))
+                ).scalar_one_or_none()
+                if case is not None:
+                    meta = dict(case.pipeline_metadata or {})
+                    meta["analysis_error"] = {
+                        "type": exc_type,
+                        "at": datetime.now(timezone.utc).isoformat(),
+                    }
+                    case.pipeline_metadata = meta
+                    if case.status == "processing":
+                        case.status = "submitted"
+                    await err_db.commit()
+        except SQLAlchemyError as db_exc:
+            logger.error(
+                "Failed to persist background error metadata for case %s: %s",
+                str(case_id)[:8],
+                type(db_exc).__name__,
+            )
+    finally:
+        _in_flight_case_ids.discard(case_id)
+
+
+def schedule_background_analysis(
+    case_id: uuid.UUID,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+) -> asyncio.Task[Any]:
+    """Schedule background analysis on the event loop and track its Task reference."""
+    _in_flight_case_ids.add(case_id)
+    task = asyncio.create_task(
+        _run_background_analysis(case_id, session_factory=session_factory)
+    )
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+    return task
+
+
 async def recover_incomplete_cases(
     session_factory: async_sessionmaker[AsyncSession] | None = None,
     batch_limit: int | None = None,
 ) -> int:
     """
     Recover cases left in 'submitted' or 'processing' without completed Threat Fusion.
+    Shares _in_flight_case_ids with manual triggers so no case runs twice concurrently.
     Bounded by settings.recovery_batch_limit and logs counts only (no case content).
     """
     active_settings = get_settings()
@@ -208,6 +272,9 @@ async def recover_incomplete_cases(
     recovered = 0
     failed = 0
     for case_id in pending_ids:
+        if case_id in _in_flight_case_ids:
+            continue
+        _in_flight_case_ids.add(case_id)
         try:
             async with factory() as db:
                 case = await analyze_case(case_id, db)
@@ -219,6 +286,8 @@ async def recover_incomplete_cases(
         except (HTTPException, OSError, RuntimeError, SQLAlchemyError, ValueError) as exc:
             failed += 1
             logger.warning("Startup recovery failed for 1 case: %s", type(exc).__name__)
+        finally:
+            _in_flight_case_ids.discard(case_id)
 
     logger.info(
         "Startup recovery scan complete: candidates=%d, pending=%d, recovered=%d, failed=%d",

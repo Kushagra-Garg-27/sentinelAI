@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   UploadCloud,
@@ -9,8 +9,12 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
+  Clock,
 } from 'lucide-react';
-import { submitCase } from '../../api/client';
+import { submitCase, analyzeCase, getCase } from '../../api/client';
+
+const POLL_INTERVAL_MS = 3000;
+const POLL_MAX_MS = 15 * 60 * 1000;
 
 const SAMPLE_TRANSACTION = {
   amount: 250000,
@@ -29,6 +33,75 @@ export function IntakePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [createdCase, setCreatedCase] = useState(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [pollNotice, setPollNotice] = useState(null);
+
+  const pollTimeoutRef = useRef(null);
+  const elapsedIntervalRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  const clearPollTimers = useCallback(() => {
+    if (pollTimeoutRef.current) {
+      clearTimeout(pollTimeoutRef.current);
+      pollTimeoutRef.current = null;
+    }
+    if (elapsedIntervalRef.current) {
+      clearInterval(elapsedIntervalRef.current);
+      elapsedIntervalRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearPollTimers();
+    };
+  }, [clearPollTimers]);
+
+  const startBackgroundPolling = useCallback(
+    (caseId) => {
+      clearPollTimers();
+      setPollNotice(null);
+      setElapsedSeconds(0);
+      const startedAt = Date.now();
+
+      elapsedIntervalRef.current = setInterval(() => {
+        if (!mountedRef.current) return;
+        setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+      }, 1000);
+
+      const pollOnce = async () => {
+        if (!mountedRef.current) return;
+        if (Date.now() - startedAt >= POLL_MAX_MS) {
+          clearPollTimers();
+          setCreatedCase((prev) =>
+            prev?.id === caseId ? { ...prev, status: 'submitted' } : prev
+          );
+          setPollNotice('Still processing — check the queue');
+          return;
+        }
+        try {
+          const pollResp = await getCase(caseId);
+          if (!mountedRef.current) return;
+          const latest = pollResp.data;
+          setCreatedCase(latest);
+          if (latest.status !== 'processing') {
+            clearPollTimers();
+            return;
+          }
+        } catch {
+          // Continue polling until deadline
+        }
+        if (mountedRef.current) {
+          pollTimeoutRef.current = setTimeout(pollOnce, POLL_INTERVAL_MS);
+        }
+      };
+
+      pollTimeoutRef.current = setTimeout(pollOnce, POLL_INTERVAL_MS);
+    },
+    [clearPollTimers]
+  );
 
   const handleInsertSampleTx = () => {
     setTransactionJson(JSON.stringify(SAMPLE_TRANSACTION, null, 2));
@@ -77,12 +150,30 @@ export function IntakePage() {
       }
 
       const resp = await submitCase(formData);
-      setCreatedCase(resp.data);
+      const ingested = resp.data;
+      setCreatedCase(ingested);
       // Reset form
       setComplaintText('');
       setTransactionJson('');
       setAudioFile(null);
       setScreenshotFile(null);
+
+      // Trigger non-blocking background analysis and poll GET /cases/{id}
+      try {
+        const bgResp = await analyzeCase(ingested.id, { background: true });
+        if (mountedRef.current) {
+          setCreatedCase((prev) => ({
+            ...(prev || ingested),
+            status: bgResp.data?.status || 'processing',
+          }));
+          startBackgroundPolling(ingested.id);
+        }
+      } catch (analyzeErr) {
+        if (analyzeErr?.response?.status === 409 && mountedRef.current) {
+          setCreatedCase((prev) => ({ ...(prev || ingested), status: 'processing' }));
+          startBackgroundPolling(ingested.id);
+        }
+      }
     } catch (err) {
       setError(
         err.response?.data?.detail ||
@@ -110,7 +201,19 @@ export function IntakePage() {
           <div className="banner-left">
             <CheckCircle2 size={24} className="text-emerald" />
             <div>
-              {createdCase.duplicate ? (
+              {createdCase.status === 'processing' ? (
+                <>
+                  <h4>
+                    <span data-testid="processing-indicator" className="processing-row-badge">
+                      <Clock size={14} style={{ display: 'inline', marginRight: 4 }} />
+                      Analyzing in background... {elapsedSeconds}s
+                    </span>
+                  </h4>
+                  <p>
+                    Case #{createdCase.id.slice(0, 8)} ingested. Executing multi-agent pipeline asynchronously.
+                  </p>
+                </>
+              ) : createdCase.duplicate ? (
                 <>
                   <h4>Merged into existing case #{createdCase.id.slice(0, 8)}</h4>
                   <p>
@@ -120,7 +223,13 @@ export function IntakePage() {
               ) : (
                 <>
                   <h4>Evidence Ingested Successfully!</h4>
-                  <p>Case registered under identity #{createdCase.id.slice(0, 8)}. Ready for multi-agent triage.</p>
+                  <p>
+                    {pollNotice
+                      ? pollNotice
+                      : createdCase.priority_tier
+                      ? `Case #${createdCase.id.slice(0, 8)} analyzed: ${createdCase.priority_tier} (${createdCase.risk_score}/100).`
+                      : `Case registered under identity #${createdCase.id.slice(0, 8)}. Ready for multi-agent triage.`}
+                  </p>
                 </>
               )}
             </div>

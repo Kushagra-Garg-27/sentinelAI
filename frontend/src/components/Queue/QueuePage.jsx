@@ -18,9 +18,11 @@ export function QueuePage() {
     cases,
     loading,
     error,
+    pollNotice,
     selectedCase,
     caseGraph,
     analyzingId,
+    analyzingElapsed,
     actionLoading,
     fetchCases,
     selectCaseById,
@@ -248,7 +250,9 @@ export function QueuePage() {
                             : 'AI PENDING REVIEW'}
                         </span>
                         {isAnalyzing && (
-                          <span className="processing-row-badge">Analyzing...</span>
+                          <span className="processing-row-badge" data-testid="processing-indicator">
+                            Analyzing... {analyzingElapsed}s
+                          </span>
                         )}
                         {(c.degraded ||
                           c.partial_analysis ||
@@ -280,7 +284,7 @@ export function QueuePage() {
                             title="Execute LangGraph 4-Agent Pipeline"
                           >
                             <Zap size={12} className={isAnalyzing ? 'spin' : ''} />
-                            <span>{isAnalyzing ? 'Running...' : 'Analyze'}</span>
+                            <span>{isAnalyzing ? `Running... ${analyzingElapsed}s` : 'Analyze'}</span>
                           </button>
                         </div>
                       </td>
@@ -307,6 +311,12 @@ export function QueuePage() {
         )}
       </div>
 
+      {pollNotice && (
+        <div className="alert alert-info" role="status">
+          <span>{pollNotice}</span>
+        </div>
+      )}
+
       {/* Case Detail Modal */}
       {selectedCase && (
         <CaseDetailModal
@@ -316,6 +326,7 @@ export function QueuePage() {
           onAnalyze={runAnalysis}
           onDecision={recordDecision}
           analyzing={analyzingId === selectedCase.id}
+          analyzingElapsed={analyzingId === selectedCase.id ? analyzingElapsed : 0}
           actionLoading={actionLoading}
         />
       )}

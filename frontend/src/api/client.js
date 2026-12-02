@@ -70,8 +70,10 @@ export const submitCase = (formData) =>
 export const submitDecision = (caseId, action) =>
   api.post(`/cases/${caseId}/decision`, { action });
 
-export const analyzeCase = (caseId) =>
-  api.post(`/cases/${caseId}/analyze`);
+export const analyzeCase = (caseId, { background = false } = {}) =>
+  api.post(`/cases/${caseId}/analyze`, null, {
+    params: background ? { background: true } : {},
+  });
 
 // Playbooks
 export const getCasePlaybook = (caseId) =>

@@ -384,6 +384,7 @@ async def get_case_by_id(db: AsyncSession, case_id: uuid.UUID) -> Case | None:
     query = (
         select(Case)
         .where(Case.id == case_id)
+        .execution_options(populate_existing=True)
         .options(
             selectinload(Case.entity_links).selectinload(CaseEntityLink.entity),
             selectinload(Case.analyst_actions).selectinload(AnalystAction.analyst),

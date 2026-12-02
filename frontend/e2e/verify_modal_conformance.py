@@ -9,15 +9,20 @@ Usage:
 """
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = FRONTEND_DIR.parent
+BACKEND_DIR = REPO_DIR / "backend"
+BACKEND_PYTHON = BACKEND_DIR / "venv" / "Scripts" / "python.exe"
 CASE_ID = "11111111-2222-3333-4444-555555555555"
 
 MOCK_CASE = {
@@ -263,6 +268,60 @@ def run_verification() -> None:
             modal.locator(".modal-decision-error-bar").get_by_role("button", name="Retry").click()
             page.wait_for_timeout(300)
             assert "Analyst confirmed by Arjun Rao" in modal.inner_text()
+
+            # Item 4.4: Live end-to-end /intake submit with llm_enabled=false -> processing indicator appears & clears
+            page.unroute("http://localhost:8000/**", handle_api)
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+                tmp_path = Path(tmpdir)
+                db_url = f"sqlite+aiosqlite:///{(tmp_path / 'e2e_intake.db').as_posix()}"
+                uploads_dir = tmp_path / "uploads"
+                uploads_dir.mkdir(parents=True, exist_ok=True)
+                backend_env = {
+                    **os.environ,
+                    "ENV": "dev",
+                    "DATABASE_URL": db_url,
+                    "LLM_ENABLED": "false",
+                    "SECRET_KEY": "playwright-e2e-secret-key",
+                    "SEED_ANALYST_EMAIL": "e2e@sentinel.local",
+                    "SEED_ANALYST_PASSWORD": "e2epass123",
+                    "UPLOAD_DIR": str(uploads_dir),
+                }
+                backend_proc = subprocess.Popen(
+                    [str(BACKEND_PYTHON), "-m", "uvicorn", "sentinel.main:app", "--host", "127.0.0.1", "--port", "8000"],
+                    cwd=str(BACKEND_DIR),
+                    env=backend_env,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+                try:
+                    _wait_for_preview("http://127.0.0.1:8000/health", timeout=25.0)
+                    page.goto(f"{base_url}/login")
+                    page.evaluate("() => { localStorage.clear(); }")
+                    page.goto(f"{base_url}/login")
+                    page.fill('input[type="email"]', "e2e@sentinel.local")
+                    page.fill('input[type="password"]', "e2epass123")
+                    page.click('button[type="submit"]')
+                    page.wait_for_url(lambda u: "/login" not in u, timeout=10000)
+
+                    page.goto(f"{base_url}/intake")
+                    page.wait_for_selector("textarea")
+                    page.fill(
+                        "textarea",
+                        "Caller posing as CBI inspector ordered immediate transfer to e2e.mule@ybl under digital arrest threat.",
+                    )
+                    page.click('button[type="submit"]')
+
+                    indicator = page.locator('[data-testid="processing-indicator"]')
+                    indicator.wait_for(state="visible", timeout=8000)
+                    indicator.wait_for(state="detached", timeout=15000)
+                    banner_text = page.locator(".intake-success-banner").inner_text()
+                    assert "/100" in banner_text, f"Expected analyzed score after polling cleared: {banner_text}"
+                finally:
+                    backend_proc.terminate()
+                    try:
+                        backend_proc.wait(timeout=5)
+                    except Exception:
+                        backend_proc.kill()
 
             browser.close()
 

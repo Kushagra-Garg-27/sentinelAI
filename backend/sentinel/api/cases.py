@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.agents.graph_intelligence.graph_builder import compute_clusters_and_cross_links
-from sentinel.api.auth import get_current_analyst, require_role
+from sentinel.api.auth import get_current_analyst
 from sentinel.database import get_db
 from sentinel.models.analyst import Analyst
 from sentinel.models.analyst_action import AnalystAction

@@ -16,22 +16,39 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 
 from sentinel.database import Base, get_db
 from sentinel.main import app
 from sentinel.models.analyst import Analyst
 from sentinel.services.auth import create_access_token, hash_password
 
-# Test SQLite in-memory engine
-test_engine = create_async_engine(
-    "sqlite+aiosqlite:///:memory:",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+TEST_DATABASE_URL = (
+    os.environ.get("TEST_DATABASE_URL", "").strip()
+    or "sqlite+aiosqlite:///:memory:"
 )
+
+
+def _create_test_engine(url: str):
+    if url.startswith("sqlite"):
+        return create_async_engine(
+            url,
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+    return create_async_engine(url, poolclass=NullPool)
+
+
+# Active test engine (defaults to in-memory SQLite unless TEST_DATABASE_URL is set)
+test_engine = _create_test_engine(TEST_DATABASE_URL)
 TestingSessionLocal = async_sessionmaker(
     test_engine, class_=AsyncSession, expire_on_commit=False
 )
+
+
+def pytest_report_header(config):
+    """Print active database dialect in pytest header."""
+    return f"sentinelai-test-db: dialect={test_engine.dialect.name}"
 
 
 @pytest_asyncio.fixture(scope="function")
@@ -40,23 +57,25 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
     import sentinel.models  # noqa: F401
 
     async with test_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 
-    async with TestingSessionLocal() as session:
-        # Seed test analyst (single user)
-        analyst = Analyst(
-            id=uuid.uuid4(),
-            name="Test Analyst",
-            email="analyst@sentinel.ai",
-            password_hash=hash_password("testpass123"),
-            role="analyst",
-        )
-        session.add(analyst)
-        await session.commit()
-        yield session
-
-    async with test_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+    try:
+        async with TestingSessionLocal() as session:
+            # Seed test analyst (single user)
+            analyst = Analyst(
+                id=uuid.uuid4(),
+                name="Test Analyst",
+                email="analyst@sentinel.ai",
+                password_hash=hash_password("testpass123"),
+                role="analyst",
+            )
+            session.add(analyst)
+            await session.commit()
+            yield session
+    finally:
+        async with test_engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
 
 
 @pytest_asyncio.fixture(scope="function")

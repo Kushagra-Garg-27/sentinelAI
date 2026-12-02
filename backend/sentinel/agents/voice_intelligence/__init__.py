@@ -15,6 +15,7 @@ from sentinel.agents.voice_intelligence.signal_detector import (
     get_last_voice_truncation_meta,
 )
 from sentinel.agents.voice_intelligence.transcriber import (
+    get_last_asr_error_detail,
     transcribe_audio,
     transcribe_audio_with_status,
 )
@@ -56,6 +57,7 @@ async def analyze_voice_with_meta(
         module_status: dict[str, Any] = {
             "status": "failed",
             "reason": asr_reason,
+            "detail": get_last_asr_error_detail(),
             "partial_analysis": True,
         }
     elif detector_source == "heuristic_fallback":

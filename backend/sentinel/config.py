@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     whisper_model_size: str = "small"
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
+    whisper_local_files_only: bool = False
+    whisper_language: str | None = None
 
     # ── Graph Clustering ──────────────────────────────────
     graph_louvain_seed: int = 42

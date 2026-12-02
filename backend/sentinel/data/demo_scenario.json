@@ -1,0 +1,55 @@
+{
+  "label": "synthetic",
+  "description": "Synthetic acceptance scenario with a 3-case fraud ring sharing demo.ring01@okaxis, 1 isolated fraud case, and 1 legitimate control case.",
+  "cases": [
+    {
+      "scenario_role": "ring",
+      "case_key": "ring_1",
+      "complaint_text": "Victim was held on a Skype video call by impersonators claiming to be CBI officers with an arrest warrant for digital arrest and coerced to transfer ₹2,50,000 immediately to demo.ring01@okaxis.",
+      "transaction_data": {
+        "amount": 250000,
+        "upi_id": "demo.ring01@okaxis",
+        "beneficiary_upi": "demo.ring01@okaxis"
+      }
+    },
+    {
+      "scenario_role": "ring",
+      "case_key": "ring_2",
+      "complaint_text": "Caller posed as Mumbai Police cyber officer threatening immediate arrest unless a verification deposit of ₹1,80,000 was paid to demo.ring01@okaxis within 1 hour. Do not tell anyone.",
+      "transaction_data": {
+        "amount": 180000,
+        "upi_id": "demo.ring01@okaxis",
+        "beneficiary_upi": "demo.ring01@okaxis"
+      }
+    },
+    {
+      "scenario_role": "ring",
+      "case_key": "ring_3",
+      "complaint_text": "Victim received urgent digital arrest threat from Enforcement Directorate impersonator demanding ₹1,20,000 clearance charges to demo.ring01@okaxis. Keep the call active and do not disconnect.",
+      "transaction_data": {
+        "amount": 120000,
+        "upi_id": "demo.ring01@okaxis",
+        "beneficiary_upi": "demo.ring01@okaxis"
+      }
+    },
+    {
+      "scenario_role": "isolated",
+      "case_key": "isolated_1",
+      "complaint_text": "Victim was pressured by a fake customs officer claiming an illegal courier parcel was seized and demanded ₹45,000 clearance fee to isolated.case99@oksbi immediately.",
+      "transaction_data": {
+        "amount": 45000,
+        "upi_id": "isolated.case99@oksbi",
+        "beneficiary_upi": "isolated.case99@oksbi"
+      }
+    },
+    {
+      "scenario_role": "control",
+      "case_key": "control_1",
+      "complaint_text": "Routine customer care inquiry regarding monthly bank statement request and upcoming branch visit for standard KYC update.",
+      "transaction_data": {
+        "amount": 0,
+        "note": "SYN_CONTROL_STATEMENT_INQUIRY"
+      }
+    }
+  ]
+}

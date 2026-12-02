@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     llm_keep_alive: str = "30m"
     llm_num_ctx: int = 4096
     llm_max_input_chars: int = 6000
+    llm_num_predict_voice: int = 400
+    llm_num_predict_typology: int = 200
+    llm_num_predict_fusion: int = 400
     llm_max_concurrency: int = 1
     recovery_batch_limit: int = 50
 

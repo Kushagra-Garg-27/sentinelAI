@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.config import get_settings
 from sentinel.database import get_db
-from sentinel.services.llm import check_ollama_alive
+from sentinel.services.llm import check_ollama_health
 
 router = APIRouter()
 settings = get_settings()
@@ -74,15 +74,27 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
 
     # 2. LLM (Ollama)
     active_settings = get_settings()
-    ollama_up = await check_ollama_alive()
+    ollama_up, model_available = await check_ollama_health()
+    llm_ready = ollama_up and model_available
+    llm_reason = (
+        None
+        if llm_ready
+        else ("model_not_pulled" if ollama_up else "llm_offline")
+    )
     components["llm"] = {
-        "status": "up" if ollama_up else "offline_heuristic_fallback",
+        "status": "up" if llm_ready else "offline_heuristic_fallback",
         "model": active_settings.llm_model_name,
         "reachable": ollama_up,
+        "model_available": model_available,
+        "reason": llm_reason,
         "detail": (
-            f"Ollama reachable at {active_settings.ollama_base_url}"
-            if ollama_up
-            else "Operating in robust offline heuristic fallback mode"
+            f"Ollama reachable at {active_settings.ollama_base_url} with model {active_settings.llm_model_name}"
+            if llm_ready
+            else (
+                f"Ollama reachable at {active_settings.ollama_base_url}, but model '{active_settings.llm_model_name}' is not pulled"
+                if ollama_up
+                else "Operating in robust offline heuristic fallback mode"
+            )
         ),
     }
 
@@ -95,7 +107,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
         components["storage"] = {"status": "degraded", "error": str(e)}
 
     status_code = status.HTTP_200_OK if db_ok else status.HTTP_503_SERVICE_UNAVAILABLE
-    overall_status = "healthy" if (db_ok and ollama_up) else ("degraded" if db_ok else "unhealthy")
+    overall_status = "healthy" if (db_ok and llm_ready) else ("degraded" if db_ok else "unhealthy")
 
     return JSONResponse(
         status_code=status_code,

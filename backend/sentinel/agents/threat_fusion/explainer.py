@@ -12,7 +12,11 @@ from typing import Any
 import httpx
 
 from sentinel.agents.threat_fusion.scorer import get_signal_contributions
-from sentinel.services.llm import clear_last_llm_failure_reason, generate_completion
+from sentinel.config import get_settings
+from sentinel.services.llm import (
+    clear_last_llm_failure_reason,
+    generate_completion,
+)
 
 logger = logging.getLogger("sentinel.threat_fusion.explainer")
 
@@ -209,6 +213,7 @@ Write the assessment adhering strictly to the provided signals. Do not invent an
             prompt=prompt,
             system_prompt=EXPLAINER_SYSTEM_PROMPT,
             require_json=False,
+            num_predict=getattr(get_settings(), "llm_num_predict_fusion", 400),
         )
         if completion and isinstance(completion, str) and len(completion.strip()) > 50:
             return completion.strip(), "llm"

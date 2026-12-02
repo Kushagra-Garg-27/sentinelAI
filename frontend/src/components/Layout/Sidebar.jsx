@@ -51,9 +51,14 @@ export function Sidebar({ collapsed }) {
     const loadModel = async () => {
       try {
         const resp = await healthCheckReady();
-        const model = resp?.data?.components?.llm?.model;
-        if (mounted && model) {
-          setLlmModel(model);
+        const llmInfo = resp?.data?.components?.llm;
+        const model = llmInfo?.model;
+        if (mounted) {
+          if (llmInfo?.reachable && llmInfo?.model_available === false) {
+            setLlmModel('model not pulled');
+          } else if (model) {
+            setLlmModel(model);
+          }
         }
       } catch {
         if (mounted) {

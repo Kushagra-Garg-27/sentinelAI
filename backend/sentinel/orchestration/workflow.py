@@ -17,7 +17,11 @@ from sentinel.agents.graph_intelligence import analyze_graph, extract_ifsc_codes
 from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
 from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
-from sentinel.services.llm import get_last_llm_failure_reason, get_last_llm_prompt_truncated
+from sentinel.services.llm import (
+    get_last_llm_failure_reason,
+    get_last_llm_metrics,
+    get_last_llm_prompt_truncated,
+)
 from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.orchestration.workflow")
@@ -152,6 +156,8 @@ async def fraud_analysis_node(
             mod_status["input_truncated"] = True
             mod_status["original_chars"] = typology_info.get("original_chars")
             mod_status["used_chars"] = typology_info.get("used_chars")
+        if typology_info.get("llm_metrics") is not None:
+            mod_status["llm"] = typology_info["llm_metrics"]
     except Exception as exc:
         logger.error("[LangGraph] Fraud node error: %s", exc)
         typology_info, fraud_signals = {}, []
@@ -268,10 +274,11 @@ async def threat_fusion_node(
                 "explanation_source": "llm",
             }
         else:
+            fail_reason = get_last_llm_failure_reason()
             if explanation_grounding and not explanation_grounding.get("passed"):
                 reason = "ungrounded_llm_output"
-            elif get_last_llm_failure_reason() == "llm_timeout":
-                reason = "llm_timeout"
+            elif fail_reason in {"llm_timeout", "llm_output_truncated"}:
+                reason = fail_reason
             else:
                 reason = "llm_offline_template_fallback"
             mod_status = {
@@ -282,6 +289,9 @@ async def threat_fusion_node(
             }
         if get_last_llm_prompt_truncated():
             mod_status["input_truncated"] = True
+        fusion_llm_meta = get_last_llm_metrics()
+        if fusion_llm_meta is not None:
+            mod_status["llm"] = fusion_llm_meta
     except Exception as exc:
         logger.error("[LangGraph] Threat fusion node error: %s", exc)
         risk_score, priority_tier, explanation = 50, "MEDIUM", f"Analysis partial: {exc}"

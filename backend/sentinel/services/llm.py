@@ -25,7 +25,9 @@ settings = get_settings()
 
 _last_ollama_check_time = 0.0
 _last_ollama_check_url = ""
+_last_ollama_check_model = ""
 _ollama_online = False
+_ollama_model_available = False
 
 _last_llm_failure_reason: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "_last_llm_failure_reason",
@@ -34,6 +36,10 @@ _last_llm_failure_reason: contextvars.ContextVar[str | None] = contextvars.Conte
 _last_llm_prompt_truncated: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "_last_llm_prompt_truncated",
     default=False,
+)
+_last_llm_metrics: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "_last_llm_metrics",
+    default=None,
 )
 _llm_semaphores: weakref.WeakKeyDictionary[
     asyncio.AbstractEventLoop, tuple[int, asyncio.Semaphore]
@@ -50,10 +56,16 @@ def get_last_llm_prompt_truncated() -> bool:
     return _last_llm_prompt_truncated.get()
 
 
+def get_last_llm_metrics() -> dict[str, Any] | None:
+    """Return token/latency telemetry recorded by the most recent Ollama call in this context."""
+    return _last_llm_metrics.get()
+
+
 def clear_last_llm_failure_reason() -> None:
-    """Reset the context-local LLM failure reason and prompt truncation flag."""
+    """Reset the context-local LLM failure reason, prompt truncation flag, and telemetry."""
     _last_llm_failure_reason.set(None)
     _last_llm_prompt_truncated.set(False)
+    _last_llm_metrics.set(None)
 
 
 TRUNCATION_MARKER = "[…truncated…]"
@@ -104,10 +116,12 @@ def _get_llm_semaphore(limit: int) -> asyncio.Semaphore:
 
 def reset_ollama_status_cache() -> None:
     """Clear the cached Ollama health status."""
-    global _last_ollama_check_time, _last_ollama_check_url, _ollama_online
+    global _last_ollama_check_time, _last_ollama_check_url, _last_ollama_check_model, _ollama_online, _ollama_model_available
     _last_ollama_check_time = 0.0
     _last_ollama_check_url = ""
+    _last_ollama_check_model = ""
     _ollama_online = False
+    _ollama_model_available = False
 
 
 def strip_think_tags(text: str) -> str:
@@ -142,23 +156,46 @@ def _extract_json_dict(raw_response: str) -> dict[str, Any]:
         raise
 
 
-async def check_ollama_alive(
+def _model_tag_present(models_payload: Any, target_model: str) -> bool:
+    """Return True if configured model tag appears in Ollama GET /api/tags models list."""
+    if not isinstance(models_payload, list):
+        return False
+    target = target_model.strip().lower()
+    if not target:
+        return False
+    for entry in models_payload:
+        if not isinstance(entry, dict):
+            continue
+        for key in ("name", "model"):
+            val = str(entry.get(key) or "").strip().lower()
+            if val == target:
+                return True
+    return False
+
+
+async def check_ollama_health(
     transport: httpx.AsyncBaseTransport | None = None,
-) -> bool:
-    """Fast check with 0.5s timeout to determine if Ollama server is responding."""
-    global _last_ollama_check_time, _last_ollama_check_url, _ollama_online
+) -> tuple[bool, bool]:
+    """Return (reachable, model_available) by probing Ollama /api/tags."""
+    global _last_ollama_check_time, _last_ollama_check_url, _last_ollama_check_model, _ollama_online, _ollama_model_available
     active_settings = get_settings()
     if not getattr(active_settings, "llm_enabled", True):
-        return False
+        return False, False
     base_url = active_settings.ollama_base_url.rstrip("/")
+    model_name = active_settings.llm_model_name
     now = time.time()
 
-    # Cache status for 10 seconds per configured base URL unless using custom transport
-    if transport is None and _last_ollama_check_url == base_url and (now - _last_ollama_check_time < 10.0):
-        return _ollama_online
+    if (
+        transport is None
+        and _last_ollama_check_url == base_url
+        and _last_ollama_check_model == model_name
+        and (now - _last_ollama_check_time < 10.0)
+    ):
+        return _ollama_online, _ollama_model_available
 
     _last_ollama_check_time = now
     _last_ollama_check_url = base_url
+    _last_ollama_check_model = model_name
     url = f"{base_url}/api/tags"
     try:
         client_kwargs: dict[str, Any] = {"timeout": 0.5}
@@ -167,10 +204,30 @@ async def check_ollama_alive(
         async with httpx.AsyncClient(**client_kwargs) as client:
             resp = await client.get(url)
             _ollama_online = resp.status_code == 200
-            return _ollama_online
+            if _ollama_online:
+                try:
+                    tags_data = resp.json()
+                    _ollama_model_available = _model_tag_present(
+                        tags_data.get("models") if isinstance(tags_data, dict) else [],
+                        model_name,
+                    )
+                except ValueError:
+                    _ollama_model_available = False
+            else:
+                _ollama_model_available = False
+            return _ollama_online, _ollama_model_available
     except (httpx.HTTPError, ValueError):
         _ollama_online = False
-        return False
+        _ollama_model_available = False
+        return False, False
+
+
+async def check_ollama_alive(
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> bool:
+    """Fast check with 0.5s timeout to determine if Ollama server is responding."""
+    reachable, _ = await check_ollama_health(transport=transport)
+    return reachable
 
 
 async def generate_completion(
@@ -179,13 +236,15 @@ async def generate_completion(
     require_json: bool = True,
     schema_model: type[BaseModel] | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
+    num_predict: int | None = None,
 ) -> dict[str, Any] | str | None:
     """
     Send prompt to self-hosted Ollama instance if online.
     Uses Pydantic model_json_schema() when schema_model is provided, deterministic
     options (temperature=0, seed=settings.llm_seed), Qwen3 think suppression,
     <think> tag stripping, bounded concurrency semaphore, and 1 retry on malformed JSON
-    or schema validation failure. Returns None on offline/error/timeout.
+    or schema validation failure (no retry on done_reason == 'length').
+    Returns None on offline/error/timeout/truncation.
     """
     clear_last_llm_failure_reason()
     active_settings = get_settings()
@@ -205,17 +264,21 @@ async def generate_completion(
         num_ctx = int(getattr(active_settings, "llm_num_ctx", 4096))
 
         url = f"{active_settings.ollama_base_url.rstrip('/')}/api/generate"
+        options_dict: dict[str, Any] = {
+            "temperature": 0,
+            "seed": active_settings.llm_seed,
+            "num_ctx": num_ctx,
+        }
+        if num_predict is not None:
+            options_dict["num_predict"] = int(num_predict)
+
         payload: dict[str, Any] = {
             "model": active_settings.llm_model_name,
             "prompt": prompt,
             "system": system_prompt,
             "stream": False,
             "keep_alive": keep_alive,
-            "options": {
-                "temperature": 0,
-                "seed": active_settings.llm_seed,
-                "num_ctx": num_ctx,
-            },
+            "options": options_dict,
         }
         if schema_model is not None:
             payload["format"] = schema_model.model_json_schema()
@@ -264,6 +327,43 @@ async def generate_completion(
                 and prompt_eval_count >= 0.98 * num_ctx
             ):
                 _last_llm_prompt_truncated.set(True)
+
+            eval_count_raw = data.get("eval_count")
+            eval_duration_ns = data.get("eval_duration")
+            eval_count_val = (
+                int(eval_count_raw) if isinstance(eval_count_raw, (int, float)) else None
+            )
+            prompt_eval_val = (
+                int(prompt_eval_count)
+                if isinstance(prompt_eval_count, (int, float))
+                else None
+            )
+            eval_duration_ms = (
+                round(float(eval_duration_ns) / 1_000_000.0, 2)
+                if isinstance(eval_duration_ns, (int, float)) and float(eval_duration_ns) >= 0
+                else None
+            )
+            tokens_per_second = (
+                round(eval_count_val / (float(eval_duration_ns) / 1_000_000_000.0), 2)
+                if (
+                    eval_count_val is not None
+                    and isinstance(eval_duration_ns, (int, float))
+                    and float(eval_duration_ns) > 0
+                )
+                else None
+            )
+            _last_llm_metrics.set({
+                "eval_count": eval_count_val,
+                "prompt_eval_count": prompt_eval_val,
+                "eval_duration_ms": eval_duration_ms,
+                "tokens_per_second": tokens_per_second,
+            })
+
+            done_reason = str(data.get("done_reason") or "").strip().lower()
+            if done_reason == "length":
+                logger.warning("Ollama generation hit num_predict budget (done_reason='length'); falling back without retry.")
+                _last_llm_failure_reason.set("llm_output_truncated")
+                return None
 
             raw_response = strip_think_tags(str(data.get("response", "")))
             if not require_json:

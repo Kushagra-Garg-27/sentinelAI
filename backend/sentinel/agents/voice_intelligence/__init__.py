@@ -12,6 +12,7 @@ from typing import Any
 from sentinel.agents.voice_intelligence.signal_detector import (
     detect_voice_signals,
     detect_voice_signals_with_source,
+    get_last_voice_llm_meta,
     get_last_voice_truncation_meta,
 )
 from sentinel.agents.voice_intelligence.transcriber import (
@@ -61,9 +62,10 @@ async def analyze_voice_with_meta(
             "partial_analysis": True,
         }
     elif detector_source == "heuristic_fallback":
+        fail_reason = get_last_llm_failure_reason()
         reason = (
-            "llm_timeout"
-            if get_last_llm_failure_reason() == "llm_timeout"
+            fail_reason
+            if fail_reason in {"llm_timeout", "llm_output_truncated"}
             else "llm_offline_heuristic_fallback"
         )
         module_status = {
@@ -83,6 +85,10 @@ async def analyze_voice_with_meta(
         module_status["input_truncated"] = True
         module_status["original_chars"] = trunc_meta["original_chars"]
         module_status["used_chars"] = trunc_meta["used_chars"]
+
+    llm_meta = get_last_voice_llm_meta()
+    if llm_meta is not None:
+        module_status["llm"] = llm_meta
 
     return transcript, signals, module_status
 

@@ -17,6 +17,7 @@ from sentinel.services.llm import (
     clear_last_llm_failure_reason,
     detect_voice_signals_fallback,
     generate_completion,
+    get_last_llm_metrics,
     get_last_llm_prompt_truncated,
     truncate_llm_input,
 )
@@ -27,11 +28,20 @@ _last_voice_truncation_meta: contextvars.ContextVar[dict[str, Any] | None] = con
     "_last_voice_truncation_meta",
     default=None,
 )
+_last_voice_llm_meta: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "_last_voice_llm_meta",
+    default=None,
+)
 
 
 def get_last_voice_truncation_meta() -> dict[str, Any] | None:
     """Return input truncation metadata from the last detect_voice_signals_with_source call."""
     return _last_voice_truncation_meta.get()
+
+
+def get_last_voice_llm_meta() -> dict[str, Any] | None:
+    """Return LLM token/latency telemetry from the last detect_voice_signals_with_source call."""
+    return _last_voice_llm_meta.get()
 
 
 class VoiceSignalLLMItem(BaseModel):
@@ -85,6 +95,7 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
     """
     if not text or not text.strip():
         _last_voice_truncation_meta.set(None)
+        _last_voice_llm_meta.set(None)
         return [], "deterministic"
 
     settings = get_settings()
@@ -98,10 +109,12 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
         system_prompt=SYSTEM_PROMPT,
         require_json=True,
         schema_model=VoiceSignalsLLMResponse,
+        num_predict=getattr(settings, "llm_num_predict_voice", 400),
     )
     if get_last_llm_prompt_truncated():
         trunc_meta["input_truncated"] = True
     _last_voice_truncation_meta.set(trunc_meta)
+    _last_voice_llm_meta.set(get_last_llm_metrics())
 
     if isinstance(response, dict) and "signals" in response:
         raw_signals = response["signals"]

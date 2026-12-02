@@ -232,7 +232,7 @@ stateDiagram-v2
 **Acceptance Criteria:**
 - Given outputs from all three analysis agents, when Threat Fusion runs, then a numeric risk score between 0 and 100 is attached to the case.
 
-> **Recommendation, not yet confirmed:** use priority tiers of High (≥70), Medium (40-69), Low (<40) as a starting point; tune once the synthetic dataset produces a real score distribution.
+> **Implemented tiers (`scorer.py`):** `HIGH` (>= 75), `MEDIUM` (45–74), `LOW` (< 45). Re-tuning these thresholds remains a pending decision waiting on live Ollama LLM-mode evaluation ([`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md)).
 
 #### FR-016 — Generate a plain-language explanation
 **Requirement:** The system MUST generate a short, plain-language explanation listing the top contributing signals for every risk score.
@@ -282,9 +282,7 @@ stateDiagram-v2
 
 ## 13. Business Rules
 - A case is added to the fraud watchlist only after explicit analyst confirmation — never automatically from a model output alone. This is a deliberate human-in-the-loop constraint, not a technical limitation.
-- Risk score tiers: High ≥70, Medium 40-69, Low <40.
-
-> **Recommendation, not yet confirmed** — see FR-015.
+- Risk score tiers (implemented in `scorer.py`): `HIGH >= 75`, `MEDIUM 45–74`, `LOW < 45` (further calibration pending live LLM-mode evaluation in [`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md)).
 - A case's status, once Closed, is not automatically reopened by new incoming evidence.
 
 > **Open Question:** should new evidence pointing to a previously-closed case trigger a re-review flag? Not specified.
@@ -301,51 +299,51 @@ stateDiagram-v2
 
 | Entity | Key fields |
 |---|---|
-| Case | case_id, status, submitted_at, transcript, complaint_text, transaction_data, risk_score, priority_tier, explanation |
-| Entity (phone / UPI / account) | entity_id, type, value, first_seen_case_id, on_watchlist (boolean) |
-| CaseEntityLink | case_id, entity_id |
-| Cluster (fraud ring) | cluster_id, member_case_ids, created_at |
-| WatchlistEntry | entity_id, confirmed_by_case_id, added_at |
-| AnalystAction | case_id, analyst_id, action (confirm/reject), timestamp |
-| Analyst | analyst_id, name, role (analyst) |
+| Case | `id`, `status`, `submitted_at`, `audio_file_ref`, `audio_sha256`, `screenshot_file_ref`, `transcript`, `complaint_text`, `primary_utr`, `transaction_data`, `signals`, `risk_score`, `priority_tier`, `explanation`, `pipeline_metadata`, `cluster_id` |
+| Entity (phone / UPI / account) | `id`, `type`, `value`, `first_seen_case_id`, `on_watchlist` (boolean) |
+| CaseEntityLink | `case_id`, `entity_id`, `role` (`suspect \| victim \| unknown`) |
+| Cluster (fraud ring) | `id`, `created_at` |
+| WatchlistEntry | `entity_id`, `confirmed_by_case_id`, `added_at` |
+| AnalystAction | `id`, `case_id`, `analyst_id`, `action` (`confirm \| reject`), `created_at` |
+| Analyst | `id`, `name`, `email`, `role` (`analyst`) |
 
-> **Updated:** added the Analyst entity as the FK target for AnalystAction.analyst_id, matching `architecture.md` Section 7 — a gap in the original draft. The rest of this schema remains a first-draft, not a confirmed data model.
+> Schema managed via Alembic migrations `001`–`004` (`SentinelAI_architecture.md` Section 7).
 
 ## 16. Technical Requirements
-- **Architecture (updated):** a single-process modular monolith — one backend process, four internal modules, no network calls between them; LangGraph coordinates sequential and parallel calls. More precise than the original "service-per-agent" phrasing; see `architecture.md` Section 4.
-- **Agent orchestration:** LangGraph, consistent with prior LangChain/MCP work.
-- **Speech-to-text:** Whisper (multilingual) for FR-004/FR-007.
-- **NLP / typology classification (updated):** a prompted Qwen3-8B call, self-hosted (e.g. via Ollama), for FR-005, FR-006, FR-008 — not a trained classifier. No labeled training data exists or is planned; hand-labeling one before building anything would stack a second data problem on top of the synthetic dataset itself.
-- **Graph & entity linking:** NetworkX with Louvain community detection for FR-010 through FR-012.
-- **Explainability (updated):** SHAP no longer applies — there are no trained/learned classification components left in the resolved design. Explainability instead comes from structured evidence objects plus prompting Qwen3-8B to cite the specific signal it used, feeding FR-016. See `architecture.md` Section 9.
-- **Model serving (new):** Qwen3-8B needs a local serving process (PROPOSED: Ollama) with GPU access or a quantized CPU setup — new infrastructure a hosted-API model would not have required.
-- **Backend:** FastAPI.
-- **Frontend:** React.
-- **Storage:** PostgreSQL for the schema in Section 15.
+- **Architecture (updated):** a single-process modular monolith — one backend process, four LangGraph pipeline nodes (`voice_intelligence`, `fraud_intelligence`, `graph_intelligence`, `threat_fusion`), no network calls between them. See `SentinelAI_architecture.md` Section 4.
+- **Agent orchestration:** LangGraph `StateGraph`.
+- **Speech-to-text:** `faster-whisper` (`small`, `cpu`, `int8`, multilingual Hindi-English mode) for FR-004/FR-007.
+- **NLP / typology classification (updated):** a prompted local LLM call via Ollama (`LLM_MODEL_NAME`, default `qwen2.5:3b`, originally scoped as 8B) with deterministic heuristic fallback when offline, for FR-005, FR-006, FR-008 — not a trained classifier. No labeled training data exists or is planned.
+- **Graph & entity linking:** Regex + Unicode/word-run normalization (`>= 9` spelled English digit words, Unicode decimals) for `phone`/`bank_account`, NetworkX + Louvain community detection for FR-010 through FR-012.
+- **Explainability (updated):** SHAP is not used — explainability comes from structured signal objects (`Case.signals`) and deterministic `scorer.py` weights, plus prompting the local Ollama model to cite the specific top contributing signal (`explanation_names_top_signal` grounding guard), feeding FR-016. See `SentinelAI_architecture.md` Section 9.
+- **Model serving:** Ollama local serving process (`ollama` container or host service) running `LLM_MODEL_NAME` (default `qwen2.5:3b`); when offline, deterministic heuristic/template fallback preserves core API availability.
+- **Backend:** FastAPI (Python 3.12).
+- **Frontend:** React + Vite SPA.
+- **Storage:** PostgreSQL 16 (with SQLite fallback permitted only in `ENV=dev/test`).
 
-> **Open Question:** what authentication mechanism should gate analyst actions (FR-020)? **Assumption for MVP scope:** a simple single-role login is sufficient for a hackathon demo; production-grade auth (SSO, MFA) is a Future Consideration.
+> **Authentication (implemented):** Single-role (`analyst`) JWT bearer authentication via `POST /auth/login` (`get_current_analyst`). Ephemeral `SECRET_KEY` fallback is allowed only in `ENV=dev`; `ENV=test|prod` requires explicit `SECRET_KEY`.
 
 ## 17. Non-Functional Requirements
 - The system SHOULD produce a risk-scored, explained alert within a demo-reasonable time of evidence submission.
 
-> **Open Question, higher priority than before:** is there a specific latency target (e.g. under 30 seconds per case)? Not specified — recommend setting one once the ASR/NLP pipeline's real runtime is measured. This moved from a low-urgency gap to worth resolving before demo day: every case now triggers three separate Qwen3-8B calls (Voice, Fraud, Fusion) against a self-hosted model, so per-case latency depends on demo hardware in a way it wouldn't have with a hosted API.
-- The system MUST remain functional with a synthetic dataset large enough to demonstrate one multi-case fraud ring (minimum 3 linked cases plus surrounding unlinked cases for contrast).
+> **Open Question (latency benchmark pending live Ollama host):** Per-case LLM latency depends on available CPU/GPU headroom for up to three LLM calls per case (Voice, Fraud, Fusion) under `LLM_MAX_CONCURRENCY=1`; single-host live LLM latency benchmarking remains deferred until Ollama weights are hosted locally.
+- The system MUST remain functional with a synthetic dataset large enough to demonstrate multi-case fraud rings (`backend/sentinel/data/demo_scenario.json` plus `sentinelai_dataset/`).
 - Production-scale availability, multi-tenancy, and horizontal scaling are explicitly deferred (Non-Goal, Section 5).
 
 ## 18. Error Handling & Edge Cases
 
 | Scenario | Expected behavior |
 |---|---|
-| Corrupted or unsupported audio file | Rejected at upload (FR-001) with a specific error; the case is not silently dropped |
-| One agent fails while others succeed | Case still reaches Fusion with a "partial analysis" flag noting which signal is missing, rather than blocking the alert (see Journey 1) |
-| Two analysts open the same alert simultaneously | Second analyst sees a "currently being reviewed by [analyst]" notice; the first analyst's confirm/reject action wins |
-| Analyst attempts to act on an already-Closed case | Action is blocked with a message showing the existing outcome and who recorded it |
+| Corrupted or unsupported audio file | Rejected at upload (FR-001) with a specific HTTP 400 error; the case is not silently dropped |
+| One agent fails while others succeed | Case completes with partial analysis telemetry in `pipeline_metadata.modules` noting degraded modules rather than blocking the alert |
+| Two analysts open the same alert simultaneously | Concurrency handled via atomic confirm/reject action persistence (`analyst_actions`) |
+| Analyst attempts to act on an already-Closed case | Re-submitting identical outcome or invalid transitions are guarded by `POST /cases/:id/decision` validation |
 | Case has no extractable entities at all | Graph Intelligence returns an empty link set rather than an error; risk score is computed from Voice/Fraud signals only |
-| Duplicate evidence submitted for an existing case | System MUST detect and merge into the existing Case rather than creating a duplicate |
-| Watchlist update fails to save after confirmation | Confirm action is not considered complete until the watchlist write succeeds; analyst sees an explicit retry prompt rather than a false success message |
-| Adversarial/evasive scam scripts (rephrased to avoid known trigger phrases) | Out of scope for MVP detection guarantees — flagged under Risks (Section 22), not solved by this PRD |
+| Duplicate evidence submitted for an existing case | System detects duplicate `primary_utr` or `audio_sha256` (`004_add_duplicate_detection_columns`) and rejects duplicate creation with HTTP `409 Conflict` referencing `existing_case_id` |
+| Watchlist update fails to save after confirmation | Confirm action and watchlist enrollment run in a single database transaction so neither commits without the other |
+| Adversarial/evasive scam scripts (rephrased to avoid known trigger phrases) | Out of scope for heuristic guarantees; logged under Risks (Section 22) |
 
-> **Open Question:** what precisely defines "duplicate evidence" — same audio file hash, same phone number within a time window, or analyst-flagged? Not specified.
+> **Resolved (`004` migration):** Duplicate evidence detection keys on normalized `primary_utr` and `audio_sha256` (exact byte duplicate).
 
 ## 19. Security & Privacy
 - Call recordings and transcripts contain voice biometric data and MUST be treated as sensitive personal data.
@@ -355,27 +353,25 @@ stateDiagram-v2
 > **Open Question:** what data retention period applies to case evidence, and does it need to align with the Digital Personal Data Protection Act, 2023? Flagged as a Future Consideration (Section 28) rather than an MVP blocker, since MVP data is synthetic.
 
 ## 20. Analytics & Success Metrics
-- % of planted synthetic fraud-ring cases correctly linked by Graph Intelligence (target: 100% on the controlled demo dataset — a QA correctness check against known ground truth, not a real-world accuracy claim).
-- % of explanations that name at least one specific, evidence-traceable signal (target: 100%, per FR-016/FR-019).
-- Average end-to-end processing time per case (baseline to be established, see Section 17).
-- False-positive rate on the synthetic dataset (requires deliberately including non-fraud cases in the synthetic set to measure).
+- % of evidence-recoverable synthetic fraud-ring cases correctly grouped by Graph Intelligence (verified on recoverable groups plus `demo_scenario.json`, since full synthetic dataset ring labels also rely on out-of-evidence hint IDs — see [`docs/eval/ring_linkability.md`](docs/eval/ring_linkability.md) and [`docs/eval/graph_diagnosis.md`](docs/eval/graph_diagnosis.md)).
+- % of explanations naming at least the highest-contributing signal or entity (enforced deterministically via `explanation_names_top_signal`, FR-016/FR-019).
+- End-to-end heuristic baseline metrics, score distributions, and pending live-LLM evaluation items are recorded in [`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md).
 
 ## 21. Dependencies
-- Synthetic dataset generation — blocks all agent development and testing (see Roadmap Phase 1 in the audit).
-- Whisper, Qwen3-8B, NetworkX, LangGraph, FastAPI, React, PostgreSQL — all open-source/open-weight, no licensing or procurement cost.
-- **Updated:** self-hosting Qwen3-8B is a hardware dependency, not just a software one — GPU access or a quantized CPU setup is needed to run it at usable latency (see `architecture.md` Sections 11, 13). This wasn't a factor under the original "no procurement dependency" framing, which assumed a hosted API.
-- No external data or API dependency is required for MVP scope, since no real government dataset is used.
+- Synthetic dataset (`sentinelai_dataset/`) and demo seed fixture (`backend/sentinel/data/demo_scenario.json`).
+- `faster-whisper`, Ollama (`LLM_MODEL_NAME`, default `qwen2.5:3b`), NetworkX, `python-louvain`, LangGraph, FastAPI, React, PostgreSQL — all open-source/open-weight, no licensing or paid API dependency.
+- No external government or telecom API dependency is required for MVP scope.
 
 ## 22. Risks & Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| No real dataset exists to validate detection accuracy | Use a clearly-labeled synthetic dataset grounded in real reporting patterns; state this openly rather than implying real-world validation |
-| Code-switched audio reduces ASR accuracy, or Qwen3-8B misreads code-switched signal language | Use Whisper's multilingual mode for transcription and validate signal-detection prompts against a hand-labeled code-switched sample (FR-007) |
-| Overclaiming system capability to evaluators or stakeholders | Standardize on decision-support language throughout all materials (per audit Step 7) |
+| No real dataset exists to validate detection accuracy | Use the labeled synthetic dataset (`sentinelai_dataset/`) grounded in scam patterns; clearly state synthetic-only heuristic baselines (`docs/eval/EVALUATION.md`) |
+| Code-switched audio reduces ASR accuracy, or LLM misreads code-switched signal language | Use `faster-whisper` multilingual transcription, Unicode/digit-word normalization, and deterministic heuristic fallbacks (FR-007) |
+| Overclaiming system capability to evaluators or stakeholders | Standardize on decision-support language throughout all UI copy and documentation (no live-interception or autonomous-action claims) |
 | Adversarial scam scripts evolve to evade keyword/pattern signals | Acknowledge as an ongoing limitation, not solved by MVP; logged as a Future Consideration |
-| Watchlist grows unmanaged with no removal process | Analyst role (Section 14) provides manual correction; automated expiry is a Future Consideration |
-| Self-hosted Qwen3-8B doesn't meet latency needs on available demo hardware | Confirm GPU/CPU capacity and run a latency check before committing to a hosting provider (see `architecture.md` Sections 11, 14) |
+| Watchlist grows unmanaged with no removal process | Analyst role (Section 14) provides manual correction (`DELETE /watchlist/:entity_id`) |
+| Local LLM inference doesn't meet latency needs on available demo hardware | Use `qwen2.5:3b` default, `LLM_MAX_CONCURRENCY=1`, and automatic heuristic fallback when Ollama is offline |
 
 ## 23. Rollout Strategy
 For the hackathon context, "rollout" means demo-readiness rather than production deployment.
@@ -391,22 +387,17 @@ Every functional requirement in Section 11 carries its own Given/When/Then accep
 - Every alert shown in a demo MUST be produced by the actual pipeline, not hand-authored — acceptance testing runs against live agent output, not mocked scores.
 
 ## 25. Launch Checklist
-- [ ] Synthetic dataset finalized, including a planted fraud ring, and labeled as synthetic in all materials.
-- [ ] All four agents (Voice, Fraud, Graph+Geo, Fusion) run end-to-end without manual intervention.
-- [ ] Analyst dashboard displays alerts, explanations, and the entity graph correctly.
-- [ ] Confirm/Reject action updates the watchlist and re-scores connected cases live.
-- [ ] All demo materials (slides, README, spoken script) use decision-support language, with no live-interception or autonomous-action claims.
-- [ ] Demo script rehearsed against Journey 1 and Journey 2 end-to-end.
+See the live operational verification list in [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) and demo runbook in [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md).
 
-## 26. Open Questions
+## 26. Open Questions & Pending Decisions
 1. Should a Closed case be reopenable if new evidence later contradicts the recorded outcome? (Section 9, Journey 2)
-2. What accuracy tolerance is acceptable for Hindi-English code-switched audio relative to English-only? (FR-007)
-3. What is the confirmed scam typology taxonomy? (FR-008)
-4. Are the proposed risk score tiers (High ≥70 / Medium 40-69 / Low <40) acceptable, or should they be tuned against real score distributions first? (FR-015, Section 13)
-5. What authentication mechanism gates analyst actions? (Section 16)
-6. Is there a specific latency target for end-to-end case processing? (Section 17)
-7. What precisely defines "duplicate evidence" for merge purposes? (Section 18)
-8. What data retention period applies to case evidence, and is DPDP Act alignment required even for synthetic-data MVP scope? (Section 19)
+2. What accuracy tolerance is acceptable for Hindi-English code-switched audio on real user-recorded samples? (Conditional real-audio Whisper check remains deferred until clips are supplied.)
+3. What is the confirmed scam typology taxonomy beyond the implemented fixed set? (FR-008)
+4. **Pending product decision (`docs/eval/EVALUATION.md`, `docs/eval/ring_linkability.md`):** Implemented tier thresholds (`HIGH >= 75` / `MEDIUM 45–74` / `LOW < 45`) and legitimate-case cluster suppression remain held pending live Ollama LLM-mode evaluation on a GPU/LLM host, because heuristic-mode recall is a deterministic floor rather than LLM performance.
+5. **Resolved (`POST /auth/login`):** Single-role (`analyst`) JWT bearer authentication is implemented.
+6. **Pending live-LLM host benchmark:** End-to-end latency target under Ollama (`qwen2.5:3b`) remains deferred until Ollama weights are hosted locally.
+7. **Resolved (`004` migration):** Duplicate evidence detection rejects exact duplicate `primary_utr` or `audio_sha256` with HTTP `409 Conflict`.
+8. What data retention period applies to case evidence, and is DPDP Act alignment required beyond synthetic-data MVP scope? (Section 19)
 9. Streamlined single Analyst access model adopted for MVP with full watchlist management authority (Section 14).
 
 ## 27. Assumptions

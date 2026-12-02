@@ -1,6 +1,6 @@
 # Graph Recall & Precision Diagnosis (Item 3.1)
 
-Generated: 2026-12-02 10:51:11Z (heuristic mode: `llm_enabled=False`, production extraction path only).
+Generated: 2026-12-02 12:12:32Z (heuristic mode: `llm_enabled=False`, production extraction path only).
 
 ## Per-Batch Summary
 
@@ -56,9 +56,9 @@ Generated: 2026-12-02 10:51:11Z (heuristic mode: `llm_enabled=False`, production
 
 ## Batch 3 False-Positive Controls Clustered
 
-- **SYN_CASE_000151** -> `cluster_id=f5586c83-0ede-4dc8-b248-598ddd69aefd` (tier=LOW, score=0) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000155']}]
-- **SYN_CASE_000155** -> `cluster_id=f5586c83-0ede-4dc8-b248-598ddd69aefd` (tier=LOW, score=20) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000151']}]
-- **SYN_CASE_000175** -> `cluster_id=1983de07-bf3b-4795-9f1e-bbe97dee94aa` (tier=LOW, score=37) | peers=['SYN_CASE_000173', 'SYN_CASE_000175'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS004', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000173']}]
+- **SYN_CASE_000151** -> `cluster_id=7e21116f-ffa4-4568-868b-2bf54445e12e` (tier=LOW, score=0) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000155']}]
+- **SYN_CASE_000155** -> `cluster_id=7e21116f-ffa4-4568-868b-2bf54445e12e` (tier=LOW, score=20) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000151']}]
+- **SYN_CASE_000175** -> `cluster_id=f170f8c7-215e-4e19-a35d-be853b45b2b5` (tier=LOW, score=37) | peers=['SYN_CASE_000173', 'SYN_CASE_000175'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS004', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000173']}]
 
 ## Victim Role Check
 

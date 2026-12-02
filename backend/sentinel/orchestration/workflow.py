@@ -13,7 +13,12 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
 from sentinel.agents.fraud_intelligence import analyze_fraud
-from sentinel.agents.graph_intelligence import analyze_graph, extract_ifsc_codes, link_case_entities
+from sentinel.agents.graph_intelligence import (
+    analyze_graph,
+    extract_ifsc_codes,
+    link_case_entities,
+)
+from sentinel.agents.graph_intelligence.entity_extractor import get_last_extraction_meta
 from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
 from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
@@ -89,6 +94,8 @@ async def entity_extraction_node(
     mod_status: dict[str, Any] = {"status": "ok", "reason": None, "partial_analysis": False}
     try:
         entities = await link_case_entities(case, db, ocr_text=state.get("ocr_text"))
+        extraction_meta = get_last_extraction_meta()
+        mod_status["normalized_runs"] = extraction_meta.get("normalized_runs", 0)
         ifsc_codes = extract_ifsc_codes(
             complaint_text=case.complaint_text,
             transcript=case.transcript,

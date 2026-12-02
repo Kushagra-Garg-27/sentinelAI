@@ -2,7 +2,7 @@
 
 > **Scope & Disclaimer**: Evaluated exclusively on **synthetic** dataset batches (`sentinelai_dataset/`). In **heuristic mode** (`llm_enabled=False`), this report measures deterministic rule/regex fallbacks, NOT the LLM. No claim of real-world operational accuracy is made.
 
-Generated: `2026-12-02 11:06:45Z` | Mode: `heuristic` | Total Cases: `1150`
+Generated: `2026-12-02 12:14:40Z` | Mode: `heuristic` | Total Cases: `1150`
 
 ## 1. Dataset Ground-Truth Field Coverage
 
@@ -105,4 +105,4 @@ Generated: `2026-12-02 11:06:45Z` | Mode: `heuristic` | Total Cases: `1150`
 | `names-a-signal` rate (`signals >= 1`) | 562 / 1150 (48.87%) |
 | `names_top_signal_rate` (`contributing >= 1`) | 562 / 562 (100.00%) |
 | `top_signal_not_named` soft warning count | 0 |
-| Seconds / case (`p50` / `p95`) | 0.0157s / 0.0312s (total 19.62s) |
+| Seconds / case (`p50` / `p95`) | 0.015s / 0.0267s (total 18.61s) |

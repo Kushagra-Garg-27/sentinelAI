@@ -17,6 +17,7 @@ from sentinel.agents.graph_intelligence import (
     extract_ifsc_codes,
     link_case_entities,
 )
+from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_with_meta
 from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
 from sentinel.models.entity import Entity
@@ -206,4 +207,59 @@ def test_email_like_strings_excluded_and_upi_handles_included():
     assert "name@okhdfcbank" in upis
     assert "rahul.sharma@oksbi" in upis
     assert "scam.collector@paytm" in upis
+
+
+def test_unicode_decimal_and_spelled_digit_word_normalization():
+    """Verify Devanagari digits and >=9 spelled English digit words normalize for phone and bank_account only."""
+    # Devanagari-digit phone + spelled-out 10-digit phone + spelled-out 12-digit account + ordinary dedup
+    text = (
+        "Call ९८११११२२२२ or nine, eight, one-one-one, one two two two two or 9811112222 immediately. "
+        "Also transfer to account no: one one two two three three four four five five six six. "
+        "Spelled UPI alice zero zero zero zero zero zero zero zero zero@okaxis must stay excluded."
+    )
+    entities, stats = extract_entities_with_meta(complaint_text=text)
+    phones = [e["value"] for e in entities if e["type"] == "phone"]
+    accounts = [e["value"] for e in entities if e["type"] == "bank_account"]
+    upis = [e["value"] for e in entities if e["type"] == "upi"]
+
+    assert phones == ["9811112222"]
+    assert accounts == ["112233445566"]
+    assert "alice000000000@okaxis" not in upis
+    # 4 runs: Devanagari phone, phone word run, bank_account word run, plus raw-text word run (not applied to UPI)
+    assert stats["normalized_runs"] == 4
+
+
+def test_digit_word_normalization_negative_cases():
+    """Verify <9-token runs, Hindi number words, sentence breaks, and OTP runs produce no false entities."""
+    # <9 digit words, Hindi number words, sentence break splitting 5+5 words, and 12-digit OTP run
+    text = (
+        "OTP is one seven five eight three eight. "
+        "Send ek lakh pachas hazaar rupees. "
+        "Code five five five five stopped. Then nine eight seven six five. "
+        "Repeat OTP six five zero three three zero six five zero three three zero."
+    )
+    entities, stats = extract_entities_with_meta(complaint_text=text)
+    assert entities == []
+    # Only the 12-token OTP run crosses >=9 tokens; <9 runs and non-vocab Hindi words do not
+    assert stats["normalized_runs"] == 1
+
+
+@pytest.mark.asyncio
+async def test_workflow_records_normalized_runs_in_pipeline_metadata(db_session: AsyncSession):
+    """Verify pipeline_metadata.modules.entity_extraction.normalized_runs records normalization count."""
+    case = Case(
+        id=uuid.uuid4(),
+        status="submitted",
+        complaint_text="Scammer called from nine eight two two three three four four five five.",
+    )
+    db_session.add(case)
+    await db_session.commit()
+
+    analyzed = await analyze_case(case.id, db_session)
+    mod_meta = analyzed.pipeline_metadata["modules"]["entity_extraction"]
+    assert mod_meta["status"] == "ok"
+    assert mod_meta["normalized_runs"] >= 1
+    entities = (await db_session.execute(select(Entity))).scalars().all()
+    assert any(e.type == "phone" and e.value == "9822334455" for e in entities)
+
 

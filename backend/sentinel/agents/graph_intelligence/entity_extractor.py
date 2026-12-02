@@ -8,7 +8,9 @@ Supported entity types (strictly enforced):
 - bank_account: Bank account numbers
 """
 
+import contextvars
 import re
+import unicodedata
 from typing import Any, Literal
 
 ALLOWED_ENTITY_TYPES: frozenset[str] = frozenset({"phone", "upi", "bank_account"})
@@ -78,6 +80,71 @@ ACCOUNT_REGEX = re.compile(
     re.IGNORECASE,
 )
 IFSC_REGEX = re.compile(r"\b([A-Z]{4}0[A-Z0-9]{6})\b")
+
+# Closed digit-word vocabulary containing only forms observed in >=5-token miss runs (Item 6.1)
+DIGIT_WORD_VOCAB: dict[str, str] = {
+    "zero": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+}
+_DIGIT_WORD_TOKEN_PATTERN = r"(?:" + "|".join(DIGIT_WORD_VOCAB.keys()) + r")"
+_DIGIT_WORD_RUN_REGEX = re.compile(
+    rf"(?<![A-Za-z0-9_])({_DIGIT_WORD_TOKEN_PATTERN}(?:[\s,.\-]+{_DIGIT_WORD_TOKEN_PATTERN}){{8,}})(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
+
+_last_extraction_meta: contextvars.ContextVar[dict[str, int] | None] = contextvars.ContextVar(
+    "_last_extraction_meta",
+    default=None,
+)
+
+
+def get_last_extraction_meta() -> dict[str, int]:
+    """Return normalized-run counts from the most recent entity extraction call."""
+    return dict(_last_extraction_meta.get() or {"normalized_runs": 0})
+
+
+def _normalize_digits_and_word_runs(text: str) -> tuple[str, int]:
+    """Convert Unicode decimal digits to ASCII and collapse >=9 digit-word runs to ASCII digits."""
+    if not text:
+        return "", 0
+    normalized_runs = 0
+
+    normalized_runs = 0
+
+    # 1. Convert any non-ASCII Unicode decimal digit (e.g. Devanagari ०–९) to ASCII
+    chars: list[str] = []
+    in_non_ascii_dec = False
+    for ch in text:
+        if not ch.isascii() and ch.isdecimal():
+            chars.append(str(unicodedata.decimal(ch)))
+            if not in_non_ascii_dec:
+                normalized_runs += 1
+                in_non_ascii_dec = True
+        else:
+            chars.append(ch)
+            in_non_ascii_dec = False
+    ascii_digit_text = "".join(chars)
+
+    # 2. Convert contiguous runs of >=9 spelled digit words separated by space/comma/hyphen/period
+    def _replace_run(match: re.Match[str]) -> str:
+        nonlocal normalized_runs
+        tokens = re.findall(r"[A-Za-z]+", match.group(1).lower())
+        if len(tokens) < 9:
+            return match.group(0)
+        normalized_runs += 1
+        return "".join(DIGIT_WORD_VOCAB[t] for t in tokens)
+
+    final_text = _DIGIT_WORD_RUN_REGEX.sub(_replace_run, ascii_digit_text)
+    return final_text, normalized_runs
+
 
 # Regex patterns for synthetic evaluation identifiers (PRD / Synthetic Dataset)
 SYN_PHONE_REGEX = re.compile(r"\b(SYN_PHONE_\w+)\b", re.IGNORECASE)
@@ -199,27 +266,34 @@ def _extract_from_text(
     text: str,
     role_map: dict[tuple[str, str], EntityRole],
     role: EntityRole = "unknown",
+    stats: dict[str, int] | None = None,
 ) -> None:
     """Extract normalized entities from text while excluding account spans from phone matches."""
     if not text or not text.strip():
         return
 
-    account_spans: list[tuple[int, int]] = []
-    for match in ACCOUNT_REGEX.finditer(text):
-        norm_acc = normalize_account(match.group(1))
-        if len(norm_acc) >= 9:
-            _add_entity(role_map, "bank_account", norm_acc, role)
-            account_spans.append((match.start(1), match.end(1)))
-
-    for match in SYN_BANK_REGEX.finditer(text):
-        _add_entity(role_map, "bank_account", normalize_account(match.group(1)), role)
-
+    # UPI extraction uses raw un-normalized text only (never digit/word normalized)
     for match in UPI_REGEX.finditer(text):
         _extract_upi_if_valid(match.group(1), role_map, role)
     for match in SYN_UPI_REGEX.finditer(text):
         _add_entity(role_map, "upi", normalize_upi(match.group(1)), role)
 
-    for match in PHONE_REGEX.finditer(text):
+    # Normalize Unicode decimal digits and >=9 spelled digit-word runs for phone and bank_account
+    norm_text, run_count = _normalize_digits_and_word_runs(text)
+    if stats is not None and run_count:
+        stats["normalized_runs"] = stats.get("normalized_runs", 0) + run_count
+
+    account_spans: list[tuple[int, int]] = []
+    for match in ACCOUNT_REGEX.finditer(norm_text):
+        norm_acc = normalize_account(match.group(1))
+        if len(norm_acc) >= 9:
+            _add_entity(role_map, "bank_account", norm_acc, role)
+            account_spans.append((match.start(1), match.end(1)))
+
+    for match in SYN_BANK_REGEX.finditer(norm_text):
+        _add_entity(role_map, "bank_account", normalize_account(match.group(1)), role)
+
+    for match in PHONE_REGEX.finditer(norm_text):
         p_start, p_end = match.start(1), match.end(1)
         if any(a_start <= p_start and p_end <= a_end for a_start, a_end in account_spans):
             continue
@@ -227,7 +301,7 @@ def _extract_from_text(
         if len(norm_p) == 10:
             _add_entity(role_map, "phone", norm_p, role)
 
-    for match in SYN_PHONE_REGEX.finditer(text):
+    for match in SYN_PHONE_REGEX.finditer(norm_text):
         _add_entity(role_map, "phone", normalize_phone(match.group(1)), role)
 
 
@@ -235,15 +309,16 @@ def _walk_transaction_data(
     node: Any,
     role_map: dict[tuple[str, str], EntityRole],
     inherited_role: EntityRole = "unknown",
+    stats: dict[str, int] | None = None,
 ) -> None:
     """Recursively walk dict/list transaction_data payloads at arbitrary depth."""
     if isinstance(node, list):
         for item in node:
-            _walk_transaction_data(item, role_map, inherited_role=inherited_role)
+            _walk_transaction_data(item, role_map, inherited_role=inherited_role, stats=stats)
         return
 
     if isinstance(node, str):
-        _extract_from_text(node, role_map, role=inherited_role)
+        _extract_from_text(node, role_map, role=inherited_role, stats=stats)
         return
 
     if not isinstance(node, dict):
@@ -254,13 +329,19 @@ def _walk_transaction_data(
         field_role: EntityRole = KEY_ROLE_MAP.get(key_lower, inherited_role)
 
         if key_lower in _EXPLICIT_ACCOUNT_KEYS and isinstance(v, (str, int)) and not isinstance(v, bool):
-            norm_acc = normalize_account(str(v))
+            norm_raw, run_count = _normalize_digits_and_word_runs(str(v))
+            if stats is not None and run_count:
+                stats["normalized_runs"] = stats.get("normalized_runs", 0) + run_count
+            norm_acc = normalize_account(norm_raw)
             if len(norm_acc) >= 9 or norm_acc.upper().startswith(("SYN_BANK_", "SYN_ACC_")):
                 _add_entity(role_map, "bank_account", norm_acc, field_role)
             continue
 
         if key_lower in _EXPLICIT_PHONE_KEYS and isinstance(v, (str, int)) and not isinstance(v, bool):
-            norm_p = normalize_phone(str(v))
+            norm_raw, run_count = _normalize_digits_and_word_runs(str(v))
+            if stats is not None and run_count:
+                stats["normalized_runs"] = stats.get("normalized_runs", 0) + run_count
+            norm_p = normalize_phone(norm_raw)
             if len(norm_p) == 10 or norm_p.upper().startswith("SYN_PHONE_"):
                 _add_entity(role_map, "phone", norm_p, field_role)
             continue
@@ -273,7 +354,7 @@ def _walk_transaction_data(
                     _extract_upi_if_valid(v, role_map, field_role)
             continue
 
-        _walk_transaction_data(v, role_map, inherited_role=field_role)
+        _walk_transaction_data(v, role_map, inherited_role=field_role, stats=stats)
 
 
 def _walk_ifsc(node: Any, found: set[str]) -> None:
@@ -305,19 +386,16 @@ def extract_ifsc_codes(
     return sorted(found)
 
 
-def extract_entities_from_case(
+def extract_entities_with_meta(
     complaint_text: str | None = None,
     transcript: str | None = None,
     transaction_data: Any | None = None,
     entities_hint: list[dict[str, Any]] | None = None,
     ocr_text: str | None = None,
-) -> list[dict[str, str]]:
-    """
-    Extract all unique normalized entities (phone, upi, bank_account) with roles
-    from case text, OCR text, structured transaction data (dict or list at any depth),
-    and optional explicit entity hints. IFSC codes are excluded from entities.
-    """
+) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """Extract entities with roles and return normalized-run telemetry counts."""
     role_map: dict[tuple[str, str], EntityRole] = {}
+    stats: dict[str, int] = {"normalized_runs": 0}
 
     # 0. Ingest explicit entity hints if provided (e.g. from dataset or structured API)
     if entities_hint and isinstance(entities_hint, list):
@@ -336,15 +414,39 @@ def extract_entities_from_case(
 
     # 1. Recursively extract from structured transaction data (dict or list at any depth)
     if transaction_data is not None:
-        _walk_transaction_data(transaction_data, role_map, inherited_role="unknown")
+        _walk_transaction_data(transaction_data, role_map, inherited_role="unknown", stats=stats)
 
     # 2. Extract from unstructured text (complaint, transcript, and OCR text)
     combined_text = "\n".join(p for p in (complaint_text, transcript, ocr_text) if p)
     if combined_text.strip():
-        _extract_from_text(combined_text, role_map, role="unknown")
+        _extract_from_text(combined_text, role_map, role="unknown", stats=stats)
 
-    return [
+    _last_extraction_meta.set(stats)
+    entities = [
         {"type": t, "value": v, "role": role_map[(t, v)]}
         for (t, v) in sorted(role_map.keys())
     ]
+    return entities, stats
+
+
+def extract_entities_from_case(
+    complaint_text: str | None = None,
+    transcript: str | None = None,
+    transaction_data: Any | None = None,
+    entities_hint: list[dict[str, Any]] | None = None,
+    ocr_text: str | None = None,
+) -> list[dict[str, str]]:
+    """
+    Extract all unique normalized entities (phone, upi, bank_account) with roles
+    from case text, OCR text, structured transaction data (dict or list at any depth),
+    and optional explicit entity hints. IFSC codes are excluded from entities.
+    """
+    entities, _ = extract_entities_with_meta(
+        complaint_text=complaint_text,
+        transcript=transcript,
+        transaction_data=transaction_data,
+        entities_hint=entities_hint,
+        ocr_text=ocr_text,
+    )
+    return entities
 

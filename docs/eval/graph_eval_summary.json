@@ -398,7 +398,7 @@
     "fp_controls": [
       {
         "case_id": "SYN_CASE_000151",
-        "cluster_id": "f5586c83-0ede-4dc8-b248-598ddd69aefd",
+        "cluster_id": "7e21116f-ffa4-4568-868b-2bf54445e12e",
         "priority_tier": "LOW",
         "risk_score": 0,
         "shared_entities": [
@@ -423,7 +423,7 @@
       },
       {
         "case_id": "SYN_CASE_000155",
-        "cluster_id": "f5586c83-0ede-4dc8-b248-598ddd69aefd",
+        "cluster_id": "7e21116f-ffa4-4568-868b-2bf54445e12e",
         "priority_tier": "LOW",
         "risk_score": 20,
         "shared_entities": [
@@ -448,7 +448,7 @@
       },
       {
         "case_id": "SYN_CASE_000175",
-        "cluster_id": "1983de07-bf3b-4795-9f1e-bbe97dee94aa",
+        "cluster_id": "f170f8c7-215e-4e19-a35d-be853b45b2b5",
         "priority_tier": "LOW",
         "risk_score": 37,
         "shared_entities": [

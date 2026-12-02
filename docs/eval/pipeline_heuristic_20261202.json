@@ -1,6 +1,6 @@
 {
   "mode": "heuristic",
-  "generated_at": "2026-12-02 11:06:45Z",
+  "generated_at": "2026-12-02 12:14:40Z",
   "total_cases": 1150,
   "ground_truth_coverage": {
     "ground_truth.signals": 1050,
@@ -818,8 +818,8 @@
     "top_signal_not_named_count": 0
   },
   "latency_seconds": {
-    "p50": 0.0157,
-    "p95": 0.0312,
-    "total": 19.62
+    "p50": 0.015,
+    "p95": 0.0267,
+    "total": 18.61
   }
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -8,6 +8,7 @@ import {
   Cpu,
   Layers,
 } from 'lucide-react';
+import { healthCheckReady } from '../../api/client';
 
 const NAV_ITEMS = [
   {
@@ -43,6 +44,29 @@ const NAV_ITEMS = [
 ];
 
 export function Sidebar({ collapsed }) {
+  const [llmModel, setLlmModel] = useState('model unavailable');
+
+  useEffect(() => {
+    let mounted = true;
+    const loadModel = async () => {
+      try {
+        const resp = await healthCheckReady();
+        const model = resp?.data?.components?.llm?.model;
+        if (mounted && model) {
+          setLlmModel(model);
+        }
+      } catch {
+        if (mounted) {
+          setLlmModel('model unavailable');
+        }
+      }
+    };
+    loadModel();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <aside className={`app-sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <div className="sidebar-section-title">
@@ -85,7 +109,7 @@ export function Sidebar({ collapsed }) {
             <span>Multi-Agent Core</span>
           </div>
           <p className="footer-card-text">
-            LangGraph state machine with Whisper ASR, Qwen3-8B heuristic fallbacks, and Louvain clustering.
+            LangGraph state machine with Whisper ASR, {llmModel} (heuristic fallbacks), and Louvain clustering.
           </p>
         </div>
       )}

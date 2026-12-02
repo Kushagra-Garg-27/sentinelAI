@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
 
+    # ── Graph Clustering ──────────────────────────────────
+    graph_louvain_seed: int = 42
+
     # ── File Storage ──────────────────────────────────────
     upload_dir: str = "./uploads"
 

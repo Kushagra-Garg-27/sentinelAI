@@ -7,11 +7,12 @@ and identifies fraud rings via Louvain community clustering (architecture.md Sec
 
 import logging
 import uuid
+from collections import Counter
 from typing import Any
 
 import community as community_louvain
 import networkx as nx
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +23,7 @@ from sentinel.agents.graph_intelligence.entity_extractor import (
     extract_entities_from_case,
 )
 from sentinel.agents.graph_intelligence.geo_enricher import enrich_entity_geography
+from sentinel.config import get_settings
 from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
 from sentinel.models.cluster import Cluster
@@ -104,23 +106,46 @@ async def link_case_entities(
     return linked_entities
 
 
+async def _cleanup_orphan_clusters(db: AsyncSession) -> None:
+    """Delete any Cluster rows with zero remaining associated cases."""
+    orphan_stmt = (
+        select(Cluster.id)
+        .outerjoin(Case, Case.cluster_id == Cluster.id)
+        .group_by(Cluster.id)
+        .having(func.count(Case.id) == 0)
+    )
+    orphan_ids = list((await db.execute(orphan_stmt)).scalars().all())
+    if orphan_ids:
+        await db.execute(delete(Cluster).where(Cluster.id.in_(orphan_ids)))
+        await db.flush()
+
+
 async def compute_clusters_and_cross_links(
     case: Case,
     db: AsyncSession,
 ) -> tuple[uuid.UUID | None, list[dict[str, Any]], dict[str, Any]]:
     """
-    Build NetworkX graph across all cases and entities, detect fraud ring communities using Louvain clustering,
-    assign cluster IDs, and return structured signals describing cross-case connections.
+    Build NetworkX graph across all cases and entities, detect fraud ring communities using
+    seeded Louvain clustering, preserve/reuse cluster IDs on majority overlap, delete orphan
+    clusters, and return structured signals describing cross-case connections.
 
     Returns:
         tuple of (assigned_cluster_id, graph_signals, graph_topology)
     """
-    # 1. Fetch non-victim case-entity links (victim identifiers never participate in cross-case clustering)
-    stmt = select(CaseEntityLink).where(CaseEntityLink.role != "victim")
+    # 1. Fetch non-victim case-entity links in deterministic order
+    stmt = (
+        select(CaseEntityLink)
+        .where(CaseEntityLink.role != "victim")
+        .order_by(CaseEntityLink.case_id, CaseEntityLink.entity_id)
+    )
     links_res = await db.execute(stmt)
     all_links = list(links_res.scalars().all())
 
     if not all_links:
+        if case.cluster_id is not None:
+            case.cluster_id = None
+            await db.flush()
+            await _cleanup_orphan_clusters(db)
         return None, [], {"nodes": [], "edges": []}
 
     # 2. Build Bipartite NetworkX Graph
@@ -135,19 +160,21 @@ async def compute_clusters_and_cross_links(
 
     current_case_node = f"case_{case.id}"
     if current_case_node not in B:
+        if case.cluster_id is not None:
+            case.cluster_id = None
+            await db.flush()
+            await _cleanup_orphan_clusters(db)
         return None, [], {"nodes": [], "edges": []}
 
     # 3. Find immediate linked entities and neighbor cases
-    linked_entity_nodes = list(B.neighbors(current_case_node))
+    linked_entity_nodes = sorted(B.neighbors(current_case_node))
     connected_cases_set: set[str] = set()
     shared_entity_details = []
 
     for ent_node in linked_entity_nodes:
         ent_id_str = B.nodes[ent_node]["entity_id"]
-        # Find other cases connected to this entity
-        neighbor_cases = [c for c in B.neighbors(ent_node) if c != current_case_node]
+        neighbor_cases = sorted(c for c in B.neighbors(ent_node) if c != current_case_node)
         if neighbor_cases:
-            # Query entity value
             ent_stmt = select(Entity).where(Entity.id == uuid.UUID(ent_id_str))
             ent_obj = (await db.execute(ent_stmt)).scalar_one_or_none()
             if ent_obj:
@@ -158,49 +185,88 @@ async def compute_clusters_and_cross_links(
             for nc in neighbor_cases:
                 connected_cases_set.add(nc.replace("case_", ""))
 
-    # 4. Louvain Community Detection on Case-Projection Graph
+    # 4. Seeded Louvain Community Detection on Deterministic Case-Projection Graph
     assigned_cluster_id: uuid.UUID | None = None
     cluster_cases_list: list[str] = []
 
     if connected_cases_set:
-        # Build projected case-to-case graph
-        case_nodes = [n for n, d in B.nodes(data=True) if d.get("bipartite") == 0]
-        P = nx.bipartite.projected_graph(B, case_nodes)
+        case_nodes = sorted(n for n, d in B.nodes(data=True) if d.get("bipartite") == 0)
+        P = nx.Graph()
+        P.add_nodes_from(case_nodes)
 
-        # Detect communities using python-louvain
+        entity_to_cases: dict[str, list[str]] = {}
+        for link in all_links:
+            entity_to_cases.setdefault(f"entity_{link.entity_id}", []).append(
+                f"case_{link.case_id}"
+            )
+        edges_to_add: set[tuple[str, str]] = set()
+        for ent_node in sorted(entity_to_cases):
+            linked = sorted(entity_to_cases[ent_node])
+            for idx, c1 in enumerate(linked):
+                for c2 in linked[idx + 1:]:
+                    edges_to_add.add((c1, c2))
+        P.add_edges_from(sorted(edges_to_add))
+
         if len(P.nodes) > 1 and len(P.edges) > 0:
-            partition = community_louvain.best_partition(P)
-            current_community_id = partition.get(current_case_node)
+            active_settings = get_settings()
+            partition = community_louvain.best_partition(
+                P,
+                random_state=active_settings.graph_louvain_seed,
+            )
+            communities_by_id: dict[int, list[str]] = {}
+            for node_name, comm_id in partition.items():
+                communities_by_id.setdefault(comm_id, []).append(node_name.replace("case_", ""))
 
-            # Find all cases in current community
-            community_cases = [
-                n.replace("case_", "")
-                for n, comm in partition.items()
-                if comm == current_community_id
-            ]
-            if len(community_cases) >= 2:
-                cluster_cases_list = community_cases
+            sorted_communities = sorted(
+                (sorted(cids) for cids in communities_by_id.values()),
+                key=lambda cids: (-len(cids), cids[0]),
+            )
+            claimed_cluster_ids: set[uuid.UUID] = set()
+            current_case_id_str = str(case.id)
 
-                # Check if any case in the cluster already has a cluster_id
-                stmt_cases = select(Case).where(Case.id.in_([uuid.UUID(cid) for cid in community_cases]))
+            for comm_case_ids in sorted_communities:
+                uuid_objs = [uuid.UUID(cid) for cid in comm_case_ids]
+                stmt_cases = select(Case).where(Case.id.in_(uuid_objs))
                 db_cases = list((await db.execute(stmt_cases)).scalars().all())
 
-                existing_cluster_id = next((c.cluster_id for c in db_cases if c.cluster_id is not None), None)
+                if len(comm_case_ids) < 2:
+                    for c in db_cases:
+                        c.cluster_id = None
+                    continue
 
-                if existing_cluster_id:
-                    assigned_cluster_id = existing_cluster_id
-                else:
-                    # Create new Cluster record
+                cluster_counts = Counter(c.cluster_id for c in db_cases if c.cluster_id is not None)
+                target_cluster_id: uuid.UUID | None = None
+                if cluster_counts:
+                    best_cid, best_count = cluster_counts.most_common(1)[0]
+                    if best_count * 2 > len(db_cases) and best_cid not in claimed_cluster_ids:
+                        target_cluster_id = best_cid
+
+                if target_cluster_id is None:
                     new_cluster = Cluster(id=uuid.uuid4())
                     db.add(new_cluster)
                     await db.flush()
-                    assigned_cluster_id = new_cluster.id
+                    target_cluster_id = new_cluster.id
 
-                # Assign cluster_id to all member cases
+                claimed_cluster_ids.add(target_cluster_id)
                 for c in db_cases:
-                    c.cluster_id = assigned_cluster_id
-                await db.flush()
-                logger.info(f"Assigned Cluster #{str(assigned_cluster_id)[:8]} with {len(community_cases)} linked cases.")
+                    c.cluster_id = target_cluster_id
+
+                if current_case_id_str in comm_case_ids:
+                    assigned_cluster_id = target_cluster_id
+                    cluster_cases_list = comm_case_ids
+
+            await db.flush()
+            await _cleanup_orphan_clusters(db)
+            if assigned_cluster_id:
+                logger.info(
+                    "Assigned Cluster #%s with %d linked cases.",
+                    str(assigned_cluster_id)[:8],
+                    len(cluster_cases_list),
+                )
+    elif case.cluster_id is not None:
+        case.cluster_id = None
+        await db.flush()
+        await _cleanup_orphan_clusters(db)
 
     # 5. Build Structured Graph Signals
     graph_signals: list[dict[str, Any]] = []
@@ -238,7 +304,7 @@ async def compute_clusters_and_cross_links(
             "excerpt": "No prior case connections found for extracted identifiers.",
             "source": "deterministic",
             "model": None,
-            "metadata": {"cluster_id": None, "linked_case_ids": []},
+            "metadata": {"cluster_id": None, "linked_case_ids": [], "cluster_size": 0},
         })
 
     # 6. Format Graph Topology Payload for API / Frontend
@@ -254,7 +320,7 @@ async def compute_clusters_and_cross_links(
         "status": case.status,
     })
 
-    for cid in connected_cases_set:
+    for cid in sorted(connected_cases_set):
         nodes.append({
             "id": cid,
             "type": "case",
@@ -278,7 +344,7 @@ async def compute_clusters_and_cross_links(
                 "geography": geo,
             })
             # Edges
-            for c_neighbor in B.neighbors(ent_node):
+            for c_neighbor in sorted(B.neighbors(ent_node)):
                 edges.append({
                     "source": c_neighbor.replace("case_", ""),
                     "target": f"entity_{ent_id_str}",

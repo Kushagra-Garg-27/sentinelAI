@@ -30,15 +30,23 @@ backend/sentinelai.db
 # Environment Variables
 .env
 *.env
+.env.*
 backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+!.env.production.example
+!backend/.env.production.example
 frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
 frontend/.env.production.local
 
 # Evidence Uploads & Logs
+uploads/
 uploads/*
 !uploads/.gitkeep
+backend/uploads/
 backend/uploads/*
 !backend/uploads/.gitkeep
 *.log

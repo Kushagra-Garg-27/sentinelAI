@@ -1,5 +1,5 @@
 # Multi-stage production Dockerfile for SentinelAI Backend
-FROM python:3.10-slim as builder
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
@@ -7,21 +7,23 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
-    tesseract-ocr \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+COPY pyproject.toml .
+COPY sentinel ./sentinel
+RUN pip install --no-cache-dir --prefix=/install .
 
 # Final runtime image
-FROM python:3.10-slim as runtime
+FROM python:3.12-slim AS runtime
 
 WORKDIR /app
 
-# Runtime libraries: libpq, tesseract-ocr
+# Runtime libraries: libpq, tesseract-ocr (+ Hindi), ffmpeg
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     tesseract-ocr \
+    tesseract-ocr-hin \
+    ffmpeg \
     curl \
     && rm -rf /var/lib/apt/lists/*
 

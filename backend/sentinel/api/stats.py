@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sentinel.agents.fraud_intelligence.typology import FIXED_TYPOLOGIES
 from sentinel.api.auth import get_current_analyst
 from sentinel.database import get_db
 from sentinel.models.analyst import Analyst
@@ -102,7 +103,7 @@ async def get_dashboard_stats(
             for sig in c.signals:
                 if isinstance(sig, dict) and sig.get("type") == "typology":
                     meta = sig.get("metadata") or {}
-                    typology_name = meta.get("typology")
+                    typology_name = meta.get("typology_label") or meta.get("typology")
                     if typology_name:
                         typology_counter[typology_name] += 1
                         case_typology_found = True
@@ -114,20 +115,15 @@ async def get_dashboard_stats(
             elif "courier" in text_lower or "fedex" in text_lower or "customs" in text_lower:
                 typology_counter["customs_courier_scam"] += 1
             elif "stock" in text_lower or "sebi" in text_lower or "invest" in text_lower:
-                typology_counter["investment_sebi_scam"] += 1
+                typology_counter["investment_sebi_fraud"] += 1
             elif "video" in text_lower or "blackmail" in text_lower or "nude" in text_lower:
                 typology_counter["sextortion"] += 1
+            elif "job" in text_lower or "telegram task" in text_lower or "work from home" in text_lower:
+                typology_counter["job_fraud"] += 1
 
-    # Ensure standard typologies have entries even if 0
-    standard_typologies = [
-        "digital_arrest",
-        "customs_courier_scam",
-        "investment_sebi_scam",
-        "sextortion",
-        "part_time_job_scam",
-    ]
+    # Ensure standard canonical typologies have entries even if 0
     typology_distribution = {}
-    for typ in standard_typologies:
+    for typ in FIXED_TYPOLOGIES:
         typology_distribution[typ] = typology_counter.get(typ, 0)
     for typ, count in typology_counter.items():
         if typ not in typology_distribution:

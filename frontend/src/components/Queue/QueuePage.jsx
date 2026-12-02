@@ -297,7 +297,6 @@ export function QueuePage() {
           onClose={handleCloseModal}
           onAnalyze={runAnalysis}
           onDecision={recordDecision}
-          onInspectCase={handleSelectCase}
           analyzing={analyzingId === selectedCase.id}
           actionLoading={actionLoading}
         />

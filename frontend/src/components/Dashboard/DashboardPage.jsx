@@ -595,7 +595,6 @@ export function DashboardPage() {
             onClose={handleCloseCaseModal}
             onAnalyze={handleCaseAnalyze}
             onDecision={handleCaseDecision}
-            onInspectCase={openCaseDetails}
             analyzing={analyzingCaseId === selectedCaseId}
             actionLoading={caseActionLoading}
           />

@@ -22,7 +22,6 @@ export function CaseDetailModal({
   onClose,
   onAnalyze,
   onDecision,
-  onInspectCase,
   analyzing,
   actionLoading,
 }) {
@@ -40,27 +39,12 @@ export function CaseDetailModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  if (!caseData) return null;
-
-  const {
-    id,
-    status,
-    submitted_at,
-    complaint_text,
-    transcript,
-    transaction_data,
-    audio_file_ref,
-    screenshot_file_ref,
-    signals = [],
-    actions = [],
-    entities = [],
-  } = caseData;
-
+  const rawSignals = caseData?.signals;
   const uniqueSignals = useMemo(() => {
-    if (!signals || !Array.isArray(signals)) return [];
+    if (!rawSignals || !Array.isArray(rawSignals)) return [];
     const seen = new Set();
     const result = [];
-    for (const sig of signals) {
+    for (const sig of rawSignals) {
       if (!sig || typeof sig !== 'object') continue;
       const type = (sig.type || '').trim().toLowerCase();
       const meta = sig.metadata || {};
@@ -84,7 +68,23 @@ export function CaseDetailModal({
       }
     }
     return result;
-  }, [signals]);
+  }, [rawSignals]);
+
+  if (!caseData) return null;
+
+  const {
+    id,
+    status,
+    submitted_at,
+    complaint_text,
+    transcript,
+    transaction_data,
+    audio_file_ref,
+    screenshot_file_ref,
+    actions = [],
+    entities = [],
+  } = caseData;
+  const signals = rawSignals || [];
 
   const handleConfirm = () => {
     onDecision(id, 'confirm');

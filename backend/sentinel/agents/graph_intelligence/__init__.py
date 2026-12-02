@@ -28,17 +28,18 @@ from sentinel.models.case import Case
 async def analyze_graph(
     case: Case,
     db: AsyncSession,
+    skip_extraction: bool = False,
 ) -> tuple[uuid.UUID | None, list[dict[str, Any]], dict[str, Any]]:
     """
     Execute Graph Intelligence on a Case:
-    1. Extracts and persists entities (phone, upi, bank_account).
-    2. Builds network graph and runs Louvain community detection.
+    1. Optionally extracts and persists entities (when called standalone outside the LangGraph node).
+    2. Builds network graph, detects cross-case links, runs Louvain community detection, and enriches geo metadata.
     3. Emits structured graph signals with cross-case linkage provenance.
     """
-    # 1. Link extracted entities
-    await link_case_entities(case, db)
+    if not skip_extraction:
+        await link_case_entities(case, db)
 
-    # 2. Compute cross-case clusters and graph signals
+    # Compute cross-case clusters and graph signals
     cluster_id, graph_signals, graph_topology = await compute_clusters_and_cross_links(case, db)
 
     return cluster_id, graph_signals, graph_topology

@@ -65,4 +65,10 @@ async def test_analyze_digital_arrest_case_pipeline(
     assert detail_res.json()["risk_score"] == analyzed_case["risk_score"]
     assert detail_res.json().get("pipeline_metadata") is not None
     assert detail_res.json()["pipeline_metadata"]["orchestrator"] == "LangGraph StateGraph v1.2"
-    assert len(detail_res.json()["pipeline_metadata"]["completed_stages"]) == 4
+    assert detail_res.json()["pipeline_metadata"]["completed_stages"] == [
+        "voice_intelligence",
+        "entity_extraction",
+        "fraud_intelligence",
+        "graph_intelligence",
+        "threat_fusion",
+    ]

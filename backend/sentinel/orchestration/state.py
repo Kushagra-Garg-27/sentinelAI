@@ -22,11 +22,13 @@ class SentinelState(TypedDict, total=False):
     case_id: str
     complaint_text: Optional[str]
     transcript: Optional[str]
+    ocr_text: str | None
     audio_file_ref: Optional[str]
     screenshot_file_ref: Optional[str]
-    transaction_data: Optional[dict[str, Any]]
+    transaction_data: Optional[dict[str, Any] | list[Any]]
 
     # Agent outputs & signals
+    extracted_entities: list[dict[str, Any]]
     voice_signals: list[dict[str, Any]]
     fraud_signals: list[dict[str, Any]]
     graph_signals: list[dict[str, Any]]

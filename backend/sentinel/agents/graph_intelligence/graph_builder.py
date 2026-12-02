@@ -12,6 +12,8 @@ from typing import Any
 import community as community_louvain
 import networkx as nx
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_from_case
@@ -27,16 +29,26 @@ logger = logging.getLogger("sentinel.graph.builder")
 async def link_case_entities(
     case: Case,
     db: AsyncSession,
+    ocr_text: str | None = None,
 ) -> list[Entity]:
     """
-    Extract entities from case evidence, persist them, and link them to the Case.
+    Extract entities from case evidence, upsert them on (type, value), and
+    idempotently link them to the Case via case_entity_links.
     Returns list of linked Entity models.
     """
     extracted_items = extract_entities_from_case(
         complaint_text=case.complaint_text,
         transcript=case.transcript,
         transaction_data=case.transaction_data,
+        ocr_text=ocr_text,
     )
+
+    if not extracted_items:
+        return []
+
+    bind = db.get_bind()
+    dialect_name = bind.dialect.name if bind is not None else "sqlite"
+    insert_fn = pg_insert if dialect_name == "postgresql" else sqlite_insert
 
     linked_entities: list[Entity] = []
 
@@ -44,37 +56,32 @@ async def link_case_entities(
         etype = item["type"]
         eval_ = item["value"]
 
-        # 1. Lookup or create entity
-        stmt = select(Entity).where(Entity.type == etype, Entity.value == eval_)
-        result = await db.execute(stmt)
-        entity = result.scalar_one_or_none()
-
-        if not entity:
-            entity = Entity(
+        ent_upsert = (
+            insert_fn(Entity)
+            .values(
                 id=uuid.uuid4(),
                 type=etype,
                 value=eval_,
                 first_seen_case_id=case.id,
                 on_watchlist=False,
             )
-            db.add(entity)
-            await db.flush()
-            logger.info(f"Created new entity: [{etype}] '{eval_}' for Case #{str(case.id)[:8]}")
-
-        # 2. Check junction link
-        link_stmt = select(CaseEntityLink).where(
-            CaseEntityLink.case_id == case.id,
-            CaseEntityLink.entity_id == entity.id,
+            .on_conflict_do_nothing(index_elements=["type", "value"])
         )
-        existing_link = (await db.execute(link_stmt)).scalar_one_or_none()
+        await db.execute(ent_upsert)
 
-        if not existing_link:
-            new_link = CaseEntityLink(case_id=case.id, entity_id=entity.id)
-            db.add(new_link)
-            await db.flush()
+        stmt = select(Entity).where(Entity.type == etype, Entity.value == eval_)
+        entity = (await db.execute(stmt)).scalar_one()
+
+        link_upsert = (
+            insert_fn(CaseEntityLink)
+            .values(case_id=case.id, entity_id=entity.id)
+            .on_conflict_do_nothing(index_elements=["case_id", "entity_id"])
+        )
+        await db.execute(link_upsert)
 
         linked_entities.append(entity)
 
+    await db.flush()
     return linked_entities
 
 

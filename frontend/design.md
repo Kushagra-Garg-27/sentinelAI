@@ -9,7 +9,7 @@
    - Sleek, deep-space dark palette (`#070a13` base) inspired by modern cybersecurity incident response and SOC (Security Operations Center) platforms.
    - High-contrast visual hierarchy enabling instantaneous assessment of threat level, fraud typology, and operational priority.
 2. **"Don't Make the Analyst Think" (Triage-First Hierarchy)**:
-   - Primary visual weight is anchored on **Auditable Risk Score (0–100)** and **Priority Tier (CRITICAL / HIGH / MEDIUM / LOW)**.
+   - Primary visual weight is anchored on **Auditable Risk Score (0–100)** and **Priority Tier (`HIGH` / `MEDIUM` / `LOW`)**.
    - Evidence excerpts and linguistic coercion signals are highlighted with verbatim quotes so analysts can make instant, defensible decisions.
 3. **Human-in-the-Loop Transparency**:
    - AI never acts autonomously on punitive or financial decisions. The UI prominently houses dual primary actions: `[Confirm Alert]` and `[Reject Alert]`.
@@ -17,13 +17,13 @@
 4. **Tactical Micro-Interactions**:
    - Smooth glassmorphic surfaces (`backdrop-filter: blur(12px)`), radiant accent glows, crisp border lines, and reactive feedback states during multi-stage AI analysis execution.
 5. **Dedicated Single-Analyst Role Architecture**:
-   - Simplified role and access model focused squarely on the `analyst` persona (`analyst / analyst123`), removing extraneous multi-tier admin overhead while keeping auditable session tracking via JWT tokens.
+   - Simplified role and access model focused squarely on the `analyst` persona via `POST /auth/login` (credentials configured via `SEED_ANALYST_EMAIL` / `SEED_ANALYST_PASSWORD` in non-production environments; no hardcoded credentials), keeping auditable session tracking via JWT tokens.
 
 ---
 
 ## 2. Design Tokens & Visual Style Guide
 
-All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/src/App.css) utilizing native CSS Custom Properties (`:root`).
+All styles are centralized in `frontend/src/App.css` utilizing native CSS Custom Properties (`:root`).
 
 ### 2.1 Color Palette & Variables
 ```css
@@ -88,15 +88,14 @@ All styles are centralized in [`frontend/src/App.css`](file:///d:/edi/frontend/s
 ### 2.2 Priority Tier Visual Specifications
 | Tier | Score Range | Background | Text Color | Glow / Border Effect |
 | :--- | :---: | :---: | :---: | :--- |
-| **CRITICAL** | 85–100 | `rgba(217, 54, 54, 0.2)` | `#f0a0a0` | `0 0 12px rgba(217, 54, 54, 0.35)` |
-| **HIGH** | 70–84 | `rgba(217, 54, 54, 0.2)` | `#f0a0a0` | `0 0 10px rgba(217, 54, 54, 0.3)` |
-| **MEDIUM** | 40–69 | `rgba(212, 145, 10, 0.2)` | `#f5d87a` | `0 0 8px rgba(212, 145, 10, 0.25)` |
-| **LOW** | 0–39 | `rgba(15, 168, 120, 0.2)` | `#6eddb5` | `0 0 8px rgba(15, 168, 120, 0.2)` |
+| **HIGH** | 75–100 | `rgba(217, 54, 54, 0.2)` | `#f0a0a0` | `0 0 10px rgba(217, 54, 54, 0.3)` |
+| **MEDIUM** | 45–74 | `rgba(212, 145, 10, 0.2)` | `#f5d87a` | `0 0 8px rgba(212, 145, 10, 0.25)` |
+| **LOW** | 0–44 | `rgba(15, 168, 120, 0.2)` | `#6eddb5` | `0 0 8px rgba(15, 168, 120, 0.2)` |
 
 ### 2.3 Visual Hierarchy & Grounding Rules
-- **Differentiated Urgency Surfaces**: Routine metrics use `radius-sm` (8px); critical alerts tighten to `radius-xs` (4px) with a prominent 3px solid `--accent-red` left severity strip and targeted glow.
+- **Differentiated Urgency Surfaces**: Routine metrics use `radius-sm` (8px); high-priority alerts tighten to `radius-xs` (4px) with a prominent 3px solid `--accent-red` left severity strip and targeted glow.
 - **Classification Stamp Badges**: Severity tags use `radius-xs` (4px) with uppercase tracking, distinguishing operational severity markers from rounded decorative status pills.
-- **Evidentiary Grounding**: KPI metric cards provide explicit subtext signals detailing underlying distributions (e.g., breakdown between CRITICAL and HIGH alerts, or case linkage across Louvain syndicate rings) rather than isolated naked numbers.
+- **Evidentiary Grounding**: KPI metric cards provide explicit subtext signals detailing underlying distributions (e.g., breakdown across `HIGH` / `MEDIUM` / `LOW` alerts, or case linkage across Louvain syndicate rings) rather than isolated naked numbers.
 
 ---
 
@@ -120,30 +119,29 @@ The application employs a **Collapsible Sidebar + Top Header** layout driven by 
 ```
 
 ### 3.1 Primary Application Routes
-1. **`LoginPage` (`/login`)**:
-   - Secure authentication gate for analysts (`analyst / analyst123` or one-click quick demo access).
-   - Manages JWT tokens in `localStorage` via [`AuthContext`](file:///d:/edi/frontend/src/context/AuthContext.jsx).
+1. **`LoginPage` (unauthenticated guard)**:
+   - Secure authentication gate for analysts via `POST /auth/login` (credentials entered interactively; no hardcoded defaults).
+   - Manages JWT tokens in `localStorage` via `frontend/src/context/AuthContext.jsx`.
 2. **`DashboardPage` (`/`)**:
-   - High-level SOC operations overview for team leads and triage analysts.
-   - Live KPI cards: Total Cases, Critical Threats, Confirmed Syndicates, Mean Triage Time.
-   - Interactive charts using **Recharts**: Risk score distribution histogram, 24-hour intake trendline, and fraud typology distribution.
+   - Command Center & SOC operations overview for triage analysts (`GET /command-center`, `GET /stats`).
+   - Live KPI cards: Total Cases, High-Risk Threats, Confirmed Syndicates, and queue/ring breakdowns.
+   - Interactive charts using **Recharts**: Risk score distribution histogram, intake trends, and fraud typology distribution.
 3. **`QueuePage` (`/queue`)**:
    - Primary operational triage workspace.
    - Status filters (`All`, `Submitted`, `In Review`, `Confirmed`, `Rejected`) and severity filters.
-   - Fast demo scenario generator (`⚡ Load Demo Scenario`) and dataset batch loader.
-   - Deep-dive slide-over modal: [`CaseDetailModal`](file:///d:/edi/frontend/src/components/Queue/CaseDetailModal.jsx).
+   - Demo scenario and synthetic dataset batch loaders (`POST /demo/seed`, `POST /demo/seed-batch`, enabled when `ENABLE_DEMO_ENDPOINTS=true`).
+   - Deep-dive slide-over modal: `frontend/src/components/Queue/CaseDetailModal.jsx`.
 4. **`IntakePage` (`/intake`)**:
    - Multi-modal evidence intake workspace for new incident reports.
    - Accepts victim narratives, structured transaction details (UPI VPA, bank, IFSC, amount), call recording audio files (`.mp3`, `.wav`), and scam screenshots (`.png`, `.jpg`).
-   - Dispatches requests directly to the LangGraph pipeline with live processing indicators.
+   - Dispatches requests directly to the LangGraph pipeline (`POST /cases`) and handles `409 Conflict` duplicate evidence notices cleanly.
 5. **`WatchlistPage` (`/watchlist`)**:
    - Central directory of confirmed scam indicators (`phone`, `upi`, `bank_account`).
    - Displays enrollment source case ID, confirmation timestamp, and cross-case network count.
    - Provides direct manual analyst enrollment and deletion capabilities.
 6. **`ArchitecturePage` (`/architecture`)**:
-   - Auditable white-box transparency portal explaining the mathematical threat formula:
-     $$\text{Risk} = 0.35 \times W + 0.25 \times C + 0.20 \times A + 0.20 \times G$$
-   - Details LangGraph agent state transitions and local LLM runtime specifications.
+   - Auditable white-box transparency view explaining the deterministic `scorer.py` additive signal weights (`watchlist_match` up to `+40`, `authority_impersonation` up to `+30`, `urgency_fear` up to `+25`, `typology` up to `+25` or `-60` for legitimate, `entity_link` `+15`/`+25`, financial scale `>= ₹1,00,000` `+5`, positive indicator baseline `+5`, clamped `[0, 100]`, tiers `HIGH >= 75` / `MEDIUM >= 45` / `LOW < 45`).
+   - Details LangGraph pipeline transitions and active local LLM model reported by `GET /health/ready`.
 
 ---
 
@@ -152,25 +150,25 @@ The application employs a **Collapsible Sidebar + Top Header** layout driven by 
 ### 4.1 Global Header (`Header.jsx`)
 - **Brand Title**: Shield badge (`🛡️ SentinelAI`) with tactical subtitle.
 - **Sidebar Collapse Toggle**: Hamburger button with fluid rotation state.
-- **Live System Health Pill**: Polling backend `/api/v1/health/ready` every 30 seconds:
+- **Live System Health Pill**: Polling backend `GET /health/ready`:
   - Green (`SYSTEM OPERATIONAL`) when DB, LLM, and Storage components are fully ready.
-  - Amber (`DEGRADED (HEURISTIC)`) if local LLM is starting or running deterministic fallbacks.
+  - Amber (`DEGRADED (HEURISTIC)`) if local LLM is offline or running deterministic fallbacks.
   - Red (`BACKEND OFFLINE`) on network or server failure.
 - **Analyst Profile**: Displays `analyst` badge and explicit `Logout` action.
 
 ### 4.2 Collapsible Sidebar (`Sidebar.jsx`)
 - Compact rail state (`72px`) and expanded state (`250px`).
 - High-contrast Lucide icons for all views with active route indicator line.
-- Footer status badge detailing the **Multi-Agent Core** (LangGraph, Whisper ASR, local Ollama `qwen2.5:3b`, Louvain community detection).
+- Footer status badge detailing the **Multi-Agent Core** (LangGraph, `faster-whisper` ASR, local Ollama `qwen2.5:3b`, Louvain community detection).
 
 ### 4.3 Executive Dashboard (`DashboardPage.jsx`)
 - **Metric Cards (`StatCard.jsx`)**:
   - Total Active Cases (with sub-metrics for under review)
-  - Critical Priority Incidents (highlighted red border)
+  - High-Priority Incidents (highlighted red border)
   - Confirmed Scam Rings (purple syndicate cluster count)
-  - Mean Investigation Latency (seconds from intake to decision)
+  - Additional queue/distribution metrics
 - **Visual Analytics**:
-  - Recharts bar chart for risk distribution tiers (Low, Medium, High, Critical).
+  - Recharts bar chart for risk distribution tiers (`LOW`, `MEDIUM`, `HIGH`).
   - Typology breakdown pie/bar chart showing Digital Arrest, Customs Courier, SEBI Investment, etc.
 
 ### 4.4 Incident Queue & Triage (`QueuePage.jsx`)
@@ -286,13 +284,13 @@ d:/edi/frontend/
 
 - [x] High-contrast dark SOC aesthetic (`#070a13` canvas, cyan/blue intelligence accents)
 - [x] Responsive collapsible sidebar navigation + persistent header
-- [x] Client-side routing with React Router v7 (`/`, `/queue`, `/intake`, `/watchlist`, `/architecture`, `/login`)
-- [x] Dedicated single-analyst authentication model (`analyst / analyst123`)
-- [x] Executive Dashboard with live KPI counters and Recharts analytics
-- [x] Incident Queue with severity badges, status filtering, and fast demo seeder
-- [x] Mathematical Threat Fusion scorecard with auditable weights
-- [x] Multi-agent intelligence breakdown (Voice ASR, Scam Typology, Graph Rings)
+- [x] Client-side routing with React Router v7 (`/`, `/queue`, `/intake`, `/watchlist`, `/architecture`) + unauthenticated `LoginPage` guard
+- [x] Dedicated single-analyst JWT authentication model (via `POST /auth/login`; optional env-seeded account in dev/test)
+- [x] Executive Command Center & Dashboard with live KPI counters and Recharts analytics
+- [x] Incident Queue with `HIGH` / `MEDIUM` / `LOW` severity badges, status filtering, and demo/batch seeders
+- [x] Mathematical Threat Fusion scorecard with deterministic `scorer.py` contributions
+- [x] Multi-agent intelligence breakdown (`faster-whisper` ASR, Scam Typology, Louvain Graph Rings)
 - [x] Interactive bipartite case-entity network graph visualizer
 - [x] Fraud Watchlist management with provenance and enrollment modals
-- [x] Multi-modal evidence intake (narrative, transactions, audio, screenshots)
+- [x] Multi-modal evidence intake (narrative, transactions, audio, screenshots) with `409` duplicate feedback
 - [x] Local Ollama `qwen2.5:3b` integration with automatic deterministic heuristic fallback

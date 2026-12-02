@@ -148,6 +148,10 @@ async def analyze_case(
         "partial_analysis": partial_analysis,
         "degraded": degraded,
         "explanation_source": final_state.get("explanation_source", "deterministic_template"),
+        "explanation_grounding": final_state.get(
+            "explanation_grounding",
+            {"passed": True, "violations": [], "soft_warning_count": 0},
+        ),
         "ifsc_codes": final_state.get("ifsc_codes", []),
         "errors": final_state.get("errors", []),
     }

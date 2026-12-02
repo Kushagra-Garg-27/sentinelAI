@@ -52,4 +52,5 @@ class SentinelState(TypedDict, total=False):
     partial_analysis: bool
     degraded: bool
     explanation_source: str
+    explanation_grounding: dict[str, Any]
     errors: list[str]

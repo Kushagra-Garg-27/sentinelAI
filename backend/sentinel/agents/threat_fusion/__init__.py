@@ -7,6 +7,7 @@ Combines structured outputs from Voice, Fraud, and Graph Intelligence.
 - Generates evidence-grounded explanation citing structured signals.
 """
 
+import logging
 from typing import Any
 
 from sentinel.agents.threat_fusion.explainer import (
@@ -14,19 +15,22 @@ from sentinel.agents.threat_fusion.explainer import (
     generate_threat_explanation,
     generate_threat_explanation_with_source,
 )
+from sentinel.agents.threat_fusion.grounding import validate_explanation
 from sentinel.agents.threat_fusion.scorer import calculate_risk_score
 from sentinel.models.case import Case
+
+logger = logging.getLogger("sentinel.threat_fusion")
 
 
 async def fuse_threat_intelligence_with_meta(
     case: Case,
     accumulated_signals: list[dict[str, Any]],
-) -> tuple[int, str, str, str]:
+    extracted_entities: list[dict[str, Any]] | None = None,
+    ocr_text: str | None = None,
+) -> tuple[int, str, str, str, dict[str, Any]]:
     """
-    Perform Threat Fusion across all intelligence streams and return explanation source.
-
-    Returns:
-        tuple of (risk_score, priority_tier, explanation, explanation_source)
+    Perform Threat Fusion across all intelligence streams, validate explanation grounding,
+    and return (risk_score, priority_tier, explanation, explanation_source, grounding_report).
     """
     transaction_dict = case.transaction_data if isinstance(case.transaction_data, dict) else None
 
@@ -49,7 +53,46 @@ async def fuse_threat_intelligence_with_meta(
         case_context=case_context,
     )
 
-    return risk_score, priority_tier, explanation, explanation_source
+    entities_for_grounding: list[Any] = list(extracted_entities or [])
+    if not entities_for_grounding and getattr(case, "entity_links", None):
+        entities_for_grounding = [
+            link.entity for link in case.entity_links if getattr(link, "entity", None) is not None
+        ]
+
+    structured_input = {
+        "entities": entities_for_grounding,
+        "transaction_data": case.transaction_data,
+        "complaint_text": case.complaint_text,
+        "transcript": case.transcript,
+        "ocr_text": ocr_text,
+        "signals": accumulated_signals,
+        "risk_score": risk_score,
+        "priority_tier": priority_tier,
+    }
+    grounding = validate_explanation(explanation, structured_input)
+    grounding_summary: dict[str, Any] = {
+        "passed": grounding["passed"],
+        "violations": [
+            {"kind": v["kind"], "value": v["value"]} for v in grounding["violations"]
+        ],
+        "soft_warning_count": len(grounding["soft_warnings"]),
+    }
+
+    if not grounding["passed"] and explanation_source == "llm":
+        logger.warning(
+            "LLM explanation failed grounding check for case %s (%d violation(s)); using deterministic template.",
+            str(case.id)[:8],
+            len(grounding["violations"]),
+        )
+        explanation = generate_explanation_fallback(
+            signals=accumulated_signals,
+            risk_score=risk_score,
+            priority_tier=priority_tier,
+            transaction_data=transaction_dict,
+        )
+        explanation_source = "deterministic_template"
+
+    return risk_score, priority_tier, explanation, explanation_source, grounding_summary
 
 
 async def fuse_threat_intelligence(
@@ -64,7 +107,7 @@ async def fuse_threat_intelligence(
     Returns:
         tuple of (risk_score: int, priority_tier: str, explanation: str)
     """
-    risk_score, priority_tier, explanation, _ = await fuse_threat_intelligence_with_meta(
+    risk_score, priority_tier, explanation, _, _ = await fuse_threat_intelligence_with_meta(
         case=case,
         accumulated_signals=accumulated_signals,
     )
@@ -78,4 +121,5 @@ __all__ = [
     "generate_explanation_fallback",
     "generate_threat_explanation",
     "generate_threat_explanation_with_source",
+    "validate_explanation",
 ]

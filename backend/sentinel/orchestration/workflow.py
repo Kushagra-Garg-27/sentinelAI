@@ -252,10 +252,12 @@ async def threat_fusion_node(
     errors = list(state.get("errors") or [])
 
     try:
-        risk_score, priority_tier, explanation, explanation_source = (
+        risk_score, priority_tier, explanation, explanation_source, explanation_grounding = (
             await fuse_threat_intelligence_with_meta(
                 case=case,
                 accumulated_signals=accumulated,
+                extracted_entities=state.get("extracted_entities"),
+                ocr_text=state.get("ocr_text"),
             )
         )
         if explanation_source == "llm":
@@ -266,11 +268,12 @@ async def threat_fusion_node(
                 "explanation_source": "llm",
             }
         else:
-            reason = (
-                "llm_timeout"
-                if get_last_llm_failure_reason() == "llm_timeout"
-                else "llm_offline_template_fallback"
-            )
+            if explanation_grounding and not explanation_grounding.get("passed"):
+                reason = "ungrounded_llm_output"
+            elif get_last_llm_failure_reason() == "llm_timeout":
+                reason = "llm_timeout"
+            else:
+                reason = "llm_offline_template_fallback"
             mod_status = {
                 "status": "degraded",
                 "reason": reason,
@@ -283,6 +286,7 @@ async def threat_fusion_node(
         logger.error("[LangGraph] Threat fusion node error: %s", exc)
         risk_score, priority_tier, explanation = 50, "MEDIUM", f"Analysis partial: {exc}"
         explanation_source = "deterministic_template"
+        explanation_grounding = {"passed": False, "violations": [], "soft_warning_count": 0}
         mod_status = {
             "status": "failed",
             "reason": f"threat_fusion_error: {type(exc).__name__}",
@@ -311,6 +315,7 @@ async def threat_fusion_node(
         "priority_tier": priority_tier,
         "explanation": explanation,
         "explanation_source": explanation_source,
+        "explanation_grounding": explanation_grounding,
         "stage_timings_ms": timings,
         "completed_stages": completed,
         "module_statuses": modules,

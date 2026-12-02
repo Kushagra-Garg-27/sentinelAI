@@ -44,10 +44,13 @@ services:
       DEBUG: "false"
       FRONTEND_ORIGIN: http://localhost:5173
       UPLOAD_DIR: /app/uploads
+      HF_HOME: /models/hf
+      WHISPER_LOCAL_FILES_ONLY: "${WHISPER_LOCAL_FILES_ONLY:-false}"
     ports:
       - "8000:8000"
     volumes:
       - uploads_data:/app/uploads
+      - hf_cache:/models/hf
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
@@ -69,3 +72,4 @@ volumes:
   postgres_data:
   ollama_data:
   uploads_data:
+  hf_cache:

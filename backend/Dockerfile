@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY pyproject.toml .
 COPY sentinel ./sentinel
-RUN pip install --no-cache-dir --prefix=/install .
+RUN pip install --no-cache-dir --prefix=/install ".[whisper]"
 
 # Final runtime image
 FROM python:3.12-slim AS runtime
@@ -32,8 +32,8 @@ COPY --from=builder /install /usr/local
 
 # Create non-root user for security compliance
 RUN useradd -m -u 1000 appuser && \
-    mkdir -p /app/uploads && \
-    chown -R appuser:appuser /app
+    mkdir -p /app/uploads /models/hf && \
+    chown -R appuser:appuser /app /models
 
 COPY . /app
 RUN chown -R appuser:appuser /app
@@ -43,7 +43,8 @@ USER appuser
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=8000 \
-    UPLOAD_DIR=/app/uploads
+    UPLOAD_DIR=/app/uploads \
+    HF_HOME=/models/hf
 
 EXPOSE 8000
 

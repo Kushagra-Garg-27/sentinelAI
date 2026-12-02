@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -205,11 +205,10 @@ async def list_cases(
     cases = list(result.scalars().all())
 
     # Count total
-    count_query = select(Case)
+    count_query = select(func.count()).select_from(Case)
     if status_filter:
         count_query = count_query.where(Case.status == status_filter)
-    count_result = await db.execute(count_query)
-    total = len(list(count_result.scalars().all()))
+    total = int((await db.execute(count_query)).scalar_one() or 0)
 
     return cases, total
 

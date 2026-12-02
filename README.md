@@ -11,8 +11,8 @@
 
 Rather than claiming brittle "autonomous AI decision-making", SentinelAI implements a **Human-in-the-Loop Intelligence Pipeline**:
 1. **Multi-Modal Evidence Intake**: Ingests victim narratives, audio recordings (Whisper ASR), transaction data (UPI, Bank, IFSC, UTR), and screenshot evidence.
-2. **LangGraph StateGraph Multi-Agent Engine**: Concurrently executes Voice Intelligence, Fraud Typology Classification, and Graph + Geospatial Correlation.
-3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen2.5:3b` optimized for AVX2 CPU and 16GB RAM) with transparent deterministic heuristic fallback when offline.
+2. **LangGraph StateGraph Multi-Agent Engine**: Executes sequential pipeline nodes for Voice Intelligence, Fraud Typology Classification, Graph + Geospatial Correlation, and Threat Fusion.
+3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen2.5:3b` optimized for AVX2 CPU and 16GB RAM) with transparent deterministic heuristic fallback when offline, plus `faster-whisper` (`small`, `cpu`, `int8`) for bilingual audio transcription.
 4. **Interactive Analyst Dashboard**: Built in React with real-time risk gauges, interactive syndicate graph visualizations (vis-network), and a dynamic Fraud Watchlist registry.
 
 ---
@@ -82,9 +82,9 @@ Rather than claiming brittle "autonomous AI decision-making", SentinelAI impleme
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.10+
-- Node.js 18+ & npm
-- [Ollama](https://ollama.com) (for local LLM inference)
+- Python 3.11–3.12 (`3.12` recommended; `requires-python = ">=3.11,<3.13"`)
+- Node.js 20+ & npm (or Docker Compose for containerized PostgreSQL/backend/frontend)
+- [Ollama](https://ollama.com) (for local LLM inference; optional during offline/heuristic runs)
 
 ### 1. Local LLM Setup (Ollama)
 ```bash
@@ -106,8 +106,8 @@ venv\Scripts\activate
 # On Linux/macOS:
 source venv/bin/activate
 
-# Install dependencies
-pip install -e ".[dev]"
+# Install dependencies (include [whisper] for audio ASR, [dev] for test/lint tools)
+pip install -e ".[dev,whisper]"
 
 # Copy environment template and configure required variables:
 # - ENV=dev (or test | prod)
@@ -115,6 +115,10 @@ pip install -e ".[dev]"
 # - SEED_ANALYST_EMAIL & SEED_ANALYST_PASSWORD (optional in dev/test to create an initial analyst)
 # - ENABLE_DEMO_ENDPOINTS (defaults to true in dev, false in test/prod)
 cp .env.example .env
+
+# Apply database migrations and verify readiness
+alembic upgrade head
+python -m sentinel.scripts.preflight --seed-demo
 
 # Run FastAPI server
 uvicorn sentinel.main:app --host 127.0.0.1 --port 8000 --reload
@@ -141,13 +145,19 @@ No default analyst credentials are hardcoded. To seed an initial local `analyst`
 
 ---
 
-## 🧪 Test Suite
+## 🧪 Test Suite & Evaluation
 
-Run full automated unit and integration tests (100% pass rate across 46 tests):
+Run automated unit and integration tests (supports both in-memory SQLite under `ENV=test` and PostgreSQL via `TEST_DATABASE_URL`; see [PROJECT_STATUS.md](PROJECT_STATUS.md) for current verification counts):
 ```bash
 cd backend
-python -m pytest tests/ -v
+ENV=test python -m pytest -q
 ```
+
+Evaluation artifacts on the synthetic dataset (`sentinelai_dataset/`) live in:
+- [docs/eval/EVALUATION.md](docs/eval/EVALUATION.md) — Heuristic-mode pipeline baseline & scope disclaimers
+- [docs/eval/graph_diagnosis.md](docs/eval/graph_diagnosis.md) — Per-batch entity recall/precision & miss buckets
+- [docs/eval/ring_linkability.md](docs/eval/ring_linkability.md) — Ring-linkability decomposition & control analysis
+- [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) & [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) — Demo preflight & operational checklist
 
 ---
 
@@ -156,7 +166,7 @@ python -m pytest tests/ -v
 - [SentinelAI_architecture.md](SentinelAI_architecture.md) — Technical specifications, state schema, and mathematical scoring.
 - [SentinelAI_PRD.md](SentinelAI_PRD.md) — Product requirements, functional scope, and threat models.
 - [SentinelAI_rules.md](SentinelAI_rules.md) — Architectural governance, security constraints, and coding rules.
-- [PROJECT_AUDIT.md](PROJECT_AUDIT.md) — Platform audit matrix and implementation checkpoints.
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) — Live test, route, migration, and readiness summary.
 
 ---
 

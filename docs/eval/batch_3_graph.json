@@ -1,0 +1,180 @@
+{
+  "batch": 3,
+  "cases_total": 100,
+  "entities_count": 8,
+  "links_count": 12,
+  "clusters_count": 4,
+  "clustered_cases_count": 8,
+  "roles": {
+    "suspect": 12
+  },
+  "victim_tx_field_cases": 0,
+  "extraction_by_type": {
+    "phone": {
+      "hint_total": 18,
+      "extracted_total": 12,
+      "matched": 12,
+      "missed": 6,
+      "extra": 0,
+      "recall": 0.6667,
+      "precision": 1.0
+    },
+    "upi": {
+      "hint_total": 0,
+      "extracted_total": 0,
+      "matched": 0,
+      "missed": 0,
+      "extra": 0,
+      "recall": null,
+      "precision": null
+    },
+    "bank_account": {
+      "hint_total": 0,
+      "extracted_total": 0,
+      "matched": 0,
+      "missed": 0,
+      "extra": 0,
+      "recall": null,
+      "precision": null
+    }
+  },
+  "miss_buckets": {
+    "not_in_evidence": 6,
+    "separator/format variant": 0,
+    "Devanagari or spelled-out digits": 0,
+    "transaction key not read": 0,
+    "country-code/prefix variant": 0,
+    "case/handle variant": 0,
+    "other": 0
+  },
+  "miss_examples": {
+    "not_in_evidence": [
+      {
+        "case_id": "SYN_CASE_000152",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3DS000",
+        "normalized": "SYN_PHONE_B3DS000",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000172",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3DS004",
+        "normalized": "SYN_PHONE_B3DS004",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000186",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3D0001",
+        "normalized": "SYN_PHONE_B3D0001",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000196",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3D0002",
+        "normalized": "SYN_PHONE_B3D0002",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000224",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3VS000",
+        "normalized": "SYN_PHONE_B3VS000",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000238",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B3TS000",
+        "normalized": "SYN_PHONE_B3TS000",
+        "field": "not present in evidence"
+      }
+    ],
+    "separator/format variant": [],
+    "Devanagari or spelled-out digits": [],
+    "transaction key not read": [],
+    "country-code/prefix variant": [],
+    "case/handle variant": [],
+    "other": []
+  },
+  "ring_metrics": null,
+  "fp_controls": [
+    {
+      "case_id": "SYN_CASE_000151",
+      "cluster_id": "8109b945-00b0-4932-a8f2-88627f8505c8",
+      "priority_tier": "LOW",
+      "risk_score": 0,
+      "shared_entities": [
+        {
+          "entity_type": "phone",
+          "entity_value": "SYN_PHONE_B3DS000",
+          "role": "suspect",
+          "source_field": "transaction_data[0].counterparty_entity",
+          "dataset_hint_roles": [
+            "benign_shared_service_infrastructure"
+          ],
+          "shared_with": [
+            "SYN_CASE_000155"
+          ]
+        }
+      ],
+      "cluster_cases": [
+        "SYN_CASE_000151",
+        "SYN_CASE_000155"
+      ],
+      "classification": "dataset-planted shared id"
+    },
+    {
+      "case_id": "SYN_CASE_000155",
+      "cluster_id": "8109b945-00b0-4932-a8f2-88627f8505c8",
+      "priority_tier": "LOW",
+      "risk_score": 20,
+      "shared_entities": [
+        {
+          "entity_type": "phone",
+          "entity_value": "SYN_PHONE_B3DS000",
+          "role": "suspect",
+          "source_field": "transaction_data[0].counterparty_entity",
+          "dataset_hint_roles": [
+            "benign_shared_service_infrastructure"
+          ],
+          "shared_with": [
+            "SYN_CASE_000151"
+          ]
+        }
+      ],
+      "cluster_cases": [
+        "SYN_CASE_000151",
+        "SYN_CASE_000155"
+      ],
+      "classification": "dataset-planted shared id"
+    },
+    {
+      "case_id": "SYN_CASE_000175",
+      "cluster_id": "b9ba6d76-b72b-4807-a54a-681d267d59be",
+      "priority_tier": "LOW",
+      "risk_score": 37,
+      "shared_entities": [
+        {
+          "entity_type": "phone",
+          "entity_value": "SYN_PHONE_B3DS004",
+          "role": "suspect",
+          "source_field": "transaction_data[0].counterparty_entity",
+          "dataset_hint_roles": [
+            "benign_shared_service_infrastructure"
+          ],
+          "shared_with": [
+            "SYN_CASE_000173"
+          ]
+        }
+      ],
+      "cluster_cases": [
+        "SYN_CASE_000173",
+        "SYN_CASE_000175"
+      ],
+      "classification": "dataset-planted shared id"
+    }
+  ]
+}

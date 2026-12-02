@@ -74,6 +74,7 @@ class Settings(BaseSettings):
         return self
 
     # ── Ollama / LLM ──────────────────────────────────────
+    llm_enabled: bool = True
     ollama_base_url: str = "http://localhost:11434"
     llm_model_name: str = "qwen2.5:3b"
     llm_seed: int = 42

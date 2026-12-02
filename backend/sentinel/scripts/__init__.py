@@ -1,1 +1,1 @@
-"""SentinelAI CLI scripts package."""
+"""Evaluation and diagnostic CLI scripts for SentinelAI."""

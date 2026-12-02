@@ -1,0 +1,134 @@
+{
+  "batch": 6,
+  "cases_total": 100,
+  "entities_count": 115,
+  "links_count": 117,
+  "clusters_count": 2,
+  "clustered_cases_count": 4,
+  "roles": {
+    "victim": 45,
+    "suspect": 45,
+    "unknown": 27
+  },
+  "victim_tx_field_cases": 45,
+  "extraction_by_type": {
+    "phone": {
+      "hint_total": 100,
+      "extracted_total": 0,
+      "matched": 0,
+      "missed": 100,
+      "extra": 0,
+      "recall": 0.0,
+      "precision": null
+    },
+    "upi": {
+      "hint_total": 100,
+      "extracted_total": 69,
+      "matched": 69,
+      "missed": 31,
+      "extra": 0,
+      "recall": 0.69,
+      "precision": 1.0
+    },
+    "bank_account": {
+      "hint_total": 103,
+      "extracted_total": 48,
+      "matched": 48,
+      "missed": 55,
+      "extra": 0,
+      "recall": 0.466,
+      "precision": 1.0
+    }
+  },
+  "miss_buckets": {
+    "not_in_evidence": 186,
+    "separator/format variant": 0,
+    "Devanagari or spelled-out digits": 0,
+    "transaction key not read": 0,
+    "country-code/prefix variant": 0,
+    "case/handle variant": 0,
+    "other": 0
+  },
+  "miss_examples": {
+    "not_in_evidence": [
+      {
+        "case_id": "SYN_CASE_000451",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06100",
+        "normalized": "SYN_PHONE_06100",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000451",
+        "entity_type": "upi",
+        "raw": "SYN_UPI_06100",
+        "normalized": "syn_upi_06100",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000451",
+        "entity_type": "bank_account",
+        "raw": "SYN_BANK_06100",
+        "normalized": "SYN_BANK_06100",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000452",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06101",
+        "normalized": "SYN_PHONE_06101",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000453",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06102",
+        "normalized": "SYN_PHONE_06102",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000454",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06303",
+        "normalized": "SYN_PHONE_06303",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000454",
+        "entity_type": "upi",
+        "raw": "SYN_UPI_06303",
+        "normalized": "syn_upi_06303",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000454",
+        "entity_type": "bank_account",
+        "raw": "SYN_BANK_06103",
+        "normalized": "SYN_BANK_06103",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000455",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06104",
+        "normalized": "SYN_PHONE_06104",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000456",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06105",
+        "normalized": "SYN_PHONE_06105",
+        "field": "not present in evidence"
+      }
+    ],
+    "separator/format variant": [],
+    "Devanagari or spelled-out digits": [],
+    "transaction key not read": [],
+    "country-code/prefix variant": [],
+    "case/handle variant": [],
+    "other": []
+  },
+  "ring_metrics": null,
+  "fp_controls": []
+}

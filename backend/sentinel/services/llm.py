@@ -71,6 +71,8 @@ async def check_ollama_alive(
     """Fast check with 0.5s timeout to determine if Ollama server is responding."""
     global _last_ollama_check_time, _last_ollama_check_url, _ollama_online
     active_settings = get_settings()
+    if not getattr(active_settings, "llm_enabled", True):
+        return False
     base_url = active_settings.ollama_base_url.rstrip("/")
     now = time.time()
 

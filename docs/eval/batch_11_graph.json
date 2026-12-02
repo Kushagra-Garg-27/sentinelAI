@@ -1,0 +1,105 @@
+{
+  "batch": 11,
+  "cases_total": 100,
+  "entities_count": 66,
+  "links_count": 66,
+  "clusters_count": 0,
+  "clustered_cases_count": 0,
+  "roles": {
+    "unknown": 16,
+    "suspect": 50
+  },
+  "victim_tx_field_cases": 0,
+  "extraction_by_type": {
+    "phone": {
+      "hint_total": 25,
+      "extracted_total": 21,
+      "matched": 21,
+      "missed": 4,
+      "extra": 0,
+      "recall": 0.84,
+      "precision": 1.0
+    },
+    "upi": {
+      "hint_total": 25,
+      "extracted_total": 25,
+      "matched": 25,
+      "missed": 0,
+      "extra": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "bank_account": {
+      "hint_total": 20,
+      "extracted_total": 20,
+      "matched": 20,
+      "missed": 0,
+      "extra": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "miss_buckets": {
+    "not_in_evidence": 4,
+    "separator/format variant": 0,
+    "Devanagari or spelled-out digits": 0,
+    "transaction key not read": 0,
+    "country-code/prefix variant": 0,
+    "case/handle variant": 0,
+    "other": 0
+  },
+  "miss_examples": {
+    "not_in_evidence": [
+      {
+        "case_id": "SYN_CASE_001006",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B11D0015",
+        "normalized": "SYN_PHONE_B11D0015",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_001026",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B11V0003",
+        "normalized": "SYN_PHONE_B11V0003",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_001041",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B11T0003",
+        "normalized": "SYN_PHONE_B11T0003",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_001046",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_B11T0004",
+        "normalized": "SYN_PHONE_B11T0004",
+        "field": "not present in evidence"
+      }
+    ],
+    "separator/format variant": [],
+    "Devanagari or spelled-out digits": [],
+    "transaction key not read": [],
+    "country-code/prefix variant": [],
+    "case/handle variant": [],
+    "other": []
+  },
+  "ring_metrics": {
+    "ring_label_field": "graph_expectations.cluster",
+    "ring_groups_total": 5,
+    "ring_groups_multi_member": 5,
+    "ring_groups_exact": 0,
+    "ring_groups_partial": 0,
+    "ring_groups_with_shared_extracted_entity": 0,
+    "ring_groups_exact_of_shared_extracted": 0,
+    "pairwise_tp": 0,
+    "pairwise_fp": 0,
+    "pairwise_fn": 37,
+    "pairwise_precision": null,
+    "pairwise_recall": 0.0,
+    "false_merge_clusters": 0
+  },
+  "fp_controls": []
+}

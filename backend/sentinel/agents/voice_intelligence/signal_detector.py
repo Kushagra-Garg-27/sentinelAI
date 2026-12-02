@@ -12,7 +12,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from sentinel.config import get_settings
-from sentinel.services.llm import detect_voice_signals_fallback, generate_completion
+from sentinel.services.llm import (
+    clear_last_llm_failure_reason,
+    detect_voice_signals_fallback,
+    generate_completion,
+)
 
 logger = logging.getLogger("sentinel.voice.detector")
 
@@ -71,6 +75,7 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
 
     settings = get_settings()
     prompt = VOICE_ANALYSIS_PROMPT.format(text=text.strip())
+    clear_last_llm_failure_reason()
     response = await generate_completion(
         prompt=prompt,
         system_prompt=SYSTEM_PROMPT,

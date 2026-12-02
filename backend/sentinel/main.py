@@ -5,8 +5,9 @@ Single-process modular monolith (architecture.md Section 4).
 Enterprise cybercrime intelligence and triage platform.
 """
 
+import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,6 +17,7 @@ from sentinel.api.error_handlers import register_error_handlers
 from sentinel.config import get_settings
 from sentinel.database import init_db
 from sentinel.middleware.request_logging import RequestLoggingMiddleware
+from sentinel.services.analysis_service import recover_incomplete_cases
 
 settings = get_settings()
 
@@ -37,8 +39,16 @@ async def lifespan(app: FastAPI):
         "DEBUG mode" if settings.debug else "production mode",
     )
     await init_db()
-    yield
-    logger.info("SentinelAI shutting down")
+    recovery_task = asyncio.create_task(recover_incomplete_cases())
+    app.state.recovery_task = recovery_task
+    try:
+        yield
+    finally:
+        if not recovery_task.done():
+            recovery_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await recovery_task
+        logger.info("SentinelAI shutting down")
 
 
 # ── FastAPI Application ───────────────────────────────────

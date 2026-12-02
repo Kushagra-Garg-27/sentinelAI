@@ -6,10 +6,13 @@ Includes deterministic rule-based heuristic fallback when Ollama is offline,
 ensuring uninterrupted local testing and evaluation.
 """
 
+import asyncio
+import contextvars
 import json
 import logging
 import re
 import time
+import weakref
 from typing import Any
 
 import httpx
@@ -23,6 +26,36 @@ settings = get_settings()
 _last_ollama_check_time = 0.0
 _last_ollama_check_url = ""
 _ollama_online = False
+
+_last_llm_failure_reason: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "_last_llm_failure_reason",
+    default=None,
+)
+_llm_semaphores: weakref.WeakKeyDictionary[
+    asyncio.AbstractEventLoop, tuple[int, asyncio.Semaphore]
+] = weakref.WeakKeyDictionary()
+
+
+def get_last_llm_failure_reason() -> str | None:
+    """Return the failure reason recorded by the most recent generate_completion call in this context."""
+    return _last_llm_failure_reason.get()
+
+
+def clear_last_llm_failure_reason() -> None:
+    """Reset the context-local LLM failure reason."""
+    _last_llm_failure_reason.set(None)
+
+
+def _get_llm_semaphore(limit: int) -> asyncio.Semaphore:
+    """Return a per-event-loop semaphore bounding concurrent Ollama requests."""
+    effective_limit = max(1, int(limit or 1))
+    loop = asyncio.get_running_loop()
+    entry = _llm_semaphores.get(loop)
+    if entry is None or entry[0] != effective_limit:
+        sem = asyncio.Semaphore(effective_limit)
+        _llm_semaphores[loop] = (effective_limit, sem)
+        return sem
+    return entry[1]
 
 
 def reset_ollama_status_cache() -> None:
@@ -107,81 +140,106 @@ async def generate_completion(
     Send prompt to self-hosted Ollama instance if online.
     Uses Pydantic model_json_schema() when schema_model is provided, deterministic
     options (temperature=0, seed=settings.llm_seed), Qwen3 think suppression,
-    <think> tag stripping, and 1 retry on malformed JSON or schema validation failure.
-    Returns None when Ollama is unreachable or validation fails after retry.
+    <think> tag stripping, bounded concurrency semaphore, and 1 retry on malformed JSON
+    or schema validation failure. Returns None on offline/error/timeout.
     """
-    if not await check_ollama_alive(transport=transport):
+    clear_last_llm_failure_reason()
+    active_settings = get_settings()
+    if not getattr(active_settings, "llm_enabled", True):
+        _last_llm_failure_reason.set("llm_offline")
         return None
 
-    active_settings = get_settings()
-    url = f"{active_settings.ollama_base_url.rstrip('/')}/api/generate"
-    payload: dict[str, Any] = {
-        "model": active_settings.llm_model_name,
-        "prompt": prompt,
-        "system": system_prompt,
-        "stream": False,
-        "options": {
-            "temperature": 0,
-            "seed": active_settings.llm_seed,
-        },
-    }
-    if schema_model is not None:
-        payload["format"] = schema_model.model_json_schema()
-        require_json = True
-    elif require_json:
-        payload["format"] = "json"
-
-    if _should_disable_thinking(active_settings):
-        payload["think"] = False
-
-    max_attempts = 2 if (require_json or schema_model is not None) else 1
-    client_kwargs: dict[str, Any] = {"timeout": active_settings.llm_request_timeout}
-    if transport is not None:
-        client_kwargs["transport"] = transport
-
-    for attempt in range(max_attempts):
-        try:
-            async with httpx.AsyncClient(**client_kwargs) as client:
-                response = await client.post(url, json=payload)
-        except (httpx.HTTPError, ValueError) as exc:
-            logger.warning("Ollama request error: %s", exc)
+    semaphore = _get_llm_semaphore(getattr(active_settings, "llm_max_concurrency", 1))
+    async with semaphore:
+        if not await check_ollama_alive(transport=transport):
+            _last_llm_failure_reason.set("llm_offline")
             return None
 
-        if response.status_code != 200:
-            logger.warning("Ollama returned HTTP %s: %s", response.status_code, response.text[:200])
-            return None
-
-        try:
-            data = response.json()
-        except ValueError as exc:
-            logger.warning("Invalid HTTP JSON envelope from Ollama: %s", exc)
-            if attempt + 1 < max_attempts:
-                continue
-            return None
-
-        raw_response = strip_think_tags(str(data.get("response", "")))
-        if not require_json:
-            return raw_response
-
-        try:
-            parsed = _extract_json_dict(raw_response)
-            if schema_model is not None:
-                validated = schema_model.model_validate(parsed)
-                return validated.model_dump()
-            return parsed
-        except (json.JSONDecodeError, ValidationError, ValueError) as exc:
-            logger.warning(
-                "LLM structured output attempt %d/%d failed validation (%s): %s",
-                attempt + 1,
-                max_attempts,
-                type(exc).__name__,
-                raw_response[:200],
+        active_settings = get_settings()
+        fields_set = getattr(active_settings, "model_fields_set", set())
+        if "llm_request_timeout" in fields_set and "llm_timeout_seconds" not in fields_set:
+            timeout_sec = active_settings.llm_request_timeout
+        else:
+            timeout_sec = getattr(
+                active_settings, "llm_timeout_seconds", active_settings.llm_request_timeout
             )
-            if attempt + 1 < max_attempts:
-                continue
-            return None
 
-    return None
+        url = f"{active_settings.ollama_base_url.rstrip('/')}/api/generate"
+        payload: dict[str, Any] = {
+            "model": active_settings.llm_model_name,
+            "prompt": prompt,
+            "system": system_prompt,
+            "stream": False,
+            "options": {
+                "temperature": 0,
+                "seed": active_settings.llm_seed,
+            },
+        }
+        if schema_model is not None:
+            payload["format"] = schema_model.model_json_schema()
+            require_json = True
+        elif require_json:
+            payload["format"] = "json"
+
+        if _should_disable_thinking(active_settings):
+            payload["think"] = False
+
+        max_attempts = 2 if (require_json or schema_model is not None) else 1
+        client_kwargs: dict[str, Any] = {"timeout": timeout_sec}
+        if transport is not None:
+            client_kwargs["transport"] = transport
+
+        for attempt in range(max_attempts):
+            try:
+                async with httpx.AsyncClient(**client_kwargs) as client:
+                    response = await client.post(url, json=payload)
+            except httpx.TimeoutException as exc:
+                logger.warning("Ollama request timed out after %ss: %s", timeout_sec, exc)
+                _last_llm_failure_reason.set("llm_timeout")
+                return None
+            except (httpx.HTTPError, ValueError) as exc:
+                logger.warning("Ollama request error: %s", exc)
+                _last_llm_failure_reason.set("llm_error")
+                return None
+
+            if response.status_code != 200:
+                logger.warning("Ollama returned HTTP %s: %s", response.status_code, response.text[:200])
+                _last_llm_failure_reason.set("llm_error")
+                return None
+
+            try:
+                data = response.json()
+            except ValueError as exc:
+                logger.warning("Invalid HTTP JSON envelope from Ollama: %s", exc)
+                if attempt + 1 < max_attempts:
+                    continue
+                _last_llm_failure_reason.set("llm_invalid_output")
+                return None
+
+            raw_response = strip_think_tags(str(data.get("response", "")))
+            if not require_json:
+                return raw_response
+
+            try:
+                parsed = _extract_json_dict(raw_response)
+                if schema_model is not None:
+                    validated = schema_model.model_validate(parsed)
+                    return validated.model_dump()
+                return parsed
+            except (json.JSONDecodeError, ValidationError, ValueError) as exc:
+                logger.warning(
+                    "LLM structured output attempt %d/%d failed validation (%s): %s",
+                    attempt + 1,
+                    max_attempts,
+                    type(exc).__name__,
+                    raw_response[:200],
+                )
+                if attempt + 1 < max_attempts:
+                    continue
+                _last_llm_failure_reason.set("llm_invalid_output")
+                return None
+
+        return None
 
 
 # ── Heuristic Fallbacks (when Ollama is offline) ───────────────

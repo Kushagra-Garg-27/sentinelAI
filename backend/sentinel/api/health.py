@@ -4,7 +4,10 @@ Health check endpoints.
 Returns application status and readiness checks for database, LLM, and disk.
 """
 
+import asyncio
 import os
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -16,6 +19,14 @@ from sentinel.services.llm import check_ollama_alive
 
 router = APIRouter()
 settings = get_settings()
+
+
+def _check_storage_writable(upload_dir: str) -> None:
+    """Verify upload storage directory exists and accepts writes."""
+    os.makedirs(upload_dir, exist_ok=True)
+    test_file = Path(upload_dir) / ".health_check_tmp"
+    test_file.write_text("ok", encoding="utf-8")
+    test_file.unlink()
 
 
 @router.get("/health")
@@ -78,13 +89,9 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
     # 3. Storage
     upload_dir = settings.upload_dir
     try:
-        os.makedirs(upload_dir, exist_ok=True)
-        test_file = os.path.join(upload_dir, ".health_check_tmp")
-        with open(test_file, "w") as f:
-            f.write("ok")
-        os.remove(test_file)
+        await asyncio.to_thread(_check_storage_writable, upload_dir)
         components["storage"] = {"status": "up", "path": upload_dir}
-    except Exception as e:
+    except OSError as e:
         components["storage"] = {"status": "degraded", "error": str(e)}
 
     status_code = status.HTTP_200_OK if db_ok else status.HTTP_503_SERVICE_UNAVAILABLE

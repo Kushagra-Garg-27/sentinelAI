@@ -6,6 +6,7 @@ from screenshot evidence (architecture.md Section 5.1).
 Gracefully handles missing local tesseract binary.
 """
 
+import asyncio
 import logging
 from pathlib import Path
 from typing import Any
@@ -52,3 +53,10 @@ def extract_text_from_image(image_path: Path | str) -> str:
     """Extract text from a screenshot image using Tesseract OCR, or return empty string on failure."""
     text, _ = extract_text_from_image_with_status(image_path)
     return text
+
+
+async def extract_text_from_image_with_status_async(
+    image_path: Path | str,
+) -> tuple[str, dict[str, Any]]:
+    """Run blocking Tesseract OCR off the asyncio event loop."""
+    return await asyncio.to_thread(extract_text_from_image_with_status, image_path)

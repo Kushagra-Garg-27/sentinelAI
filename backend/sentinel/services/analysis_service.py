@@ -9,13 +9,19 @@ Executes the 4-module intelligence pipeline via LangGraph State Machine:
 (architecture.md Section 4, Section 5).
 """
 
+import asyncio
 import logging
 import time
 import uuid
+from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from sentinel.config import get_settings
+from sentinel.database import async_session_factory
 from sentinel.models.case import Case
 from sentinel.orchestration.state import SentinelState
 from sentinel.orchestration.workflow import compiled_sentinel_workflow
@@ -51,7 +57,9 @@ async def analyze_case(
     existing_modules = dict((case.pipeline_metadata or {}).get("modules") or {})
     ocr_text: str | None = None
     if case.screenshot_file_ref and "ocr" not in existing_modules:
-        extracted_ocr, ocr_meta = extract_text_from_image_with_status(case.screenshot_file_ref)
+        extracted_ocr, ocr_meta = await asyncio.to_thread(
+            extract_text_from_image_with_status, case.screenshot_file_ref
+        )
         existing_modules["ocr"] = ocr_meta
         if extracted_ocr:
             ocr_text = extracted_ocr
@@ -159,3 +167,60 @@ async def analyze_case(
         f"Total Signals={len(case.signals)}."
     )
     return case
+
+
+async def recover_incomplete_cases(
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+    batch_limit: int | None = None,
+) -> int:
+    """
+    Recover cases left in 'submitted' or 'processing' without completed Threat Fusion.
+    Bounded by settings.recovery_batch_limit and logs counts only (no case content).
+    """
+    active_settings = get_settings()
+    factory = session_factory or async_session_factory
+    limit = max(0, int(batch_limit if batch_limit is not None else active_settings.recovery_batch_limit))
+    if limit == 0:
+        return 0
+
+    try:
+        async with factory() as scan_db:
+            stmt = (
+                select(Case)
+                .where(Case.status.in_(["submitted", "processing"]))
+                .order_by(Case.submitted_at.asc())
+            )
+            candidates = list((await scan_db.execute(stmt)).scalars().all())
+    except SQLAlchemyError as exc:
+        logger.warning("Startup recovery scan skipped due to error: %s", type(exc).__name__)
+        return 0
+
+    pending_ids = [
+        c.id
+        for c in candidates
+        if "threat_fusion" not in ((c.pipeline_metadata or {}).get("completed_stages") or [])
+    ][:limit]
+
+    recovered = 0
+    failed = 0
+    for case_id in pending_ids:
+        try:
+            async with factory() as db:
+                case = await analyze_case(case_id, db)
+                meta = dict(case.pipeline_metadata or {})
+                meta["recovered_at"] = datetime.now(timezone.utc).isoformat()
+                case.pipeline_metadata = meta
+                await db.commit()
+                recovered += 1
+        except (HTTPException, OSError, RuntimeError, SQLAlchemyError, ValueError) as exc:
+            failed += 1
+            logger.warning("Startup recovery failed for 1 case: %s", type(exc).__name__)
+
+    logger.info(
+        "Startup recovery scan complete: candidates=%d, pending=%d, recovered=%d, failed=%d",
+        len(candidates),
+        len(pending_ids),
+        recovered,
+        failed,
+    )
+    return recovered

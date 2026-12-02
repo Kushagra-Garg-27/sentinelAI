@@ -20,7 +20,12 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from sentinel.config import get_settings
-from sentinel.services.llm import classify_typology_fallback, generate_completion
+from sentinel.services.llm import (
+    classify_typology_fallback,
+    clear_last_llm_failure_reason,
+    generate_completion,
+    get_last_llm_failure_reason,
+)
 
 logger = logging.getLogger("sentinel.fraud.typology")
 
@@ -99,6 +104,7 @@ async def classify_typology(text: str) -> dict[str, Any]:
 
     settings = get_settings()
     prompt = TYPOLOGY_PROMPT.format(text=text.strip())
+    clear_last_llm_failure_reason()
     response = await generate_completion(
         prompt=prompt,
         system_prompt=SYSTEM_PROMPT,
@@ -121,4 +127,7 @@ async def classify_typology(text: str) -> dict[str, Any]:
             }
 
     logger.info("Using deterministic heuristic fallback for fraud typology classification.")
-    return classify_typology_fallback(text)
+    fallback = classify_typology_fallback(text)
+    if get_last_llm_failure_reason() == "llm_timeout":
+        fallback["fallback_reason"] = "llm_timeout"
+    return fallback

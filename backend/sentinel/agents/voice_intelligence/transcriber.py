@@ -5,6 +5,7 @@ Implements multilingual speech-to-text transcription (architecture.md Section 5.
 Supports code-switched Hindi-English speech common in Indian digital arrest scams.
 """
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -55,14 +56,14 @@ async def transcribe_audio_with_status(
         logger.warning("Audio file not found: %s", path)
         return None, "audio_not_found"
 
-    model = get_whisper_model()
+    model = await asyncio.to_thread(get_whisper_model)
     if model is None:
         logger.warning("Whisper ASR engine offline; audio %s left untranscribed.", path.name)
         return None, "asr_unavailable"
 
     try:
         logger.info("Transcribing audio file: %s", path.name)
-        result = model.transcribe(str(path), language=None)
+        result = await asyncio.to_thread(model.transcribe, str(path), language=None)
         transcript = result.get("text", "").strip()
         logger.info("Transcription complete (%d chars).", len(transcript))
         return transcript, None

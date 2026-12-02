@@ -5,6 +5,7 @@ Implements Ingestion & Normalization pipeline (architecture.md Section 5.1).
 Converges audio, screenshot, complaint text, and transaction data into a unified Case record.
 """
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -149,8 +150,10 @@ async def ingest_or_merge_case(
             screenshot_path_str = str(target_img_path)
             logger.info(f"Saved screenshot evidence for case {case_id}: {img_filename}")
 
-            # Run OCR extraction
-            ocr_text, ocr_meta = extract_text_from_image_with_status(target_img_path)
+            # Run OCR extraction off the event loop
+            ocr_text, ocr_meta = await asyncio.to_thread(
+                extract_text_from_image_with_status, target_img_path
+            )
         except HTTPException:
             raise
         except Exception as exc:

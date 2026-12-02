@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from sentinel.services.llm import generate_completion
+from sentinel.services.llm import clear_last_llm_failure_reason, generate_completion
 
 logger = logging.getLogger("sentinel.threat_fusion.explainer")
 
@@ -172,6 +172,7 @@ ACCUMULATED STRUCTURED SIGNALS:
 Write the assessment adhering strictly to the provided signals. Do not invent any details not provided."""
 
     try:
+        clear_last_llm_failure_reason()
         completion = await generate_completion(
             prompt=prompt,
             system_prompt=EXPLAINER_SYSTEM_PROMPT,

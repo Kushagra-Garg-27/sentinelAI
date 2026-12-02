@@ -80,6 +80,9 @@ class Settings(BaseSettings):
     llm_seed: int = 42
     llm_disable_thinking: bool | None = None
     llm_request_timeout: int = 120
+    llm_timeout_seconds: int = 30
+    llm_max_concurrency: int = 1
+    recovery_batch_limit: int = 50
 
     # ── Whisper (ASR) ─────────────────────────────────────
     whisper_model_size: str = "small"

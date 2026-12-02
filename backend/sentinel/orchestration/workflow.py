@@ -17,6 +17,7 @@ from sentinel.agents.graph_intelligence import analyze_graph, extract_ifsc_codes
 from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
 from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
+from sentinel.services.llm import get_last_llm_failure_reason
 from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.orchestration.workflow")
@@ -144,7 +145,7 @@ async def fraud_analysis_node(
         else:
             mod_status = {
                 "status": "degraded",
-                "reason": "llm_offline_heuristic_fallback",
+                "reason": typology_info.get("fallback_reason") or "llm_offline_heuristic_fallback",
                 "partial_analysis": False,
             }
     except Exception as exc:
@@ -261,9 +262,14 @@ async def threat_fusion_node(
                 "explanation_source": "llm",
             }
         else:
+            reason = (
+                "llm_timeout"
+                if get_last_llm_failure_reason() == "llm_timeout"
+                else "llm_offline_template_fallback"
+            )
             mod_status = {
                 "status": "degraded",
-                "reason": "llm_offline_template_fallback",
+                "reason": reason,
                 "partial_analysis": False,
                 "explanation_source": "deterministic_template",
             }

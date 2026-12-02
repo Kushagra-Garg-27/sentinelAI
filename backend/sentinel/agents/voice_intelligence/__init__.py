@@ -18,6 +18,7 @@ from sentinel.agents.voice_intelligence.transcriber import (
     transcribe_audio_with_status,
 )
 from sentinel.models.case import Case
+from sentinel.services.llm import get_last_llm_failure_reason
 
 
 async def analyze_voice_with_meta(
@@ -57,9 +58,14 @@ async def analyze_voice_with_meta(
             "partial_analysis": True,
         }
     elif detector_source == "heuristic_fallback":
+        reason = (
+            "llm_timeout"
+            if get_last_llm_failure_reason() == "llm_timeout"
+            else "llm_offline_heuristic_fallback"
+        )
         module_status = {
             "status": "degraded",
-            "reason": "llm_offline_heuristic_fallback",
+            "reason": reason,
             "partial_analysis": False,
         }
     else:

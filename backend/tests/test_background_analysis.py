@@ -102,6 +102,11 @@ async def test_background_analyze_returns_202_fast_409_on_dup_and_completes(
     assert final_data["status"] == "submitted"
     assert final_data["risk_score"] == 82
     assert final_data["priority_tier"] == "HIGH"
+    # Wait briefly for any post-commit refresh/finally cleanup on slower DB connections (Postgres)
+    for _ in range(20):
+        if not analysis_service.is_case_in_flight(case_id):
+            break
+        await asyncio.sleep(0.025)
     assert not analysis_service.is_case_in_flight(case_id)
 
 

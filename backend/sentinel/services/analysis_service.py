@@ -194,6 +194,7 @@ async def _run_background_analysis(
     try:
         async with factory() as db:
             await analyze_case(case_id, db)
+            _in_flight_case_ids.discard(case_id)
     except Exception as exc:  # noqa: BLE001 - intentional catch-all for background task boundary
         exc_type = type(exc).__name__
         logger.error("Background analysis failed for case %s: %s", str(case_id)[:8], exc_type)

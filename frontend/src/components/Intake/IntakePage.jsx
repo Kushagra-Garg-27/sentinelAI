@@ -110,8 +110,19 @@ export function IntakePage() {
           <div className="banner-left">
             <CheckCircle2 size={24} className="text-emerald" />
             <div>
-              <h4>Evidence Ingested Successfully!</h4>
-              <p>Case registered under identity #{createdCase.id.slice(0, 8)}. Ready for multi-agent triage.</p>
+              {createdCase.duplicate ? (
+                <>
+                  <h4>Merged into existing case #{createdCase.id.slice(0, 8)}</h4>
+                  <p>
+                    Duplicate evidence detected ({createdCase.merged_fields?.length ? `merged: ${createdCase.merged_fields.join(", ")}` : "no new fields to merge"}).
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h4>Evidence Ingested Successfully!</h4>
+                  <p>Case registered under identity #{createdCase.id.slice(0, 8)}. Ready for multi-agent triage.</p>
+                </>
+              )}
             </div>
           </div>
           <div className="banner-actions">

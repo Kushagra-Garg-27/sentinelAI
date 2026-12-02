@@ -132,10 +132,11 @@ async def test_case_decision_confirm_and_reject(
     assert decision_res.status_code == 200
     assert decision_res.json()["status"] == "confirmed"
 
-    # 3. Attempt to modify already confirmed case should fail
+    # 3. Attempt to modify already confirmed case should return 409 Conflict
     second_decision = await client.post(
         f"/cases/{case_id}/decision",
         headers=auth_headers,
         json={"action": "reject"},
     )
-    assert second_decision.status_code == 400
+    assert second_decision.status_code == 409
+    assert second_decision.json()["detail"]["existing_outcome"] == "confirmed"

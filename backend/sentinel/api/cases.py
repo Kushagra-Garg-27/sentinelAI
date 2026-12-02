@@ -9,9 +9,10 @@ import logging
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from sentinel.agents.graph_intelligence.graph_builder import compute_clusters_and_cross_links
 from sentinel.api.auth import get_current_analyst
@@ -30,7 +31,7 @@ from sentinel.schemas.case import (
     EntityPublic,
 )
 from sentinel.services.analysis_service import analyze_case
-from sentinel.services.case_service import get_case_by_id, ingest_case, list_cases
+from sentinel.services.case_service import get_case_by_id, ingest_or_merge_case, list_cases
 
 logger = logging.getLogger("sentinel.api.cases")
 router = APIRouter()
@@ -39,6 +40,7 @@ router = APIRouter()
 
 @router.post("", response_model=CasePublic, status_code=status.HTTP_201_CREATED)
 async def submit_case(
+    response: Response,
     complaint_text: Annotated[str | None, Form()] = None,
     transaction_data: Annotated[str | None, Form()] = None,
     audio_file: UploadFile | None = None,
@@ -49,15 +51,21 @@ async def submit_case(
     """
     Submit raw evidence for ingestion and normalization into a Case row.
     Accepts complaint text, transaction fields, audio recording, or screenshot image.
+    Duplicate audio_sha256 or primary_utr merges into the existing case with HTTP 200.
     """
-    case = await ingest_case(
+    case, is_duplicate, merged_fields = await ingest_or_merge_case(
         db=db,
         complaint_text=complaint_text,
         transaction_data=transaction_data,
         audio_file=audio_file,
         screenshot_file=screenshot_file,
     )
-    return CasePublic.model_validate(case)
+    if is_duplicate:
+        response.status_code = status.HTTP_200_OK
+    payload = CasePublic.model_validate(case).model_dump()
+    payload["duplicate"] = is_duplicate
+    payload["merged_fields"] = merged_fields
+    return CasePublic(**payload)
 
 
 @router.get("", response_model=CaseListResponse)
@@ -155,6 +163,32 @@ async def get_case_graph(
     return topology
 
 
+async def _write_watchlist_entries(
+    db: AsyncSession,
+    case: Case,
+) -> list[uuid.UUID]:
+    """Promote all entities linked to a confirmed case onto the watchlist within the current transaction."""
+    watchlisted_entity_ids: list[uuid.UUID] = []
+    if case.entity_links:
+        for link in case.entity_links:
+            if link.entity:
+                link.entity.on_watchlist = True
+                watchlisted_entity_ids.append(link.entity.id)
+                stmt = select(WatchlistEntry).where(
+                    WatchlistEntry.entity_id == link.entity.id
+                )
+                existing_entry = (await db.execute(stmt)).scalar_one_or_none()
+                if not existing_entry:
+                    db.add(
+                        WatchlistEntry(
+                            entity_id=link.entity.id,
+                            confirmed_by_case_id=case.id,
+                        )
+                    )
+    await db.flush()
+    return watchlisted_entity_ids
+
+
 @router.post("/{case_id}/decision", response_model=CasePublic)
 async def submit_case_decision(
     case_id: uuid.UUID,
@@ -163,82 +197,101 @@ async def submit_case_decision(
     db: AsyncSession = Depends(get_db),
 ) -> CasePublic:
     """
-    Confirm or reject an alert.
+    Confirm or reject an alert atomically under row-level locking.
+    Returns HTTP 409 Conflict if already confirmed or rejected.
     If confirmed, all linked entities are added/reinforced on the fraud watchlist.
-    Records analyst action audit record.
     """
-    case = await get_case_by_id(db, case_id)
+    stmt = (
+        select(Case)
+        .options(
+            selectinload(Case.entity_links).selectinload(CaseEntityLink.entity),
+            selectinload(Case.analyst_actions).selectinload(AnalystAction.analyst),
+        )
+        .where(Case.id == case_id)
+        .with_for_update()
+    )
+    case = (await db.execute(stmt)).scalar_one_or_none()
     if not case:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Case with ID {case_id} not found.",
         )
 
-    if case.status in ["closed", "confirmed", "rejected"]:
+    if case.status in ("confirmed", "rejected", "closed"):
+        latest_action = (
+            max(case.analyst_actions, key=lambda a: a.created_at)
+            if case.analyst_actions
+            else None
+        )
+        decided_by = (
+            latest_action.analyst.name
+            if latest_action and latest_action.analyst
+            else None
+        )
+        decided_at = (
+            latest_action.created_at.isoformat()
+            if latest_action and latest_action.created_at
+            else None
+        )
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Case is already in '{case.status}' status and cannot be modified.",
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": f"Case is already '{case.status}' and cannot be modified.",
+                "existing_outcome": case.status,
+                "decided_by": decided_by,
+                "decided_at": decided_at,
+            },
         )
 
-    # Record analyst action audit record
-    action_record = AnalystAction(
-        case_id=case.id,
-        analyst_id=current_analyst.id,
-        action=decision.action,
-    )
-    db.add(action_record)
+    watchlisted_entity_ids: list[uuid.UUID] = []
+    try:
+        action_record = AnalystAction(
+            case_id=case.id,
+            analyst_id=current_analyst.id,
+            action=decision.action,
+        )
+        db.add(action_record)
 
-    # Update case status
-    if decision.action == "confirm":
-        case.status = "confirmed"
-        watchlisted_entity_ids = []
-        # Add linked entities to watchlist
-        if case.entity_links:
-            for link in case.entity_links:
-                if link.entity:
-                    link.entity.on_watchlist = True
-                    watchlisted_entity_ids.append(link.entity.id)
-                    # Check if watchlist entry already exists
-                    stmt = select(WatchlistEntry).where(WatchlistEntry.entity_id == link.entity.id)
-                    existing_entry = (await db.execute(stmt)).scalar_one_or_none()
-                    if not existing_entry:
-                        wl_entry = WatchlistEntry(
-                            entity_id=link.entity.id,
-                            confirmed_by_case_id=case.id,
-                        )
-                        db.add(wl_entry)
+        if decision.action == "confirm":
+            case.status = "confirmed"
+            watchlisted_entity_ids = await _write_watchlist_entries(db, case)
+        else:
+            case.status = "rejected"
 
         await db.commit()
         await db.refresh(case)
+    except Exception:
+        await db.rollback()
+        raise
 
-        # Trigger re-scoring of connected cases in the graph (PRD Section 25, FR-014)
-        if watchlisted_entity_ids:
-            connected_case_stmt = (
-                select(CaseEntityLink.case_id)
-                .where(
-                    CaseEntityLink.entity_id.in_(watchlisted_entity_ids),
-                    CaseEntityLink.case_id != case.id,
-                )
-                .distinct()
+    # Trigger re-scoring of connected cases in the graph (PRD Section 25, FR-014)
+    if decision.action == "confirm" and watchlisted_entity_ids:
+        connected_case_stmt = (
+            select(CaseEntityLink.case_id)
+            .where(
+                CaseEntityLink.entity_id.in_(watchlisted_entity_ids),
+                CaseEntityLink.case_id != case.id,
             )
-            connected_case_ids = (await db.execute(connected_case_stmt)).scalars().all()
-            for conn_id in connected_case_ids:
-                conn_case = await get_case_by_id(db, conn_id)
-                if conn_case and conn_case.status not in ["closed", "rejected"]:
-                    try:
-                        logger.info(f"Re-scoring connected case #{str(conn_id)[:8]} due to confirmed watchlist update.")
-                        await analyze_case(conn_id, db)
-                    except Exception as e:
-                        logger.warning(f"Failed to re-score connected case #{str(conn_id)[:8]}: {e}")
+            .distinct()
+        )
+        connected_case_ids = (await db.execute(connected_case_stmt)).scalars().all()
+        for conn_id in connected_case_ids:
+            conn_case = await get_case_by_id(db, conn_id)
+            if conn_case and conn_case.status not in ["closed", "rejected"]:
+                try:
+                    logger.info(
+                        f"Re-scoring connected case #{str(conn_id)[:8]} due to confirmed watchlist update."
+                    )
+                    await analyze_case(conn_id, db)
+                except Exception as e:
+                    logger.warning(
+                        f"Failed to re-score connected case #{str(conn_id)[:8]}: {e}"
+                    )
 
         await db.commit()
         await db.refresh(case)
-        return CasePublic.model_validate(case)
-    else:
-        case.status = "rejected"
-        await db.commit()
-        await db.refresh(case)
-        return CasePublic.model_validate(case)
+
+    return CasePublic.model_validate(case)
 
 
 @router.post("/{case_id}/analyze", response_model=CaseDetail)

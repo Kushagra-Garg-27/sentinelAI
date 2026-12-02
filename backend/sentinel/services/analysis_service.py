@@ -128,8 +128,9 @@ async def analyze_case(
         or any(m.get("status") in {"failed", "degraded"} for m in merged_modules.values() if isinstance(m, dict))
     )
 
-    # Pipeline execution metadata
-    case.pipeline_metadata = {
+    # Pipeline execution metadata (preserve ingestion/merge/recovery history)
+    prev_meta = case.pipeline_metadata if isinstance(case.pipeline_metadata, dict) else {}
+    new_pipeline_metadata: dict[str, object] = {
         "orchestrator": "LangGraph StateGraph v1.2",
         "total_duration_ms": total_duration_ms,
         "stage_timings_ms": final_state.get("stage_timings_ms", {}),
@@ -142,6 +143,11 @@ async def analyze_case(
         "ifsc_codes": final_state.get("ifsc_codes", []),
         "errors": final_state.get("errors", []),
     }
+    if "merge_log" in prev_meta:
+        new_pipeline_metadata["merge_log"] = prev_meta["merge_log"]
+    if "recovered_at" in prev_meta:
+        new_pipeline_metadata["recovered_at"] = prev_meta["recovered_at"]
+    case.pipeline_metadata = new_pipeline_metadata
 
     await db.commit()
     await db.refresh(case)

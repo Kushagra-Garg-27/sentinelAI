@@ -47,6 +47,8 @@ class CasePublic(BaseModel):
     degraded: bool = False
     partial_analysis: bool = False
     cluster_id: uuid.UUID | None = None
+    duplicate: bool = False
+    merged_fields: list[str] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
 

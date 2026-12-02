@@ -7,7 +7,7 @@ Central record for submitted evidence and analysis results.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, JSON, Text, Uuid, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, Uuid, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -29,9 +29,11 @@ class Case(Base):
 
     # ── Evidence fields ───────────────────────────────────
     audio_file_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    audio_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     screenshot_file_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
     transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
     complaint_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    primary_utr: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     transaction_data: Mapped[dict | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=True
     )

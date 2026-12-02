@@ -52,11 +52,11 @@ The current architecture is:
   - Fraud Intelligence
   - Graph Intelligence, including geospatial enrichment
   - Threat Fusion
-- Qwen3-8B, self-hosted, shared by three prompt templates:
+- Ollama local LLM (`LLM_MODEL_NAME`, default `qwen2.5:3b`; historically scoped as `Qwen3-8B`), self-hosted, shared by three prompt templates with deterministic heuristic fallback:
   - Voice signal detection
   - Fraud typology classification
   - Threat Fusion explanation
-- Whisper for multilingual speech-to-text.
+- `faster-whisper` (`small`, `cpu`, `int8`) for multilingual speech-to-text.
 - Tesseract OCR for narrow screenshot text extraction.
 - NetworkX + Louvain for graph analysis and community detection.
 
@@ -150,8 +150,8 @@ Primary purpose: analyze submitted call/audio evidence for Digital Arrest scam s
 - Produce structured signals rather than unsupported conclusions.
 
 **Technology:**
-- Whisper for ASR.
-- Qwen3-8B prompted call for signal detection.
+- `faster-whisper` for ASR.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) with deterministic heuristic fallback for signal detection.
 
 **Important boundary:**
 
@@ -174,7 +174,7 @@ Primary purpose: classify fraud typology and connect current evidence with known
   - supporting evidence references
 
 **Technology:**
-- Qwen3-8B prompted call constrained to the approved typology taxonomy.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to the approved typology taxonomy, with deterministic heuristic fallback.
 - PostgreSQL lookup for watchlist matching.
 
 **Important boundary:**
@@ -232,8 +232,8 @@ Primary purpose: combine structured outputs from Voice, Fraud, and Graph Intelli
 - Produce the final intelligence report.
 
 **Technology:**
-- Transparent, inspectable weighted-combination formula for the risk score.
-- Qwen3-8B for explanation generation.
+- Transparent, inspectable weighted-combination formula (`scorer.py`, tiers `HIGH >= 75`, `MEDIUM 45–74`, `LOW < 45`) for the risk score.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) with deterministic template fallback and grounding guard (`explanation_names_top_signal`) for explanation generation.
 
 **Critical rule:**
 
@@ -246,18 +246,18 @@ Auditable risk formula
       ↓
 Risk score (0–100)
       ↓
-Qwen3-8B
+Ollama LLM (qwen2.5:3b default)
       ↓
 Evidence-grounded explanation
 ```
 
-Qwen3-8B receives the structured evidence/signals required for explanation and must not invent facts, evidence, entities, scores, or relationships.
+The LLM receives the structured evidence/signals required for explanation and must not invent facts, evidence, entities, scores, or relationships.
 
 ---
 
-## 5. Qwen3-8B Rules
+## 5. Local LLM Rules (`LLM_MODEL_NAME`, default `qwen2.5:3b`)
 
-Qwen3-8B is the resolved shared local model for the current architecture.
+The configured local Ollama model (default `qwen2.5:3b`, configurable via `LLM_MODEL_NAME`; early drafts proposed 8B sizing) is the shared local model for the current architecture.
 
 It is used through three controlled prompt templates:
 1. Voice signal detection.
@@ -265,7 +265,7 @@ It is used through three controlled prompt templates:
 3. Threat Fusion explanation generation.
 
 **Model rules:**
-- Use the configured local Qwen3-8B model.
+- Use the configured local Ollama model via `LLM_MODEL_NAME`.
 - Keep the model replaceable through configuration.
 - Do not hardcode provider-specific assumptions throughout the codebase.
 - Constrain outputs with structured schemas where practical.
@@ -278,12 +278,11 @@ It is used through three controlled prompt templates:
 
 **Hardware/deployment rule:**
 
-Hardware and hosting are not yet confirmed — architecture.md Section 14 lists this as deferred, to be settled at hosting time. Do not hardcode assumptions about a specific machine.
-- Prefer a quantized Qwen3-8B deployment suitable for local inference, since GPU access is not guaranteed.
-- Ollama is the proposed simplest model-serving option for the demo, but the model-serving layer should remain replaceable.
+Hardware and hosting remain configurable — do not hardcode assumptions about a specific machine.
+- Use a quantized local deployment suitable for consumer CPU/GPU inference (`qwen2.5:3b` default, `LLM_MAX_CONCURRENCY=1`).
+- Ollama is the configured model-serving layer for local inference, with automatic deterministic heuristic fallback when offline.
 - Do not assume GPU availability.
-- The system must account for the possibility of CPU inference with higher latency.
-- Run a latency check once hosting is actually decided, before locking in a demo-day configuration.
+- Account for CPU inference latency when benchmarking live LLM mode.
 
 ---
 
@@ -539,10 +538,10 @@ Do not create additional agents unless there is a responsibility that cannot rea
 - LangGraph.
 
 **AI/ML:**
-- Whisper (ASR).
-- Qwen3-8B, self-hosted via Ollama or an equivalent serving layer — prompted, not fine-tuned, for Voice signal detection, Fraud typology, and Fusion explanation.
-- Hugging Face Transformers / PyTorch, only if needed as inference-serving dependencies for Whisper or Qwen3-8B — not for training a classifier. No trained/fine-tuned classifier is part of the current architecture; this was explicitly resolved in favor of prompted LLM calls, since no labelled training data exists (architecture.md Section 5.2).
-- scikit-learn only where justified, and never for a fraud/typology classifier — that role belongs to Qwen3-8B.
+- `faster-whisper` (`small`, `cpu`, `int8`, CTranslate2) for ASR.
+- Local Ollama model (`LLM_MODEL_NAME`, default `qwen2.5:3b`) — prompted, not fine-tuned, for Voice signal detection, Fraud typology, and Fusion explanation, with deterministic heuristic fallback when offline.
+- No trained/fine-tuned classifier is part of the current architecture; this was explicitly resolved in favor of prompted LLM calls with heuristic fallback (`SentinelAI_architecture.md` Section 5.2).
+- scikit-learn only where justified, and never for a fraud/typology classifier — that role belongs to the prompted local LLM / heuristic module.
 
 **Graph:**
 - NetworkX.
@@ -795,8 +794,8 @@ Every important component must be independently testable.
 - Input validation.
 - Evidence ingestion.
 - OCR handling.
-- Whisper integration boundaries.
-- Qwen3-8B structured outputs.
+- Whisper integration boundaries (`faster-whisper`).
+- Local Ollama LLM structured outputs and fallback boundaries.
 - Entity extraction.
 - Entity normalization.
 - Cross-case linking.
@@ -869,7 +868,7 @@ When modifying existing code:
 - Do not remove features without confirmation.
 - Do not introduce breaking changes silently.
 - Keep changes scoped to the requested feature.
-- Do not replace Qwen3-8B, PostgreSQL, NetworkX, LangGraph, or other architecture decisions without an explicit project decision.
+- Do not replace the configured local LLM (`LLM_MODEL_NAME`), PostgreSQL, NetworkX, LangGraph, or core architectural boundaries without an explicit project decision.
 
 ---
 
@@ -918,7 +917,7 @@ When an AI coding assistant modifies SentinelAI:
 - Preserve working functionality.
 - Keep changes modular.
 - Follow the defined module boundaries.
-- Use Qwen3-8B according to its assigned roles.
+- Use the configured local Ollama LLM (`LLM_MODEL_NAME`, default `qwen2.5:3b`) according to its assigned roles.
 - Preserve human-in-the-loop behavior.
 - Keep outputs evidence-grounded.
 - Test modified functionality.

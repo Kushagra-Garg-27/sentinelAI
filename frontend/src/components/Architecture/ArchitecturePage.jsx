@@ -29,8 +29,8 @@ const buildAgents = (llmModel) => [
     typeClass: 'badge-ai',
     role: 'Linguistic coercion & acoustic cue extraction',
     description:
-      'Transcribes speech via OpenAI Whisper and analyzes transcripts for authority impersonation and urgency/fear pressure tactics with robust heuristic fallbacks.',
-    technologies: ['Whisper ASR', `${llmModel} Prompting`, 'Regex Linguistic Rules'],
+      'Transcribes speech via faster-whisper (CTranslate2) and analyzes transcripts for authority impersonation and urgency/fear pressure tactics with deterministic heuristic fallbacks.',
+    technologies: ['faster-whisper ASR', `${llmModel} Prompting`, 'Regex Linguistic Rules'],
   },
   {
     name: 'Fraud Intelligence Agent',
@@ -106,7 +106,7 @@ export function ArchitecturePage() {
         <div>
           <h1 className="page-title">Platform Intelligence Architecture</h1>
           <p className="page-subtitle">
-            Autonomous multi-agent LangGraph state machine with deterministic guardrails and human governance
+            Human-supervised multi-agent LangGraph state machine with deterministic guardrails and analyst governance
           </p>
         </div>
       </div>
@@ -209,24 +209,26 @@ export function ArchitecturePage() {
         <div className="principle-card">
           <h4>1. Offline-First Heuristic Reliability</h4>
           <p>
-            When local Ollama or GPU runtimes are unavailable, SentinelAI automatically falls back
-            to deterministic regex and rule-based extractors. Zero system downtime during LLM outages.
+            When local Ollama or GPU runtimes are unavailable, SentinelAI falls back to deterministic
+            regex and rule-based extractors so triage workflows remain available in heuristic mode.
           </p>
         </div>
 
         <div className="principle-card">
           <h4>2. Auditable Mathematical Scoring</h4>
           <p>
-            Risk scores (0-100) are computed mathematically from weighted signal confidence levels,
-            not hallucinated by generative models. Every score can be audited in a court of law.
+            Risk scores (0-100) are computed deterministically from weighted signal contributions and
+            confidence levels, not invented by generative models, keeping every score traceable to
+            extracted evidence records.
           </p>
         </div>
 
         <div className="principle-card">
           <h4>3. Non-Autonomous Human Governance</h4>
           <p>
-            SentinelAI does not execute autonomous legal or financial sanctions. It prepares intelligence
-            for sworn analysts who review and confirm findings before promoting entities to the live watchlist.
+            SentinelAI is a decision-support tool and never executes automated legal or financial
+            sanctions. Authorised analysts review and confirm findings before promoting entities to
+            the live watchlist.
           </p>
         </div>
       </div>

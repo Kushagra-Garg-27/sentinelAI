@@ -28,6 +28,7 @@ async def test_readiness_check(client: AsyncClient):
     assert "components" in data
     assert "database" in data["components"]
     assert data["components"]["database"]["status"] == "up"
+    assert data["components"]["database"]["dialect"] in ("sqlite", "postgresql")
     assert "llm" in data["components"]
     assert "storage" in data["components"]
     assert "X-Request-ID" in response.headers

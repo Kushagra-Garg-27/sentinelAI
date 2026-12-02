@@ -44,11 +44,21 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
     db_ok = True
 
     # 1. Database
+    bind = db.get_bind()
+    dialect = bind.dialect.name if bind is not None else "unknown"
     try:
         await db.execute(text("SELECT 1"))
-        components["database"] = {"status": "up", "detail": "connected"}
+        components["database"] = {
+            "status": "up",
+            "dialect": dialect,
+            "detail": "connected",
+        }
     except Exception as e:
-        components["database"] = {"status": "down", "error": str(e)}
+        components["database"] = {
+            "status": "down",
+            "dialect": dialect,
+            "error": str(e),
+        }
         db_ok = False
 
     # 2. LLM (Ollama)

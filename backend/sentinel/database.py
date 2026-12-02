@@ -58,30 +58,49 @@ async_session_factory = async_sessionmaker(
 async def init_db() -> None:
     """
     Initialize database connection and verify/create schema.
-    If primary PostgreSQL fails to connect, fallback to SQLite for local development.
+    PostgreSQL is primary. SQLite fallback is permitted only when environment in {'dev', 'test'};
+    in 'prod', startup fails if PostgreSQL is unreachable.
     """
     global engine, async_session_factory
+    active_settings = get_settings()
 
-    is_fallback = False
+    if active_settings.environment == "prod" and str(engine.url).startswith("sqlite"):
+        raise RuntimeError(
+            "SQLite database URL is not permitted when ENV=prod; configure PostgreSQL."
+        )
+
     try:
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
-        logger.info(f"Database connection established successfully: {engine.url.render_as_string(hide_password=True)}")
+        logger.info(
+            "Database connection established successfully: %s",
+            engine.url.render_as_string(hide_password=True),
+        )
     except Exception as exc:
-        if not engine.url.database or "sqlite" not in str(engine.url):
-            logger.warning(
-                f"Could not connect to PostgreSQL at {settings.database_url}: {exc}. "
-                f"Falling back to local SQLite database (sqlite+aiosqlite:///./sentinelai.db) for development."
-            )
+        if active_settings.environment in {"dev", "test"} and (
+            not engine.url.database or "sqlite" not in str(engine.url)
+        ):
             fallback_url = "sqlite+aiosqlite:///./sentinelai.db"
+            logger.warning(
+                "Could not connect to PostgreSQL at %s: %s. "
+                "Falling back to SQLite (%s) for %s environment.",
+                engine.url.render_as_string(hide_password=True),
+                exc,
+                fallback_url,
+                active_settings.environment,
+            )
             engine = _create_engine_for_url(fallback_url)
             async_session_factory = async_sessionmaker(
                 engine,
                 class_=AsyncSession,
                 expire_on_commit=False,
             )
-            is_fallback = True
         else:
+            logger.error(
+                "PostgreSQL connection failed in ENV=%s and SQLite fallback is disabled: %s",
+                active_settings.environment,
+                exc,
+            )
             raise
 
     # Ensure all models are registered with Base metadata

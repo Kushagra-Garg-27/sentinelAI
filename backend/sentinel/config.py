@@ -7,16 +7,34 @@ See .env.example for documentation of each variable.
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
+    # ── Runtime Environment ───────────────────────────────
+    environment: Literal["dev", "test", "prod"] = Field(
+        default="dev",
+        validation_alias=AliasChoices("ENV", "ENVIRONMENT", "environment"),
+    )
+
     # ── Database ──────────────────────────────────────────
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/sentinelai"
     database_url_sync: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/sentinelai"
+
+    @model_validator(mode="after")
+    def _sync_database_urls(self) -> "Settings":
+        """Derive synchronous Alembic URL from database_url if not explicitly overridden."""
+        if "database_url_sync" not in self.model_fields_set and "database_url" in self.model_fields_set:
+            if "+asyncpg" in self.database_url:
+                self.database_url_sync = self.database_url.replace("+asyncpg", "+psycopg2", 1)
+            elif "+aiosqlite" in self.database_url:
+                self.database_url_sync = self.database_url.replace("+aiosqlite", "", 1)
+        return self
 
     # ── Authentication ────────────────────────────────────
     secret_key: str = "CHANGE_ME_BEFORE_DEPLOYMENT"

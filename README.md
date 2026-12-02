@@ -107,9 +107,13 @@ venv\Scripts\activate
 source venv/bin/activate
 
 # Install dependencies
-pip install -e .
+pip install -e ".[dev]"
 
-# Copy environment template
+# Copy environment template and configure required variables:
+# - ENV=dev (or test | prod)
+# - SECRET_KEY (required when ENV != dev; ephemeral random key generated in dev if blank)
+# - SEED_ANALYST_EMAIL & SEED_ANALYST_PASSWORD (optional in dev/test to create an initial analyst)
+# - ENABLE_DEMO_ENDPOINTS (defaults to true in dev, false in test/prod)
 cp .env.example .env
 
 # Run FastAPI server
@@ -131,13 +135,9 @@ Analyst Portal: `http://127.0.0.1:5173`
 
 ---
 
-## 🔑 Demo Access Credentials
+## 🔑 Analyst Account Setup
 
-The platform uses a single unified **Analyst** operational access model:
-
-* **Analyst Identity**: `analyst1@sentinel.ai`
-* **Passcode**: `sentinel123`
-* **Role**: `analyst` (Priya Sharma)
+No default analyst credentials are hardcoded. To seed an initial local `analyst` user when `ENV=dev` (or `ENV=test`), set both `SEED_ANALYST_EMAIL` and `SEED_ANALYST_PASSWORD` in `backend/.env` before starting the backend (seeding is always disabled when `ENV=prod`).
 
 ---
 

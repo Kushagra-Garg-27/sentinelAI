@@ -116,25 +116,43 @@ async def init_db() -> None:
 
 
 async def _seed_default_analysts() -> None:
-    """Seed initial analyst account if database has no analysts."""
+    """
+    Seed initial analyst account in non-prod environments only when both
+    SEED_ANALYST_EMAIL and SEED_ANALYST_PASSWORD are configured.
+    """
+    from sqlalchemy import select
     from sentinel.models.analyst import Analyst
     from sentinel.services.auth import hash_password
-    from sqlalchemy import select
+
+    active_settings = get_settings()
+    if active_settings.environment == "prod":
+        return
+
+    email = (active_settings.seed_analyst_email or "").strip()
+    password = (active_settings.seed_analyst_password or "").strip()
+
+    if not email or not password:
+        if active_settings.environment == "dev":
+            logger.info(
+                "Skipping default analyst seeding: set SEED_ANALYST_EMAIL and "
+                "SEED_ANALYST_PASSWORD to create an initial analyst account."
+            )
+        return
 
     async with async_session_factory() as session:
-        result = await session.execute(select(Analyst).limit(1))
+        result = await session.execute(select(Analyst).where(Analyst.email == email).limit(1))
         existing = result.scalar_one_or_none()
         if existing is None:
-            logger.info("Seeding default analyst operational account...")
+            logger.info("Seeding default analyst operational account: %s", email)
             analyst = Analyst(
-                name="Priya Sharma",
-                email="analyst1@sentinel.ai",
-                password_hash=hash_password("sentinel123"),
+                name="Default Analyst",
+                email=email,
+                password_hash=hash_password(password),
                 role="analyst",
             )
             session.add(analyst)
             await session.commit()
-            logger.info("Default analyst account created: analyst1@sentinel.ai")
+            logger.info("Default analyst account created: %s", email)
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:

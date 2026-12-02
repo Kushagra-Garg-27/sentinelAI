@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Shield, Lock, Mail, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Shield, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('analyst1@sentinel.ai');
-  const [password, setPassword] = useState('sentinel123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -24,12 +24,6 @@ export function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const setCredentials = (userEmail, userPass) => {
-    setEmail(userEmail);
-    setPassword(userPass);
-    setError(null);
   };
 
   return (
@@ -101,20 +95,6 @@ export function LoginPage() {
             )}
           </button>
         </form>
-
-        <div className="login-quick-roles">
-          <span className="quick-roles-title">Demo Access Credentials:</span>
-          <div className="quick-role-buttons">
-            <button
-              type="button"
-              className="btn-role-chip active"
-              onClick={() => setCredentials('analyst1@sentinel.ai', 'sentinel123')}
-            >
-              <CheckCircle2 size={14} />
-              <span>Analyst Account (analyst1@sentinel.ai)</span>
-            </button>
-          </div>
-        </div>
 
         <div className="login-disclaimer">
           <span>

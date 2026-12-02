@@ -39,24 +39,30 @@ def create_access_token(
     expires_delta: timedelta | None = None,
 ) -> str:
     """Generate a signed JWT access token."""
+    active_settings = get_settings()
     to_encode = data.copy()
     now = datetime.now(timezone.utc)
     if expires_delta:
         expire = now + expires_delta
     else:
-        expire = now + timedelta(minutes=settings.access_token_expire_minutes)
+        expire = now + timedelta(minutes=active_settings.access_token_expire_minutes)
 
     to_encode.update({"exp": expire, "iat": now})
-    return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+    return jwt.encode(
+        to_encode,
+        active_settings.secret_key,
+        algorithm=active_settings.algorithm,
+    )
 
 
 def decode_access_token(token: str) -> dict[str, Any] | None:
     """Decode and validate a JWT access token. Returns claims dict or None."""
+    active_settings = get_settings()
     try:
         payload = jwt.decode(
             token,
-            settings.secret_key,
-            algorithms=[settings.algorithm],
+            active_settings.secret_key,
+            algorithms=[active_settings.algorithm],
         )
         return payload
     except JWTError:

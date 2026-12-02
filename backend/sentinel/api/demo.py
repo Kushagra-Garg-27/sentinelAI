@@ -11,18 +11,29 @@ import json
 import uuid
 import logging
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.api.auth import get_current_analyst
+from sentinel.config import get_settings
 from sentinel.database import get_db
 from sentinel.models.analyst import Analyst
 from sentinel.models.case import Case
 from sentinel.services.analysis_service import analyze_case
 from sentinel.services.case_service import ingest_case
+from sentinel.services.dataset_loader import get_available_batches, import_batch_cases
 
 logger = logging.getLogger("sentinel.demo")
 router = APIRouter()
+
+
+def require_demo_enabled() -> None:
+    """Return 404 when demo/seeding endpoints are disabled by configuration."""
+    if not get_settings().enable_demo_endpoints:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Demo endpoints are disabled.",
+        )
 
 DEMO_SCENARIOS = [
     {
@@ -81,6 +92,7 @@ DEMO_SCENARIOS = [
 @router.post("/seed", status_code=status.HTTP_201_CREATED)
 async def seed_demo_scenarios(
     current_analyst: Analyst = Depends(get_current_analyst),
+    _: None = Depends(require_demo_enabled),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """
@@ -117,12 +129,10 @@ async def seed_demo_scenarios(
     }
 
 
-from sentinel.services.dataset_loader import get_available_batches, import_batch_cases
-
-
 @router.get("/batches")
 async def list_dataset_batches(
     current_analyst: Analyst = Depends(get_current_analyst),
+    _: None = Depends(require_demo_enabled),
 ) -> dict:
     """
     List all 12 synthetic dataset batches available in sentinelai_dataset/ folder.
@@ -140,6 +150,7 @@ async def seed_dataset_batch(
     limit: int = 20,
     run_pipeline: bool = True,
     current_analyst: Analyst = Depends(get_current_analyst),
+    _: None = Depends(require_demo_enabled),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """

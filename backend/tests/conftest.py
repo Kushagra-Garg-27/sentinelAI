@@ -5,8 +5,12 @@ Sets up an isolated in-memory SQLite database and authenticated test clients.
 """
 
 import asyncio
+import os
 import uuid
 from typing import AsyncGenerator
+
+os.environ.setdefault("ENV", "test")
+os.environ.setdefault("SECRET_KEY", "pytest-test-secret-key-not-for-prod")
 
 import pytest
 import pytest_asyncio

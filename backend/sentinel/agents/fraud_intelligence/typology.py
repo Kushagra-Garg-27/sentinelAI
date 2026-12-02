@@ -15,7 +15,9 @@ Fixed taxonomy:
 """
 
 import logging
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
 
 from sentinel.config import get_settings
 from sentinel.services.llm import classify_typology_fallback, generate_completion
@@ -32,6 +34,23 @@ FIXED_TYPOLOGIES = [
     "legitimate",
     "other_fraud",
 ]
+
+
+class TypologyLLMResponse(BaseModel):
+    """Structured JSON schema passed to Ollama for Fraud Typology classification."""
+
+    typology_label: Literal[
+        "digital_arrest",
+        "customs_courier_scam",
+        "investment_sebi_fraud",
+        "sextortion",
+        "lottery_scam",
+        "job_fraud",
+        "legitimate",
+        "other_fraud",
+    ]
+    confidence: float = Field(ge=0.0, le=1.0)
+    rationale: str = Field(min_length=1)
 
 SYSTEM_PROMPT = f"""You are SentinelAI Fraud Intelligence, an expert Indian cybercrime analyst.
 Classify the submitted case evidence into exactly one of the following fixed typologies:
@@ -80,7 +99,12 @@ async def classify_typology(text: str) -> dict[str, Any]:
 
     settings = get_settings()
     prompt = TYPOLOGY_PROMPT.format(text=text.strip())
-    response = await generate_completion(prompt=prompt, system_prompt=SYSTEM_PROMPT, require_json=True)
+    response = await generate_completion(
+        prompt=prompt,
+        system_prompt=SYSTEM_PROMPT,
+        require_json=True,
+        schema_model=TypologyLLMResponse,
+    )
 
     if isinstance(response, dict) and "typology_label" in response:
         label = str(response.get("typology_label", "")).lower().strip()

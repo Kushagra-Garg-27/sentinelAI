@@ -7,12 +7,28 @@ Constrained to quote verbatim excerpts for explainability by construction.
 """
 
 import logging
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
 
 from sentinel.config import get_settings
 from sentinel.services.llm import detect_voice_signals_fallback, generate_completion
 
 logger = logging.getLogger("sentinel.voice.detector")
+
+
+class VoiceSignalLLMItem(BaseModel):
+    """Schema for a single linguistic signal returned by the LLM."""
+
+    type: Literal["authority_impersonation", "urgency_fear"]
+    confidence: float = Field(ge=0.0, le=1.0)
+    excerpt: str
+
+
+class VoiceSignalsLLMResponse(BaseModel):
+    """Structured JSON schema passed to Ollama for Voice Intelligence."""
+
+    signals: list[VoiceSignalLLMItem]
 
 SYSTEM_PROMPT = """You are SentinelAI Voice Intelligence, a forensic linguistic analyzer for cybercrime investigations.
 Your task is to analyze transcripts or victim statements and detect linguistic fraud indicators.
@@ -55,7 +71,12 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
 
     settings = get_settings()
     prompt = VOICE_ANALYSIS_PROMPT.format(text=text.strip())
-    response = await generate_completion(prompt=prompt, system_prompt=SYSTEM_PROMPT, require_json=True)
+    response = await generate_completion(
+        prompt=prompt,
+        system_prompt=SYSTEM_PROMPT,
+        require_json=True,
+        schema_model=VoiceSignalsLLMResponse,
+    )
 
     if isinstance(response, dict) and "signals" in response:
         raw_signals = response["signals"]

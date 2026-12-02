@@ -68,11 +68,16 @@ class Settings(BaseSettings):
         if self.enable_demo_endpoints is None:
             self.enable_demo_endpoints = self.environment == "dev"
 
+        if self.llm_disable_thinking is None:
+            self.llm_disable_thinking = self.llm_model_name.strip().lower().startswith("qwen3")
+
         return self
 
-    # ── Ollama / Qwen2.5-3B ──────────────────────────────
+    # ── Ollama / LLM ──────────────────────────────────────
     ollama_base_url: str = "http://localhost:11434"
     llm_model_name: str = "qwen2.5:3b"
+    llm_seed: int = 42
+    llm_disable_thinking: bool | None = None
     llm_request_timeout: int = 120
 
     # ── Whisper (ASR) ─────────────────────────────────────

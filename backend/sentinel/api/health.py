@@ -62,11 +62,14 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
         db_ok = False
 
     # 2. LLM (Ollama)
+    active_settings = get_settings()
     ollama_up = await check_ollama_alive()
     components["llm"] = {
         "status": "up" if ollama_up else "offline_heuristic_fallback",
+        "model": active_settings.llm_model_name,
+        "reachable": ollama_up,
         "detail": (
-            f"Ollama reachable at {settings.ollama_base_url}"
+            f"Ollama reachable at {active_settings.ollama_base_url}"
             if ollama_up
             else "Operating in robust offline heuristic fallback mode"
         ),

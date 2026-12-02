@@ -13,6 +13,7 @@ import time
 from typing import Any
 
 import httpx
+from pydantic import BaseModel, ValidationError
 
 from sentinel.config import get_settings
 
@@ -20,25 +21,75 @@ logger = logging.getLogger("sentinel.llm")
 settings = get_settings()
 
 _last_ollama_check_time = 0.0
+_last_ollama_check_url = ""
 _ollama_online = False
 
 
-async def check_ollama_alive() -> bool:
+def reset_ollama_status_cache() -> None:
+    """Clear the cached Ollama health status."""
+    global _last_ollama_check_time, _last_ollama_check_url, _ollama_online
+    _last_ollama_check_time = 0.0
+    _last_ollama_check_url = ""
+    _ollama_online = False
+
+
+def strip_think_tags(text: str) -> str:
+    """Remove Qwen3-style <think>...</think> reasoning blocks before parsing."""
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
+
+
+def _should_disable_thinking(active_settings: Any) -> bool:
+    """Return True when thinking suppression ('think': False) should be sent for this model."""
+    fields_set = getattr(active_settings, "model_fields_set", set())
+    if "llm_disable_thinking" in fields_set:
+        return bool(active_settings.llm_disable_thinking)
+    model_name = str(getattr(active_settings, "llm_model_name", "")).strip().lower()
+    if model_name.startswith("qwen3"):
+        return True
+    return bool(getattr(active_settings, "llm_disable_thinking", False))
+
+
+def _extract_json_dict(raw_response: str) -> dict[str, Any]:
+    """Parse JSON object directly or from markdown fenced block."""
+    try:
+        parsed = json.loads(raw_response)
+        if not isinstance(parsed, dict):
+            raise json.JSONDecodeError("Expected JSON object", raw_response, 0)
+        return parsed
+    except json.JSONDecodeError:
+        match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw_response, re.DOTALL)
+        if match:
+            parsed = json.loads(match.group(1))
+            if isinstance(parsed, dict):
+                return parsed
+        raise
+
+
+async def check_ollama_alive(
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> bool:
     """Fast check with 0.5s timeout to determine if Ollama server is responding."""
-    global _last_ollama_check_time, _ollama_online
+    global _last_ollama_check_time, _last_ollama_check_url, _ollama_online
+    active_settings = get_settings()
+    base_url = active_settings.ollama_base_url.rstrip("/")
     now = time.time()
-    # Cache status for 10 seconds to avoid repeating connection attempts
-    if now - _last_ollama_check_time < 10.0:
+
+    # Cache status for 10 seconds per configured base URL unless using custom transport
+    if transport is None and _last_ollama_check_url == base_url and (now - _last_ollama_check_time < 10.0):
         return _ollama_online
 
     _last_ollama_check_time = now
-    url = f"{settings.ollama_base_url.rstrip('/')}/api/tags"
+    _last_ollama_check_url = base_url
+    url = f"{base_url}/api/tags"
     try:
-        async with httpx.AsyncClient(timeout=0.5) as client:
+        client_kwargs: dict[str, Any] = {"timeout": 0.5}
+        if transport is not None:
+            client_kwargs["transport"] = transport
+        async with httpx.AsyncClient(**client_kwargs) as client:
             resp = await client.get(url)
             _ollama_online = resp.status_code == 200
             return _ollama_online
-    except Exception:
+    except (httpx.HTTPError, ValueError):
         _ollama_online = False
         return False
 
@@ -47,47 +98,88 @@ async def generate_completion(
     prompt: str,
     system_prompt: str = "",
     require_json: bool = True,
+    schema_model: type[BaseModel] | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
 ) -> dict[str, Any] | str | None:
     """
-    Send prompt to self-hosted Ollama Qwen3-8B instance if online.
-    Returns parsed JSON dictionary if require_json=True, else string response.
-    Returns None if Ollama is unreachable.
+    Send prompt to self-hosted Ollama instance if online.
+    Uses Pydantic model_json_schema() when schema_model is provided, deterministic
+    options (temperature=0, seed=settings.llm_seed), Qwen3 think suppression,
+    <think> tag stripping, and 1 retry on malformed JSON or schema validation failure.
+    Returns None when Ollama is unreachable or validation fails after retry.
     """
-    if not await check_ollama_alive():
+    if not await check_ollama_alive(transport=transport):
         return None
 
-    url = f"{settings.ollama_base_url.rstrip('/')}/api/generate"
-    payload = {
-        "model": settings.llm_model_name,
+    active_settings = get_settings()
+    url = f"{active_settings.ollama_base_url.rstrip('/')}/api/generate"
+    payload: dict[str, Any] = {
+        "model": active_settings.llm_model_name,
         "prompt": prompt,
         "system": system_prompt,
         "stream": False,
+        "options": {
+            "temperature": 0,
+            "seed": active_settings.llm_seed,
+        },
     }
-    if require_json:
+    if schema_model is not None:
+        payload["format"] = schema_model.model_json_schema()
+        require_json = True
+    elif require_json:
         payload["format"] = "json"
 
-    try:
-        async with httpx.AsyncClient(timeout=settings.llm_request_timeout) as client:
-            response = await client.post(url, json=payload)
-            if response.status_code == 200:
-                data = response.json()
-                raw_response = data.get("response", "").strip()
-                if require_json:
-                    try:
-                        return json.loads(raw_response)
-                    except json.JSONDecodeError:
-                        match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw_response, re.DOTALL)
-                        if match:
-                            return json.loads(match.group(1))
-                        logger.warning(f"Failed to parse JSON from Ollama response: {raw_response[:200]}")
-                        return None
-                return raw_response
-            else:
-                logger.warning(f"Ollama returned HTTP {response.status_code}: {response.text}")
-                return None
-    except Exception as exc:
-        logger.warning(f"Ollama request error: {exc}")
-        return None
+    if _should_disable_thinking(active_settings):
+        payload["think"] = False
+
+    max_attempts = 2 if (require_json or schema_model is not None) else 1
+    client_kwargs: dict[str, Any] = {"timeout": active_settings.llm_request_timeout}
+    if transport is not None:
+        client_kwargs["transport"] = transport
+
+    for attempt in range(max_attempts):
+        try:
+            async with httpx.AsyncClient(**client_kwargs) as client:
+                response = await client.post(url, json=payload)
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("Ollama request error: %s", exc)
+            return None
+
+        if response.status_code != 200:
+            logger.warning("Ollama returned HTTP %s: %s", response.status_code, response.text[:200])
+            return None
+
+        try:
+            data = response.json()
+        except ValueError as exc:
+            logger.warning("Invalid HTTP JSON envelope from Ollama: %s", exc)
+            if attempt + 1 < max_attempts:
+                continue
+            return None
+
+        raw_response = strip_think_tags(str(data.get("response", "")))
+        if not require_json:
+            return raw_response
+
+        try:
+            parsed = _extract_json_dict(raw_response)
+            if schema_model is not None:
+                validated = schema_model.model_validate(parsed)
+                return validated.model_dump()
+            return parsed
+        except (json.JSONDecodeError, ValidationError, ValueError) as exc:
+            logger.warning(
+                "LLM structured output attempt %d/%d failed validation (%s): %s",
+                attempt + 1,
+                max_attempts,
+                type(exc).__name__,
+                raw_response[:200],
+            )
+            if attempt + 1 < max_attempts:
+                continue
+            return None
+
+    return None
 
 
 # ── Heuristic Fallbacks (when Ollama is offline) ───────────────

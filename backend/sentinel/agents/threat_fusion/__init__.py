@@ -68,6 +68,7 @@ async def fuse_threat_intelligence_with_meta(
         "signals": accumulated_signals,
         "risk_score": risk_score,
         "priority_tier": priority_tier,
+        "explanation_source": explanation_source,
     }
     grounding = validate_explanation(explanation, structured_input)
     grounding_summary: dict[str, Any] = {
@@ -75,7 +76,13 @@ async def fuse_threat_intelligence_with_meta(
         "violations": [
             {"kind": v["kind"], "value": v["value"]} for v in grounding["violations"]
         ],
+        "soft_warnings": [
+            {"kind": w["kind"], "value": w["value"]} for w in grounding["soft_warnings"]
+        ],
         "soft_warning_count": len(grounding["soft_warnings"]),
+        "top_signal_not_named": any(
+            w["kind"] == "top_signal_not_named" for w in grounding["soft_warnings"]
+        ),
     }
 
     if not grounding["passed"] and explanation_source == "llm":

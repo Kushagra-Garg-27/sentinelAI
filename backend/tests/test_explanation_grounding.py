@@ -205,3 +205,55 @@ async def test_deterministic_template_passes_grounding_across_55_dataset_cases(
             failures.append((str(cid), grounding.get("violations") or []))
 
     assert not failures, f"Template grounding failed on dataset cases: {failures[:5]}"
+
+
+@pytest.mark.asyncio
+async def test_llm_explanation_omitting_top_signal_records_soft_warning_without_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """FR-016: omitting top contributing signal records soft warning without deterministic fallback."""
+    from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "llm_enabled", True)
+
+    async def fake_generate_completion(*_args, **_kwargs):
+        # Mentions correct score and tier, no fabricated identifiers, omits Watchlist Hit
+        return (
+            "Risk Score: 69/100 (MEDIUM priority). Caller simulated judicial officials "
+            "during the phone call."
+        )
+
+    monkeypatch.setattr(
+        "sentinel.agents.threat_fusion.explainer.generate_completion",
+        fake_generate_completion,
+    )
+
+    case = Case(
+        id=uuid.uuid4(),
+        status="submitted",
+        complaint_text="Caller threatened arrest.",
+    )
+    signals = [
+        {
+            "type": "watchlist_match",
+            "confidence": 1.0,
+            "metadata": {"entity": "mule@okhdfcbank", "prior_cases_count": 2},
+        },
+        {
+            "type": "authority_impersonation",
+            "confidence": 0.8,
+            "excerpt": "CBI officer",
+        },
+    ]
+
+    _score, _tier, explanation, source, grounding = await fuse_threat_intelligence_with_meta(
+        case=case,
+        accumulated_signals=signals,
+    )
+    assert source == "llm"
+    assert "69/100" in explanation
+    assert grounding["passed"] is True
+    assert grounding["top_signal_not_named"] is True
+    assert any(w["kind"] == "top_signal_not_named" for w in grounding["soft_warnings"])
+

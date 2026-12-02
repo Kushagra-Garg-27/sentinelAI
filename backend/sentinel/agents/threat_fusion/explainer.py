@@ -11,6 +11,7 @@ from typing import Any
 
 import httpx
 
+from sentinel.agents.threat_fusion.scorer import get_signal_contributions
 from sentinel.services.llm import clear_last_llm_failure_reason, generate_completion
 
 logger = logging.getLogger("sentinel.threat_fusion.explainer")
@@ -45,7 +46,14 @@ def generate_explanation_fallback(
     auth_sig = next((s for s in signals if s.get("type") == "authority_impersonation"), None)
     urgency_sig = next((s for s in signals if s.get("type") == "urgency_fear"), None)
     watchlist_sigs = [s for s in signals if s.get("type") == "watchlist_match"]
-    link_sigs = [s for s in signals if s.get("type") == "entity_link"]
+    link_sigs = [
+        s
+        for s in signals
+        if s.get("type") == "entity_link"
+        and float(s.get("confidence", 0.0)) > 0.0
+        and (s.get("metadata") or {}).get("linked_case_ids")
+    ]
+    contribs = get_signal_contributions(signals)
 
     typology_label = typology_sig.get("metadata", {}).get("typology_label", "unclassified") if typology_sig else "unclassified"
     typology_conf = typology_sig.get("confidence", 0.0) if typology_sig else 0.0
@@ -67,52 +75,72 @@ def generate_explanation_fallback(
             "Further manual analyst verification is advised before escalation."
         )
     else:
-        lines.append(
-            f"**Low Threat / Baseline Incident (Risk Score: {risk_score}/100 — Priority: LOW)**. "
-            "Limited or contradictory fraud indicators were detected. Interaction appears routine or insufficient for urgent escalation."
-        )
-
-    lines.append("\n### Key Evidence & Signal Attribution")
-    evidence_points = []
-
-    if auth_sig:
-        excerpt = auth_sig.get("excerpt", "").strip()
-        conf = auth_sig.get("confidence", 0.0)
-        terms = auth_sig.get("metadata", {}).get("matched_terms", [])
-        terms_str = f" (terms: {', '.join(terms)})" if terms else ""
-        evidence_points.append(
-            f"- **Authority Impersonation** (Confidence: {conf:.0%}): Caller/perpetrator simulated law enforcement or judicial authority{terms_str}. "
-            f'Evidence citation: *"{excerpt}"*'
-        )
-
-    if urgency_sig:
-        excerpt = urgency_sig.get("excerpt", "").strip()
-        conf = urgency_sig.get("confidence", 0.0)
-        terms = urgency_sig.get("metadata", {}).get("matched_terms", [])
-        terms_str = f" (terms: {', '.join(terms)})" if terms else ""
-        evidence_points.append(
-            f"- **Coercive Urgency & Isolation** (Confidence: {conf:.0%}): Coercive tactics and psychological isolation detected{terms_str}. "
-            f'Evidence citation: *"{excerpt}"*'
-        )
-
-    if watchlist_sigs:
-        for ws in watchlist_sigs:
-            ent = ws.get("metadata", {}).get("entity", "Unknown")
-            etype = ws.get("metadata", {}).get("entity_type", "entity")
-            priors = ws.get("metadata", {}).get("prior_cases_count", 1)
-            evidence_points.append(
-                f"- **Watchlist Hit**: Entity `{ent}` ({etype}) is a confirmed fraudulent identifier linked to {priors} prior case(s)."
+        if contribs:
+            top_lbl = contribs[0]["label"]
+            lines.append(
+                f"**Low Threat / Baseline Incident (Risk Score: {risk_score}/100 — Priority: LOW)**. "
+                f"Primary contributing indicator is **{top_lbl}** (typology: **{typology_label.replace('_', ' ').title()}**, "
+                f"confidence: {typology_conf:.0%}). Monitoring or routine review is advised."
+            )
+        else:
+            lines.append(
+                f"**Low Threat / Baseline Incident (Risk Score: {risk_score}/100 — Priority: LOW)**. "
+                "No contributing signals were found and no prior-case connections were found. "
+                "Interaction appears routine or lacks actionable fraud indicators."
             )
 
-    if link_sigs:
-        for ls in link_sigs:
-            ent = ls.get("metadata", {}).get("entity_value", "Unknown")
-            etype = ls.get("metadata", {}).get("entity_type", "entity")
-            linked_cases = ls.get("metadata", {}).get("linked_case_ids", [])
-            cluster_size = ls.get("metadata", {}).get("cluster_size", len(linked_cases) + 1)
+    lines.append("\n### Key Evidence & Signal Attribution")
+    evidence_points: list[str] = []
+
+    # Emit bullets prioritized by positive score contribution so the top signal is always prominent
+    emitted_types: set[str] = set()
+    for contrib in contribs:
+        stype = contrib["signal_type"]
+        if stype in emitted_types:
+            continue
+        emitted_types.add(stype)
+
+        if stype == "authority_impersonation" and auth_sig:
+            excerpt = auth_sig.get("excerpt", "").strip()
+            conf = auth_sig.get("confidence", 0.0)
+            terms = auth_sig.get("metadata", {}).get("matched_terms", [])
+            terms_str = f" (terms: {', '.join(terms)})" if terms else ""
             evidence_points.append(
-                f"- **Cross-Case Entity Linkage**: Entity `{ent}` ({etype}) links this incident to {len(linked_cases)} other active case(s) "
-                f"(Cluster community size: {cluster_size} cases). This strongly indicates coordinated multi-victim syndicate activity."
+                f"- **Authority Impersonation** (Confidence: {conf:.0%}): Caller/perpetrator simulated law enforcement or judicial authority{terms_str}. "
+                f'Evidence citation: *"{excerpt}"*'
+            )
+        elif stype == "urgency_fear" and urgency_sig:
+            excerpt = urgency_sig.get("excerpt", "").strip()
+            conf = urgency_sig.get("confidence", 0.0)
+            terms = urgency_sig.get("metadata", {}).get("matched_terms", [])
+            terms_str = f" (terms: {', '.join(terms)})" if terms else ""
+            evidence_points.append(
+                f"- **Coercive Urgency & Isolation** (Confidence: {conf:.0%}): Coercive tactics and psychological isolation detected{terms_str}. "
+                f'Evidence citation: *"{excerpt}"*'
+            )
+        elif stype == "watchlist_match" and watchlist_sigs:
+            for ws in watchlist_sigs:
+                ent = ws.get("metadata", {}).get("entity", "Unknown")
+                etype = ws.get("metadata", {}).get("entity_type", "entity")
+                priors = ws.get("metadata", {}).get("prior_cases_count", 1)
+                evidence_points.append(
+                    f"- **Watchlist Hit**: Entity `{ent}` ({etype}) is a confirmed fraudulent identifier linked to {priors} prior case(s)."
+                )
+        elif stype == "entity_link" and link_sigs:
+            for ls in link_sigs:
+                ent = ls.get("metadata", {}).get("entity_value", "Unknown")
+                etype = ls.get("metadata", {}).get("entity_type", "entity")
+                linked_cases = ls.get("metadata", {}).get("linked_case_ids", [])
+                cluster_size = ls.get("metadata", {}).get("cluster_size", len(linked_cases) + 1)
+                evidence_points.append(
+                    f"- **Cross-Case Entity Linkage**: Entity `{ent}` ({etype}) links this incident to {len(linked_cases)} other active case(s) "
+                    f"(Cluster community size: {cluster_size} cases). This strongly indicates coordinated multi-victim syndicate activity."
+                )
+        elif stype == "typology" and typology_sig:
+            readable = typology_label.replace("_", " ").title()
+            evidence_points.append(
+                f"- **Typology Indicator — {readable}** (Confidence: {typology_conf:.0%}): "
+                f"Behavioural features align with `{typology_label}`."
             )
 
     if transaction_data and isinstance(transaction_data, dict):
@@ -124,8 +152,12 @@ def generate_explanation_fallback(
                 + (f" directed to `{bene}`." if bene else ".")
             )
 
-    if not evidence_points:
-        evidence_points.append("- No acute linguistic or graph fraud indicators detected.")
+    if not contribs:
+        evidence_points.append(
+            "- No contributing signals were found and no prior-case connections were found."
+        )
+    elif not link_sigs:
+        evidence_points.append("- Prior-Case Connections: No prior-case connections were found.")
 
     lines.extend(evidence_points)
 

@@ -6,13 +6,15 @@ and evidence-grounded explanation generation.
 """
 
 import uuid
-import pytest
 
-from sentinel.agents.threat_fusion.scorer import calculate_risk_score
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from sentinel.agents.threat_fusion.explainer import (
-    generate_threat_explanation,
     generate_explanation_fallback,
+    generate_threat_explanation,
 )
+from sentinel.agents.threat_fusion.scorer import calculate_risk_score
 from sentinel.models.case import Case
 
 
@@ -152,3 +154,79 @@ async def test_generate_threat_explanation_offline():
     )
     assert len(text) > 50
     assert "Medium" in text or "MEDIUM" in text or "Customs Courier Scam" in text
+
+
+def test_zero_contributing_signals_states_empty_state():
+    """PRD §9 / FR-016: zero contributing signals explicitly states empty signal and graph state."""
+    for sigs in (
+        [],
+        [{"type": "typology", "confidence": 0.6, "metadata": {"typology_label": "other_fraud"}}],
+        [{"type": "typology", "confidence": 0.9, "metadata": {"typology_label": "legitimate"}}],
+    ):
+        text = generate_explanation_fallback(
+            signals=sigs,
+            risk_score=0,
+            priority_tier="LOW",
+        ).lower()
+        assert "no contributing signals were found" in text
+        assert "no prior-case connections were found" in text
+
+
+@pytest.mark.asyncio
+async def test_heuristic_top_contributing_signal_named_over_200_dataset_cases(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Verify heuristic explanations name the top contributing signal on 100% of >=200 dataset cases."""
+    from sentinel.agents.threat_fusion.scorer import (
+        explanation_names_top_signal,
+        get_signal_contributions,
+    )
+    from sentinel.config import get_settings
+    from sentinel.services import analysis_service
+    from sentinel.services.dataset_loader import read_batch_cases
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "llm_enabled", False)
+
+    items = (
+        read_batch_cases(1)[:50]
+        + read_batch_cases(2)[:100]
+        + read_batch_cases(4)[:50]
+        + read_batch_cases(5)[:25]
+    )
+    assert len(items) == 225
+
+    case_ids = []
+    for item in items:
+        cid = uuid.uuid4()
+        db_session.add(
+            Case(
+                id=cid,
+                status="submitted",
+                complaint_text=item["complaint_text"],
+                transcript=item["transcript"],
+                transaction_data=item["transaction_data"],
+            )
+        )
+        case_ids.append(cid)
+    await db_session.commit()
+
+    contrib_cases = 0
+    top_named = 0
+    for cid in case_ids:
+        analyzed = await analysis_service.analyze_case(cid, db_session)
+        contribs = get_signal_contributions(analyzed.signals or [])
+        expl = analyzed.explanation or ""
+        if contribs:
+            contrib_cases += 1
+            if explanation_names_top_signal(expl, contribs[0]):
+                top_named += 1
+        else:
+            low = expl.lower()
+            assert "no contributing signals were found" in low
+            assert "no prior-case connections were found" in low
+
+    assert contrib_cases > 0
+    assert top_named == contrib_cases
+

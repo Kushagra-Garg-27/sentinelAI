@@ -27,6 +27,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import selectinload
 from sqlalchemy.pool import StaticPool
 
+from sentinel.agents.threat_fusion.scorer import (
+    explanation_names_top_signal,
+    get_signal_contributions,
+)
 from sentinel.config import get_settings
 from sentinel.database import Base
 from sentinel.models.case import Case
@@ -255,6 +259,8 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
             }
             meta = case_obj.pipeline_metadata or {}
             grounding = meta.get("explanation_grounding") or {}
+            contribs = get_signal_contributions(sigs)
+            top_contrib = contribs[0] if contribs else None
 
             records.append(
                 {
@@ -274,6 +280,13 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
                     "names_a_signal": _explanation_names_signal(
                         case_obj.explanation or "", sigs, entity_vals
                     ),
+                    "has_contributing_signal": top_contrib is not None,
+                    "names_top_signal": (
+                        explanation_names_top_signal(case_obj.explanation or "", top_contrib)
+                        if top_contrib is not None
+                        else None
+                    ),
+                    "top_signal_not_named": bool(grounding.get("top_signal_not_named", False)),
                     "elapsed_seconds": round(elapsed_s, 6),
                 }
             )
@@ -424,6 +437,9 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
     grounding_pass_count = sum(1 for r in records if r["grounding_passed"])
     with_signals = [r for r in records if r["signal_count"] >= 1]
     names_signal_count = sum(1 for r in with_signals if r["names_a_signal"])
+    with_contribs = [r for r in records if r.get("has_contributing_signal")]
+    names_top_count = sum(1 for r in with_contribs if r.get("names_top_signal"))
+    top_not_named_count = sum(1 for r in records if r.get("top_signal_not_named"))
     latencies = sorted(r["elapsed_seconds"] for r in records)
 
     return {
@@ -462,6 +478,10 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "names_a_signal_n": len(with_signals),
             "names_a_signal_count": names_signal_count,
             "names_a_signal_rate": round(names_signal_count / len(with_signals), 4) if with_signals else 0.0,
+            "contributing_signals_n": len(with_contribs),
+            "names_top_signal_count": names_top_count,
+            "names_top_signal_rate": round(names_top_count / len(with_contribs), 4) if with_contribs else 0.0,
+            "top_signal_not_named_count": top_not_named_count,
         },
         "latency_seconds": {
             "p50": round(_percentile(latencies, 0.50), 4),
@@ -579,6 +599,8 @@ def _render_markdown(metrics: dict[str, Any]) -> str:
         f"| `partial_analysis` rate | {rel['partial_analysis_count']} / {metrics['total_cases']} ({rel['partial_analysis_rate']:.2%}) |",
         f"| `explanation_grounding` pass rate | {rel['explanation_grounding_pass_count']} / {metrics['total_cases']} ({rel['explanation_grounding_pass_rate']:.2%}) |",
         f"| `names-a-signal` rate (`signals >= 1`) | {rel['names_a_signal_count']} / {rel['names_a_signal_n']} ({rel['names_a_signal_rate']:.2%}) |",
+        f"| `names_top_signal_rate` (`contributing >= 1`) | {rel['names_top_signal_count']} / {rel['contributing_signals_n']} ({rel['names_top_signal_rate']:.2%}) |",
+        f"| `top_signal_not_named` soft warning count | {rel['top_signal_not_named_count']} |",
         f"| Seconds / case (`p50` / `p95`) | {lat['p50']}s / {lat['p95']}s (total {lat['total']}s) |",
     ])
     return "\n".join(lines) + "\n"

@@ -15,6 +15,10 @@ from sentinel.agents.graph_intelligence.entity_extractor import (
     normalize_phone,
     normalize_upi,
 )
+from sentinel.agents.threat_fusion.scorer import (
+    explanation_names_top_signal,
+    get_signal_contributions,
+)
 
 # Phone-like: optional +91/91/0 prefix followed by Indian 10-digit mobile
 _PHONE_RE = re.compile(
@@ -297,6 +301,12 @@ def validate_explanation(
             quote_norm = " ".join(quote.lower().split())
             if quote_norm not in corpus_norm:
                 soft_warnings.append({"kind": "unverified_quote", "value": quote})
+
+    # 9. Soft warning (FR-016, LLM path only): check whether the top contributing signal is named
+    if structured_input.get("explanation_source") == "llm":
+        contribs = get_signal_contributions(signals)
+        if contribs and not explanation_names_top_signal(text, contribs[0]):
+            soft_warnings.append({"kind": "top_signal_not_named", "value": contribs[0]["label"]})
 
     return {
         "passed": len(violations) == 0,

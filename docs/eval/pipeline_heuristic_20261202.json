@@ -1,6 +1,6 @@
 {
   "mode": "heuristic",
-  "generated_at": "2026-12-02 10:53:53Z",
+  "generated_at": "2026-12-02 11:06:45Z",
   "total_cases": 1150,
   "ground_truth_coverage": {
     "ground_truth.signals": 1050,
@@ -810,12 +810,16 @@
     "explanation_grounding_pass_count": 1150,
     "explanation_grounding_pass_rate": 1.0,
     "names_a_signal_n": 1150,
-    "names_a_signal_count": 873,
-    "names_a_signal_rate": 0.7591
+    "names_a_signal_count": 562,
+    "names_a_signal_rate": 0.4887,
+    "contributing_signals_n": 562,
+    "names_top_signal_count": 562,
+    "names_top_signal_rate": 1.0,
+    "top_signal_not_named_count": 0
   },
   "latency_seconds": {
     "p50": 0.0157,
-    "p95": 0.0314,
-    "total": 20.01
+    "p95": 0.0312,
+    "total": 19.62
   }
 }

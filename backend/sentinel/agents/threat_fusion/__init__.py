@@ -12,22 +12,21 @@ from typing import Any
 from sentinel.agents.threat_fusion.explainer import (
     generate_explanation_fallback,
     generate_threat_explanation,
+    generate_threat_explanation_with_source,
 )
 from sentinel.agents.threat_fusion.scorer import calculate_risk_score
 from sentinel.models.case import Case
 
 
-async def fuse_threat_intelligence(
+async def fuse_threat_intelligence_with_meta(
     case: Case,
     accumulated_signals: list[dict[str, Any]],
-) -> tuple[int, str, str]:
+) -> tuple[int, str, str, str]:
     """
-    Perform Threat Fusion across all intelligence streams:
-    1. Deterministic score & priority calculation.
-    2. Context-grounded explanation generation.
+    Perform Threat Fusion across all intelligence streams and return explanation source.
 
     Returns:
-        tuple of (risk_score: int, priority_tier: str, explanation: str)
+        tuple of (risk_score, priority_tier, explanation, explanation_source)
     """
     transaction_dict = case.transaction_data if isinstance(case.transaction_data, dict) else None
 
@@ -42,7 +41,7 @@ async def fuse_threat_intelligence(
         "id": str(case.id),
         "status": case.status,
     }
-    explanation = await generate_threat_explanation(
+    explanation, explanation_source = await generate_threat_explanation_with_source(
         signals=accumulated_signals,
         risk_score=risk_score,
         priority_tier=priority_tier,
@@ -50,12 +49,33 @@ async def fuse_threat_intelligence(
         case_context=case_context,
     )
 
+    return risk_score, priority_tier, explanation, explanation_source
+
+
+async def fuse_threat_intelligence(
+    case: Case,
+    accumulated_signals: list[dict[str, Any]],
+) -> tuple[int, str, str]:
+    """
+    Perform Threat Fusion across all intelligence streams:
+    1. Deterministic score & priority calculation.
+    2. Context-grounded explanation generation.
+
+    Returns:
+        tuple of (risk_score: int, priority_tier: str, explanation: str)
+    """
+    risk_score, priority_tier, explanation, _ = await fuse_threat_intelligence_with_meta(
+        case=case,
+        accumulated_signals=accumulated_signals,
+    )
     return risk_score, priority_tier, explanation
 
 
 __all__ = [
     "calculate_risk_score",
-    "generate_threat_explanation",
-    "generate_explanation_fallback",
     "fuse_threat_intelligence",
+    "fuse_threat_intelligence_with_meta",
+    "generate_explanation_fallback",
+    "generate_threat_explanation",
+    "generate_threat_explanation_with_source",
 ]

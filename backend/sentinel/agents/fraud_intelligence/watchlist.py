@@ -107,6 +107,8 @@ async def check_watchlist(
             "type": "watchlist_match",
             "confidence": 1.0,  # Watchlist matches are deterministic ground truth
             "excerpt": f"Matched confirmed fraud entity on watchlist: [{entity.type.upper()}] '{entity.value}'",
+            "source": "deterministic",
+            "model": None,
             "metadata": {
                 "entity_id": str(entity.id),
                 "entity_type": entity.type,

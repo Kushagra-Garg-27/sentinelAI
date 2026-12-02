@@ -9,6 +9,7 @@ Constrained to quote verbatim excerpts for explainability by construction.
 import logging
 from typing import Any
 
+from sentinel.config import get_settings
 from sentinel.services.llm import detect_voice_signals_fallback, generate_completion
 
 logger = logging.getLogger("sentinel.voice.detector")
@@ -42,42 +43,61 @@ Detect if either or both of these linguistic fraud indicators are present:
 Output strictly JSON:"""
 
 
-async def detect_voice_signals(text: str) -> list[dict[str, Any]]:
+async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, Any]], str]:
     """
-    Analyze transcript text and return structured signals with verbatim quotes.
-    Uses self-hosted Qwen3-8B via Ollama, falling back to deterministic extraction when offline.
+    Analyze transcript text and return structured signals with source/model metadata.
+
+    Returns:
+        tuple of (signals, source_mode) where source_mode is "llm" or "heuristic_fallback".
     """
     if not text or not text.strip():
-        return []
+        return [], "deterministic"
 
-    # Try Qwen3-8B via Ollama
+    settings = get_settings()
     prompt = VOICE_ANALYSIS_PROMPT.format(text=text.strip())
     response = await generate_completion(prompt=prompt, system_prompt=SYSTEM_PROMPT, require_json=True)
 
     if isinstance(response, dict) and "signals" in response:
         raw_signals = response["signals"]
         validated_signals = []
-        for s in raw_signals:
-            stype = s.get("type")
-            if stype in ["authority_impersonation", "urgency_fear"]:
-                conf = float(s.get("confidence", 0.75))
-                if conf >= 0.40:
-                    excerpt = s.get("excerpt", "").strip()
-                    validated_signals.append({
-                        "type": stype,
-                        "confidence": max(0.0, min(1.0, conf)),
-                        "excerpt": excerpt,
-                        "metadata": {"engine": "qwen2.5:3b"},
-                    })
+        if isinstance(raw_signals, list):
+            for s in raw_signals:
+                if not isinstance(s, dict):
+                    continue
+                stype = s.get("type")
+                if stype in ["authority_impersonation", "urgency_fear"]:
+                    conf = float(s.get("confidence", 0.75))
+                    if conf >= 0.40:
+                        excerpt = str(s.get("excerpt", "")).strip()
+                        validated_signals.append({
+                            "type": stype,
+                            "confidence": max(0.0, min(1.0, conf)),
+                            "excerpt": excerpt,
+                            "source": "llm",
+                            "model": settings.llm_model_name,
+                            "metadata": {"engine": settings.llm_model_name},
+                        })
         if validated_signals:
-            # Hybrid augmentation: if heuristic detects blatant signals the LLM missed, include them
             existing_types = {s["type"] for s in validated_signals}
             for fb in detect_voice_signals_fallback(text):
                 if fb["type"] not in existing_types:
                     validated_signals.append(fb)
-            logger.info(f"Detected {len(validated_signals)} voice signals (hybrid LLM + heuristic).")
-            return validated_signals
+            logger.info("Detected %d voice signals (hybrid LLM + heuristic).", len(validated_signals))
+            return validated_signals, "llm"
+        if isinstance(raw_signals, list):
+            # Valid empty LLM output for benign text: still check heuristic fallback only if signals exist
+            fallback_signals = detect_voice_signals_fallback(text)
+            if fallback_signals:
+                return fallback_signals, "heuristic_fallback"
+            return [], "llm"
 
-    # Fallback to deterministic heuristic extraction
     logger.info("Using deterministic linguistic heuristic fallback for voice signal detection.")
-    return detect_voice_signals_fallback(text)
+    return detect_voice_signals_fallback(text), "heuristic_fallback"
+
+
+async def detect_voice_signals(text: str) -> list[dict[str, Any]]:
+    """
+    Analyze transcript text and return structured signals with verbatim quotes.
+    """
+    signals, _ = await detect_voice_signals_with_source(text)
+    return signals

@@ -5,7 +5,8 @@ Case and Entity Pydantic schemas.
 import uuid
 from datetime import datetime
 from typing import Any
-from pydantic import BaseModel, Field
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class EntityPublic(BaseModel):
@@ -23,6 +24,8 @@ class SignalItem(BaseModel):
     type: str  # authority_impersonation | urgency_fear | typology | entity_match
     confidence: float = Field(ge=0.0, le=1.0)
     excerpt: str | None = None
+    source: str | None = None
+    model: str | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -41,9 +44,23 @@ class CasePublic(BaseModel):
     priority_tier: str | None = None
     explanation: str | None = None
     pipeline_metadata: dict[str, Any] | None = None
+    degraded: bool = False
+    partial_analysis: bool = False
     cluster_id: uuid.UUID | None = None
 
     model_config = {"from_attributes": True}
+
+    @model_validator(mode="after")
+    def _derive_degraded_flags(self) -> "CasePublic":
+        meta = self.pipeline_metadata or {}
+        if isinstance(meta, dict):
+            if "partial_analysis" in meta:
+                self.partial_analysis = bool(meta["partial_analysis"])
+            if "degraded" in meta:
+                self.degraded = bool(meta["degraded"])
+            if self.partial_analysis:
+                self.degraded = True
+        return self
 
 
 class AnalystActionPublic(BaseModel):

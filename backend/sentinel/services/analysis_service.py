@@ -20,6 +20,7 @@ from sentinel.models.case import Case
 from sentinel.orchestration.state import SentinelState
 from sentinel.orchestration.workflow import compiled_sentinel_workflow
 from sentinel.services.case_service import get_case_by_id
+from sentinel.services.ocr import extract_text_from_image_with_status
 from sentinel.utils.signals import deduplicate_signals
 
 logger = logging.getLogger("sentinel.analysis_service")
@@ -44,13 +45,29 @@ async def analyze_case(
             detail=f"Case with ID {case_id} not found.",
         )
 
-    logger.info(f"Initiating LangGraph intelligence pipeline for Case #{str(case.id)[:8]}...")
+    logger.info("Initiating LangGraph intelligence pipeline for Case #%s...", str(case.id)[:8])
     pipeline_t0 = time.perf_counter()
+
+    existing_modules = dict((case.pipeline_metadata or {}).get("modules") or {})
+    ocr_text: str | None = None
+    if case.screenshot_file_ref and "ocr" not in existing_modules:
+        extracted_ocr, ocr_meta = extract_text_from_image_with_status(case.screenshot_file_ref)
+        existing_modules["ocr"] = ocr_meta
+        if extracted_ocr:
+            ocr_text = extracted_ocr
+
+    initial_partial = any(
+        m.get("status") == "failed" for m in existing_modules.values() if isinstance(m, dict)
+    )
+    initial_degraded = initial_partial or any(
+        m.get("status") == "degraded" for m in existing_modules.values() if isinstance(m, dict)
+    )
 
     initial_state: SentinelState = {
         "case_id": str(case.id),
         "complaint_text": case.complaint_text,
         "transcript": case.transcript,
+        "ocr_text": ocr_text,
         "audio_file_ref": case.audio_file_ref,
         "screenshot_file_ref": case.screenshot_file_ref,
         "transaction_data": case.transaction_data,
@@ -66,6 +83,10 @@ async def analyze_case(
         "explanation": case.explanation,
         "stage_timings_ms": {},
         "completed_stages": [],
+        "module_statuses": existing_modules,
+        "partial_analysis": initial_partial,
+        "degraded": initial_degraded,
+        "explanation_source": "deterministic_template",
         "errors": [],
     }
 
@@ -96,6 +117,17 @@ async def analyze_case(
     if raw_cluster_id:
         case.cluster_id = uuid.UUID(raw_cluster_id) if isinstance(raw_cluster_id, str) else raw_cluster_id
 
+    merged_modules = {**existing_modules, **(final_state.get("module_statuses") or {})}
+    partial_analysis = bool(
+        final_state.get("partial_analysis")
+        or any(m.get("status") == "failed" for m in merged_modules.values() if isinstance(m, dict))
+    )
+    degraded = bool(
+        partial_analysis
+        or final_state.get("degraded")
+        or any(m.get("status") in {"failed", "degraded"} for m in merged_modules.values() if isinstance(m, dict))
+    )
+
     # Pipeline execution metadata
     case.pipeline_metadata = {
         "orchestrator": "LangGraph StateGraph v1.2",
@@ -103,6 +135,11 @@ async def analyze_case(
         "stage_timings_ms": final_state.get("stage_timings_ms", {}),
         "completed_stages": final_state.get("completed_stages", []),
         "signal_count": len(case.signals),
+        "modules": merged_modules,
+        "partial_analysis": partial_analysis,
+        "degraded": degraded,
+        "explanation_source": final_state.get("explanation_source", "deterministic_template"),
+        "errors": final_state.get("errors", []),
     }
 
     await db.commit()

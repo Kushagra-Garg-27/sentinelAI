@@ -6,8 +6,10 @@ Generates evidence-grounded plain-language intelligence explanations using Qwen3
 Constrained strictly to cite structured input signals (architecture.md Section 5.5, Section 9).
 """
 
-from typing import Any
 import logging
+from typing import Any
+
+import httpx
 
 from sentinel.services.llm import generate_completion
 
@@ -143,16 +145,19 @@ def generate_explanation_fallback(
     return "\n".join(lines)
 
 
-async def generate_threat_explanation(
+async def generate_threat_explanation_with_source(
     signals: list[dict[str, Any]],
     risk_score: int,
     priority_tier: str,
     transaction_data: dict[str, Any] | None = None,
     case_context: dict[str, Any] | None = None,
-) -> str:
+) -> tuple[str, str]:
     """
-    Generate an evidence-grounded threat explanation.
-    Uses Qwen3-8B if available, otherwise seamlessly falls back to deterministic synthesis.
+    Generate an evidence-grounded threat explanation and report source.
+
+    Returns:
+        tuple of (explanation_text, explanation_source) where source is
+        "llm" or "deterministic_template".
     """
     prompt = f"""Generate an intelligence assessment for Case {case_context.get('id', 'N/A') if case_context else 'N/A'}.
 
@@ -173,14 +178,35 @@ Write the assessment adhering strictly to the provided signals. Do not invent an
             require_json=False,
         )
         if completion and isinstance(completion, str) and len(completion.strip()) > 50:
-            return completion.strip()
-    except Exception as exc:
-        logger.warning(f"Error calling Qwen3-8B for threat explanation: {exc}")
+            return completion.strip(), "llm"
+    except (httpx.HTTPError, OSError, ValueError, RuntimeError) as exc:
+        logger.warning("Error calling LLM for threat explanation: %s", exc)
 
-    # Seamless fallback
-    return generate_explanation_fallback(
+    fallback = generate_explanation_fallback(
         signals=signals,
         risk_score=risk_score,
         priority_tier=priority_tier,
         transaction_data=transaction_data,
     )
+    return fallback, "deterministic_template"
+
+
+async def generate_threat_explanation(
+    signals: list[dict[str, Any]],
+    risk_score: int,
+    priority_tier: str,
+    transaction_data: dict[str, Any] | None = None,
+    case_context: dict[str, Any] | None = None,
+) -> str:
+    """
+    Generate an evidence-grounded threat explanation.
+    Uses configured LLM if available, otherwise falls back to deterministic synthesis.
+    """
+    text, _ = await generate_threat_explanation_with_source(
+        signals=signals,
+        risk_score=risk_score,
+        priority_tier=priority_tier,
+        transaction_data=transaction_data,
+        case_context=case_context,
+    )
+    return text

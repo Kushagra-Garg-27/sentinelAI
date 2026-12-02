@@ -17,6 +17,7 @@ Fixed taxonomy:
 import logging
 from typing import Any
 
+from sentinel.config import get_settings
 from sentinel.services.llm import classify_typology_fallback, generate_completion
 
 logger = logging.getLogger("sentinel.fraud.typology")
@@ -65,28 +66,34 @@ Output strictly JSON:"""
 async def classify_typology(text: str) -> dict[str, Any]:
     """
     Classify case evidence into the fixed typology taxonomy.
-    Uses Qwen3-8B via Ollama, falling back to deterministic classification when offline.
+    Uses configured Ollama LLM, falling back to deterministic classification when offline.
     """
     if not text or not text.strip():
         return {
             "typology_label": "other_fraud",
             "confidence": 0.50,
             "rationale": "Insufficient evidence provided for definitive classification.",
+            "source": "heuristic_fallback",
+            "model": None,
+            "engine": "heuristic_fallback",
         }
 
+    settings = get_settings()
     prompt = TYPOLOGY_PROMPT.format(text=text.strip())
     response = await generate_completion(prompt=prompt, system_prompt=SYSTEM_PROMPT, require_json=True)
 
     if isinstance(response, dict) and "typology_label" in response:
-        label = response.get("typology_label", "").lower().strip()
+        label = str(response.get("typology_label", "")).lower().strip()
         if label in FIXED_TYPOLOGIES:
             conf = float(response.get("confidence", 0.85))
-            rationale = response.get("rationale", "").strip()
+            rationale = str(response.get("rationale", "")).strip()
             return {
                 "typology_label": label,
                 "confidence": max(0.0, min(1.0, conf)),
                 "rationale": rationale,
-                "engine": "qwen3:8b",
+                "source": "llm",
+                "model": settings.llm_model_name,
+                "engine": settings.llm_model_name,
             }
 
     logger.info("Using deterministic heuristic fallback for fraud typology classification.")

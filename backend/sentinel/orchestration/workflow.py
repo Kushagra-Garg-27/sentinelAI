@@ -14,8 +14,8 @@ from langgraph.graph import END, START, StateGraph
 
 from sentinel.agents.fraud_intelligence import analyze_fraud
 from sentinel.agents.graph_intelligence import analyze_graph, link_case_entities
-from sentinel.agents.threat_fusion import fuse_threat_intelligence
-from sentinel.agents.voice_intelligence import analyze_voice
+from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
+from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
 from sentinel.utils.signals import deduplicate_signals
 
@@ -31,17 +31,27 @@ async def voice_analysis_node(
     case = configurable["case"]
 
     logger.info("[LangGraph] Executing Voice Intelligence Node for Case %s", state.get("case_id"))
+    errors = list(state.get("errors") or [])
     try:
-        new_transcript, voice_signals = await analyze_voice(case)
+        new_transcript, voice_signals, voice_status = await analyze_voice_with_meta(case)
         if new_transcript and not case.transcript:
             case.transcript = new_transcript
     except Exception as exc:
         logger.error("[LangGraph] Voice node error: %s", exc)
         new_transcript, voice_signals = None, []
+        voice_status = {"status": "failed", "reason": f"voice_error: {type(exc).__name__}", "partial_analysis": True}
+        errors.append(f"voice_intelligence: {exc}")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    voice_status["duration_ms"] = duration_ms
     timings = dict(state.get("stage_timings_ms") or {})
     timings["voice_intelligence"] = duration_ms
+
+    modules = dict(state.get("module_statuses") or {})
+    modules["voice_intelligence"] = voice_status
+
+    partial = bool(state.get("partial_analysis")) or voice_status.get("status") == "failed"
+    degraded = bool(state.get("degraded")) or voice_status.get("status") in {"failed", "degraded"}
 
     completed = list(state.get("completed_stages") or [])
     completed.append("voice_intelligence")
@@ -51,6 +61,10 @@ async def voice_analysis_node(
         "voice_signals": voice_signals,
         "stage_timings_ms": timings,
         "completed_stages": completed,
+        "module_statuses": modules,
+        "partial_analysis": partial,
+        "degraded": degraded,
+        "errors": errors,
     }
 
 
@@ -65,6 +79,8 @@ async def entity_extraction_node(
 
     logger.info("[LangGraph] Executing Entity Extraction Node for Case %s", state.get("case_id"))
     extracted_entities: list[dict[str, Any]] = []
+    errors = list(state.get("errors") or [])
+    mod_status: dict[str, Any] = {"status": "ok", "reason": None, "partial_analysis": False}
     try:
         entities = await link_case_entities(case, db, ocr_text=state.get("ocr_text"))
         extracted_entities = [
@@ -73,10 +89,19 @@ async def entity_extraction_node(
         ]
     except Exception as exc:
         logger.error("[LangGraph] Entity extraction node error: %s", exc)
+        mod_status = {"status": "failed", "reason": f"entity_error: {type(exc).__name__}", "partial_analysis": True}
+        errors.append(f"entity_extraction: {exc}")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    mod_status["duration_ms"] = duration_ms
     timings = dict(state.get("stage_timings_ms") or {})
     timings["entity_extraction"] = duration_ms
+
+    modules = dict(state.get("module_statuses") or {})
+    modules["entity_extraction"] = mod_status
+
+    partial = bool(state.get("partial_analysis")) or mod_status["status"] == "failed"
+    degraded = bool(state.get("degraded")) or mod_status["status"] in {"failed", "degraded"}
 
     completed = list(state.get("completed_stages") or [])
     completed.append("entity_extraction")
@@ -85,6 +110,10 @@ async def entity_extraction_node(
         "extracted_entities": extracted_entities,
         "stage_timings_ms": timings,
         "completed_stages": completed,
+        "module_statuses": modules,
+        "partial_analysis": partial,
+        "degraded": degraded,
+        "errors": errors,
     }
 
 
@@ -98,15 +127,34 @@ async def fraud_analysis_node(
     db = configurable["db"]
 
     logger.info("[LangGraph] Executing Fraud Intelligence Node for Case %s", state.get("case_id"))
+    errors = list(state.get("errors") or [])
+    mod_status: dict[str, Any]
     try:
         typology_info, fraud_signals = await analyze_fraud(case, db)
+        if typology_info.get("source") == "llm":
+            mod_status = {"status": "ok", "reason": None, "partial_analysis": False}
+        else:
+            mod_status = {
+                "status": "degraded",
+                "reason": "llm_offline_heuristic_fallback",
+                "partial_analysis": False,
+            }
     except Exception as exc:
         logger.error("[LangGraph] Fraud node error: %s", exc)
         typology_info, fraud_signals = {}, []
+        mod_status = {"status": "failed", "reason": f"fraud_error: {type(exc).__name__}", "partial_analysis": True}
+        errors.append(f"fraud_intelligence: {exc}")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    mod_status["duration_ms"] = duration_ms
     timings = dict(state.get("stage_timings_ms") or {})
     timings["fraud_intelligence"] = duration_ms
+
+    modules = dict(state.get("module_statuses") or {})
+    modules["fraud_intelligence"] = mod_status
+
+    partial = bool(state.get("partial_analysis")) or mod_status["status"] == "failed"
+    degraded = bool(state.get("degraded")) or mod_status["status"] in {"failed", "degraded"}
 
     completed = list(state.get("completed_stages") or [])
     completed.append("fraud_intelligence")
@@ -116,6 +164,10 @@ async def fraud_analysis_node(
         "fraud_signals": fraud_signals,
         "stage_timings_ms": timings,
         "completed_stages": completed,
+        "module_statuses": modules,
+        "partial_analysis": partial,
+        "degraded": degraded,
+        "errors": errors,
     }
 
 
@@ -129,6 +181,8 @@ async def graph_analysis_node(
     db = configurable["db"]
 
     logger.info("[LangGraph] Executing Graph Intelligence Node for Case %s", state.get("case_id"))
+    errors = list(state.get("errors") or [])
+    mod_status: dict[str, Any] = {"status": "ok", "reason": None, "partial_analysis": False}
     try:
         cluster_id, graph_signals, graph_topology = await analyze_graph(
             case, db, skip_extraction=True
@@ -138,10 +192,19 @@ async def graph_analysis_node(
     except Exception as exc:
         logger.error("[LangGraph] Graph node error: %s", exc)
         cluster_id, graph_signals, graph_topology = None, [], {}
+        mod_status = {"status": "failed", "reason": f"graph_error: {type(exc).__name__}", "partial_analysis": True}
+        errors.append(f"graph_intelligence: {exc}")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    mod_status["duration_ms"] = duration_ms
     timings = dict(state.get("stage_timings_ms") or {})
     timings["graph_intelligence"] = duration_ms
+
+    modules = dict(state.get("module_statuses") or {})
+    modules["graph_intelligence"] = mod_status
+
+    partial = bool(state.get("partial_analysis")) or mod_status["status"] == "failed"
+    degraded = bool(state.get("degraded")) or mod_status["status"] in {"failed", "degraded"}
 
     completed = list(state.get("completed_stages") or [])
     completed.append("graph_intelligence")
@@ -152,6 +215,10 @@ async def graph_analysis_node(
         "graph_topology": graph_topology,
         "stage_timings_ms": timings,
         "completed_stages": completed,
+        "module_statuses": modules,
+        "partial_analysis": partial,
+        "degraded": degraded,
+        "errors": errors,
     }
 
 
@@ -165,24 +232,55 @@ async def threat_fusion_node(
 
     logger.info("[LangGraph] Executing Threat Fusion Node for Case %s", state.get("case_id"))
 
-    # Aggregate all fresh signals emitted across intelligence stages
     voice_sig = state.get("voice_signals") or []
     fraud_sig = state.get("fraud_signals") or []
     graph_sig = state.get("graph_signals") or []
     accumulated = deduplicate_signals(voice_sig + fraud_sig + graph_sig)
+    errors = list(state.get("errors") or [])
 
     try:
-        risk_score, priority_tier, explanation = await fuse_threat_intelligence(
-            case=case,
-            accumulated_signals=accumulated,
+        risk_score, priority_tier, explanation, explanation_source = (
+            await fuse_threat_intelligence_with_meta(
+                case=case,
+                accumulated_signals=accumulated,
+            )
         )
+        if explanation_source == "llm":
+            mod_status: dict[str, Any] = {
+                "status": "ok",
+                "reason": None,
+                "partial_analysis": False,
+                "explanation_source": "llm",
+            }
+        else:
+            mod_status = {
+                "status": "degraded",
+                "reason": "llm_offline_template_fallback",
+                "partial_analysis": False,
+                "explanation_source": "deterministic_template",
+            }
     except Exception as exc:
         logger.error("[LangGraph] Threat fusion node error: %s", exc)
         risk_score, priority_tier, explanation = 50, "MEDIUM", f"Analysis partial: {exc}"
+        explanation_source = "deterministic_template"
+        mod_status = {
+            "status": "failed",
+            "reason": f"threat_fusion_error: {type(exc).__name__}",
+            "partial_analysis": True,
+            "explanation_source": "deterministic_template",
+        }
+        errors.append(f"threat_fusion: {exc}")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    mod_status["duration_ms"] = duration_ms
     timings = dict(state.get("stage_timings_ms") or {})
     timings["threat_fusion"] = duration_ms
+
+    modules = dict(state.get("module_statuses") or {})
+    modules["threat_fusion"] = mod_status
+
+    partial = bool(state.get("partial_analysis")) or mod_status["status"] == "failed"
+    degraded = bool(state.get("degraded")) or mod_status["status"] in {"failed", "degraded"}
 
     completed = list(state.get("completed_stages") or [])
     completed.append("threat_fusion")
@@ -192,8 +290,13 @@ async def threat_fusion_node(
         "risk_score": risk_score,
         "priority_tier": priority_tier,
         "explanation": explanation,
+        "explanation_source": explanation_source,
         "stage_timings_ms": timings,
         "completed_stages": completed,
+        "module_statuses": modules,
+        "partial_analysis": partial,
+        "degraded": degraded,
+        "errors": errors,
     }
 
 

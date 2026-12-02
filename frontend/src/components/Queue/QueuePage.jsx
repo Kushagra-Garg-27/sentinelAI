@@ -243,6 +243,17 @@ export function QueuePage() {
                         <span className={`status-badge status-${c.status}`}>
                           {c.status.toUpperCase()}
                         </span>
+                        {(c.degraded ||
+                          c.partial_analysis ||
+                          c.pipeline_metadata?.degraded ||
+                          c.pipeline_metadata?.partial_analysis) && (
+                          <span
+                            className="degraded-badge"
+                            title="Degraded: heuristic fallback or partial analysis"
+                          >
+                            Degraded: heuristic fallback
+                          </span>
+                        )}
                       </td>
                       <td
                         className="cell-actions"

@@ -33,17 +33,21 @@ async def analyze_fraud(
 
     typology_info = await classify_typology(text_content.strip())
 
-    # 2. Build structured signals
+    # Build structured signals
     signals: list[dict[str, Any]] = []
+    typo_source = typology_info.get("source", "heuristic_fallback")
+    typo_model = typology_info.get("model")
 
     # Add typology signal
     signals.append({
         "type": "typology",
         "confidence": typology_info.get("confidence", 0.70),
         "excerpt": f"Classified as '{typology_info.get('typology_label')}': {typology_info.get('rationale')}",
+        "source": typo_source,
+        "model": typo_model,
         "metadata": {
             "typology_label": typology_info.get("typology_label"),
-            "engine": typology_info.get("engine", "heuristic"),
+            "engine": typology_info.get("engine", "heuristic_fallback"),
         },
     })
 
@@ -54,4 +58,4 @@ async def analyze_fraud(
     return typology_info, signals
 
 
-__all__ = ["analyze_fraud", "classify_typology", "check_watchlist"]
+__all__ = ["analyze_fraud", "check_watchlist", "classify_typology"]

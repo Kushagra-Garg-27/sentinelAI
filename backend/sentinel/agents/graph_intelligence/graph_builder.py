@@ -200,6 +200,8 @@ async def compute_clusters_and_cross_links(
                     f"{len(other_cases)} prior case(s) ({', '.join(f'#{cid[:8]}' for cid in other_cases[:3])})"
                     f"{f' [Cluster #{str(assigned_cluster_id)[:8]}]' if assigned_cluster_id else ''}"
                 ),
+                "source": "deterministic",
+                "model": None,
                 "metadata": {
                     "entity_id": str(ent.id),
                     "entity_type": ent.type,
@@ -215,6 +217,8 @@ async def compute_clusters_and_cross_links(
             "type": "entity_link",
             "confidence": 0.0,
             "excerpt": "No prior case connections found for extracted identifiers.",
+            "source": "deterministic",
+            "model": None,
             "metadata": {"cluster_id": None, "linked_case_ids": []},
         })
 

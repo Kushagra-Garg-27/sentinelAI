@@ -31,38 +31,51 @@ def get_whisper_model():
         )
         return _whisper_model
     except ImportError:
-        logger.info("OpenAI Whisper package not installed in environment. Using fallback transcription mode.")
+        logger.warning("OpenAI Whisper package not installed in environment; ASR unavailable.")
         return None
-    except Exception as exc:
-        logger.warning(f"Could not load Whisper model: {exc}")
+    except (OSError, ValueError, RuntimeError) as exc:
+        logger.warning("Could not load Whisper model: %s", exc)
         return None
+
+
+async def transcribe_audio_with_status(
+    audio_file_path: str | Path | None,
+) -> tuple[str | None, str | None]:
+    """
+    Transcribe speech from an audio file and report failure reason if ASR cannot run.
+
+    Returns:
+        tuple of (transcript_or_none, failure_reason_or_none).
+    """
+    if not audio_file_path:
+        return None, None
+
+    path = Path(audio_file_path)
+    if not path.exists():
+        logger.warning("Audio file not found: %s", path)
+        return None, "audio_not_found"
+
+    model = get_whisper_model()
+    if model is None:
+        logger.warning("Whisper ASR engine offline; audio %s left untranscribed.", path.name)
+        return None, "asr_unavailable"
+
+    try:
+        logger.info("Transcribing audio file: %s", path.name)
+        result = model.transcribe(str(path), language=None)
+        transcript = result.get("text", "").strip()
+        logger.info("Transcription complete (%d chars).", len(transcript))
+        return transcript, None
+    except (OSError, ValueError, RuntimeError) as exc:
+        logger.error("Whisper transcription failed on %s: %s", path, exc)
+        return None, f"asr_failed: {type(exc).__name__}"
 
 
 async def transcribe_audio(audio_file_path: str | Path | None) -> str | None:
     """
     Transcribe speech from an audio file.
 
-    Returns transcript string or None if file cannot be transcribed.
+    Returns transcript string or None if file cannot be transcribed (never a placeholder string).
     """
-    if not audio_file_path:
-        return None
-
-    path = Path(audio_file_path)
-    if not path.exists():
-        logger.warning(f"Audio file not found: {path}")
-        return None
-
-    model = get_whisper_model()
-    if model is not None:
-        try:
-            logger.info(f"Transcribing audio file: {path.name}")
-            result = model.transcribe(str(path), language=None)  # Auto-detect language (Hindi/English/code-switch)
-            transcript = result.get("text", "").strip()
-            logger.info(f"Transcription complete ({len(transcript)} chars).")
-            return transcript
-        except Exception as exc:
-            logger.error(f"Whisper transcription failed on {path}: {exc}")
-            return f"[Transcription error: {exc}]"
-
-    # Fallback placeholder when Whisper engine is not active
-    return f"[Audio evidence captured: {path.name}. ASR engine offline in current environment.]"
+    transcript, _ = await transcribe_audio_with_status(audio_file_path)
+    return transcript

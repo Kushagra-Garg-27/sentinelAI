@@ -131,6 +131,19 @@ export function CaseDetailModal({
                   <span>Cluster #{String(caseData.cluster_id).slice(0, 8)}</span>
                 </span>
               )}
+
+              {/* Degraded / Partial Analysis Badge */}
+              {(caseData?.degraded ||
+                caseData?.partial_analysis ||
+                caseData?.pipeline_metadata?.degraded ||
+                caseData?.pipeline_metadata?.partial_analysis) && (
+                <span
+                  className="degraded-badge"
+                  title="One or more analysis modules used heuristic fallback or failed"
+                >
+                  Degraded: heuristic fallback
+                </span>
+              )}
             </div>
 
             <span className="modal-timestamp">

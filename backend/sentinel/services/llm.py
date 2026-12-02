@@ -146,6 +146,8 @@ def detect_voice_signals_fallback(text: str) -> list[dict[str, Any]]:
             "type": "authority_impersonation",
             "confidence": round(confidence, 2),
             "excerpt": matched_sentence or f"Referenced: {', '.join(auth_matches[:3])}",
+            "source": "heuristic_fallback",
+            "model": None,
             "metadata": {"matched_terms": auth_matches, "engine": "heuristic_fallback"},
         })
 
@@ -163,10 +165,25 @@ def detect_voice_signals_fallback(text: str) -> list[dict[str, Any]]:
             "type": "urgency_fear",
             "confidence": round(confidence, 2),
             "excerpt": matched_sentence or f"Urgent demand: {', '.join(urgency_matches[:3])}",
+            "source": "heuristic_fallback",
+            "model": None,
             "metadata": {"matched_terms": urgency_matches, "engine": "heuristic_fallback"},
         })
 
     return signals
+
+
+def _fallback_typology(
+    typology_label: str, confidence: float, rationale: str
+) -> dict[str, Any]:
+    return {
+        "typology_label": typology_label,
+        "confidence": confidence,
+        "rationale": rationale,
+        "source": "heuristic_fallback",
+        "model": None,
+        "engine": "heuristic_fallback",
+    }
 
 
 def classify_typology_fallback(text: str) -> dict[str, Any]:
@@ -178,11 +195,11 @@ def classify_typology_fallback(text: str) -> dict[str, Any]:
 
     # 1. Sextortion (highly distinct intimate/blackmail markers)
     if any(_match_keyword(k, text_lower) for k in ["sextortion", "intimate", "nude", "blackmail", "extortion"]):
-        return {
-            "typology_label": "sextortion",
-            "confidence": 0.92,
-            "rationale": "Evidence involves recording or threats related to intimate material followed by extortion demands.",
-        }
+        return _fallback_typology(
+            "sextortion",
+            0.92,
+            "Evidence involves recording or threats related to intimate material followed by extortion demands.",
+        )
 
     # 2. Digital Arrest & Law Enforcement Impersonation
     has_law_enforcement = any(_match_keyword(k, text_lower) for k in [
@@ -194,63 +211,63 @@ def classify_typology_fallback(text: str) -> dict[str, Any]:
         "किसी को मत बताइए", "stay in room", "सुरक्षा राशि", "bail amount", "narcotics", "drugs seized"
     ])
     if any(_match_keyword(k, text_lower) for k in ["digital arrest", "डिजिटल अरेस्ट"]) or (has_law_enforcement and has_coercion_or_digital_custody):
-        return {
-            "typology_label": "digital_arrest",
-            "confidence": 0.94,
-            "rationale": "Evidence indicates impersonation of law enforcement with threats of arrest or digital custody.",
-        }
+        return _fallback_typology(
+            "digital_arrest",
+            0.94,
+            "Evidence indicates impersonation of law enforcement with threats of arrest or digital custody.",
+        )
 
     # 3. Customs / Courier parcel scam
     if any(_match_keyword(k, text_lower) for k in ["fedex", "courier", "customs clearance", "dhl", "illegal parcel", "कस्टम्स", "पार्सल"]):
-        return {
-            "typology_label": "customs_courier_scam",
-            "confidence": 0.88,
-            "rationale": "Evidence indicates fraudulent claims of an intercepted package containing illegal contraband.",
-        }
+        return _fallback_typology(
+            "customs_courier_scam",
+            0.88,
+            "Evidence indicates fraudulent claims of an intercepted package containing illegal contraband.",
+        )
 
     # 4. Investment / SEBI trading fraud
     if any(_match_keyword(k, text_lower) for k in ["sebi", "trading group", "guaranteed profit", "institutional shares", "crypto", "trading account", "मुनाफा"]):
-        return {
-            "typology_label": "investment_sebi_fraud",
-            "confidence": 0.88,
-            "rationale": "Evidence indicates unauthorized investment scheme claiming high guaranteed returns.",
-        }
+        return _fallback_typology(
+            "investment_sebi_fraud",
+            0.88,
+            "Evidence indicates unauthorized investment scheme claiming high guaranteed returns.",
+        )
 
     # 5. Lottery scam
     if any(_match_keyword(k, text_lower) for k in ["lottery", "kbc", "prize winner", "lucky draw", "lottery prize", "लॉटरी", "इनाम"]):
-        return {
-            "typology_label": "lottery_scam",
-            "confidence": 0.86,
-            "rationale": "Evidence indicates fictitious prize/lottery notification requiring advance fee deposit.",
-        }
+        return _fallback_typology(
+            "lottery_scam",
+            0.86,
+            "Evidence indicates fictitious prize/lottery notification requiring advance fee deposit.",
+        )
 
     # 6. Part-time Job / Task fraud
     if any(_match_keyword(k, text_lower) for k in ["telegram task", "youtube like", "daily salary", "part-time job", "work from home", "नौकरी"]):
-        return {
-            "typology_label": "job_fraud",
-            "confidence": 0.86,
-            "rationale": "Evidence indicates part-time work-from-home task scam with prepaid deposit escalation.",
-        }
+        return _fallback_typology(
+            "job_fraud",
+            0.86,
+            "Evidence indicates part-time work-from-home task scam with prepaid deposit escalation.",
+        )
 
     # 7. Legitimate banking or routine interaction
     if any(_match_keyword(k, text_lower) for k in ["routine", "statement", "statement request", "monthly bank statement", "customer care", "branch visit", "inquire", "genuine"]):
-        return {
-            "typology_label": "legitimate",
-            "confidence": 0.80,
-            "rationale": "Evidence appears consistent with regular banking or non-fraudulent communication.",
-        }
+        return _fallback_typology(
+            "legitimate",
+            0.80,
+            "Evidence appears consistent with regular banking or non-fraudulent communication.",
+        )
 
     # Fallback to law enforcement impersonation if only law enforcement mentioned
     if has_law_enforcement:
-        return {
-            "typology_label": "digital_arrest",
-            "confidence": 0.85,
-            "rationale": "Evidence indicates impersonation of police or government investigative authorities.",
-        }
+        return _fallback_typology(
+            "digital_arrest",
+            0.85,
+            "Evidence indicates impersonation of police or government investigative authorities.",
+        )
 
-    return {
-        "typology_label": "other_fraud",
-        "confidence": 0.60,
-        "rationale": "Suspicious fraudulent characteristics detected that do not match fixed primary typologies.",
-    }
+    return _fallback_typology(
+        "other_fraud",
+        0.60,
+        "Suspicious fraudulent characteristics detected that do not match fixed primary typologies.",
+    )
 

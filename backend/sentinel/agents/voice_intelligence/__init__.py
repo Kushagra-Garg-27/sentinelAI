@@ -7,9 +7,69 @@ Responsibilities:
 - Return structured signals: authority_impersonation, urgency_fear with verbatim excerpts.
 """
 
-from sentinel.agents.voice_intelligence.signal_detector import detect_voice_signals
-from sentinel.agents.voice_intelligence.transcriber import transcribe_audio
+from typing import Any
+
+from sentinel.agents.voice_intelligence.signal_detector import (
+    detect_voice_signals,
+    detect_voice_signals_with_source,
+)
+from sentinel.agents.voice_intelligence.transcriber import (
+    transcribe_audio,
+    transcribe_audio_with_status,
+)
 from sentinel.models.case import Case
+
+
+async def analyze_voice_with_meta(
+    case: Case,
+) -> tuple[str | None, list[dict[str, Any]], dict[str, Any]]:
+    """
+    Execute Voice Intelligence analysis for a Case and return module status metadata.
+
+    Returns:
+        tuple of (new_transcript, detected_signals, voice_module_status)
+    """
+    transcript = case.transcript
+    asr_reason: str | None = None
+
+    # Transcribe audio if audio file reference exists and transcript is empty
+    if not transcript and case.audio_file_ref:
+        transcript, asr_reason = await transcribe_audio_with_status(case.audio_file_ref)
+
+    # Gather text for linguistic analysis (transcript and victim complaint text)
+    analysis_text = ""
+    if transcript:
+        stripped = transcript.strip().lower()
+        if stripped not in ["[no transcript available]", "[no speech detected]", "[error]", "[no audio]"]:
+            analysis_text += transcript + " "
+    if case.complaint_text:
+        analysis_text += case.complaint_text
+
+    signals: list[dict[str, Any]] = []
+    detector_source = "deterministic"
+    if analysis_text.strip():
+        signals, detector_source = await detect_voice_signals_with_source(analysis_text)
+
+    if asr_reason:
+        module_status: dict[str, Any] = {
+            "status": "failed",
+            "reason": asr_reason,
+            "partial_analysis": True,
+        }
+    elif detector_source == "heuristic_fallback":
+        module_status = {
+            "status": "degraded",
+            "reason": "llm_offline_heuristic_fallback",
+            "partial_analysis": False,
+        }
+    else:
+        module_status = {
+            "status": "ok",
+            "reason": None,
+            "partial_analysis": False,
+        }
+
+    return transcript, signals, module_status
 
 
 async def analyze_voice(case: Case) -> tuple[str | None, list[dict]]:
@@ -19,26 +79,15 @@ async def analyze_voice(case: Case) -> tuple[str | None, list[dict]]:
     Returns:
         tuple of (new_transcript, detected_signals)
     """
-    transcript = case.transcript
-
-    # Transcribe audio if audio file reference exists and transcript is empty
-    if not transcript and case.audio_file_ref:
-        transcript = await transcribe_audio(case.audio_file_ref)
-
-    # Gather text for linguistic analysis (transcript or victim complaint text)
-    analysis_text = ""
-    if transcript:
-        stripped = transcript.strip().lower()
-        if stripped not in ["[no transcript available]", "[no speech detected]", "[error]", "[no audio]"]:
-            analysis_text += transcript + " "
-    if case.complaint_text:
-        analysis_text += case.complaint_text
-
-    signals = []
-    if analysis_text.strip():
-        signals = await detect_voice_signals(analysis_text)
-
+    transcript, signals, _ = await analyze_voice_with_meta(case)
     return transcript, signals
 
 
-__all__ = ["analyze_voice", "transcribe_audio", "detect_voice_signals"]
+__all__ = [
+    "analyze_voice",
+    "analyze_voice_with_meta",
+    "detect_voice_signals",
+    "detect_voice_signals_with_source",
+    "transcribe_audio",
+    "transcribe_audio_with_status",
+]

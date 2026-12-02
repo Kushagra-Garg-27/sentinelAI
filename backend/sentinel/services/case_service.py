@@ -20,7 +20,7 @@ from sentinel.config import get_settings
 from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
 from sentinel.models.entity import Entity
-from sentinel.services.ocr import extract_text_from_image
+from sentinel.services.ocr import extract_text_from_image_with_status
 
 logger = logging.getLogger("sentinel.case_service")
 settings = get_settings()
@@ -32,7 +32,7 @@ ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 async def ingest_case(
     db: AsyncSession,
     complaint_text: str | None = None,
-    transaction_data: str | dict[str, Any] | None = None,
+    transaction_data: str | dict[str, Any] | list[Any] | None = None,
     audio_file: UploadFile | None = None,
     screenshot_file: UploadFile | None = None,
 ) -> Case:
@@ -52,6 +52,7 @@ async def ingest_case(
     audio_path_str: str | None = None
     screenshot_path_str: str | None = None
     ocr_text: str | None = None
+    ocr_meta: dict[str, Any] | None = None
 
     # 1. Process audio file if present
     if audio_file and audio_file.filename:
@@ -104,7 +105,7 @@ async def ingest_case(
             logger.info(f"Saved screenshot evidence for case {case_id}: {img_filename}")
 
             # Run OCR extraction
-            ocr_text = extract_text_from_image(target_img_path)
+            ocr_text, ocr_meta = extract_text_from_image_with_status(target_img_path)
         except HTTPException:
             raise
         except Exception as exc:
@@ -115,7 +116,7 @@ async def ingest_case(
             )
 
     # 3. Parse transaction data if string
-    parsed_transaction: dict[str, Any] | None = None
+    parsed_transaction: dict[str, Any] | list[Any] | None = None
     if isinstance(transaction_data, str) and transaction_data.strip():
         try:
             parsed_transaction = json.loads(transaction_data)
@@ -124,16 +125,25 @@ async def ingest_case(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid JSON format for transaction_data.",
             )
-    elif isinstance(transaction_data, dict):
+    elif isinstance(transaction_data, (dict, list)):
         parsed_transaction = transaction_data
 
     # 4. Integrate OCR text with complaint text if available
     final_complaint_text = complaint_text or ""
-    if ocr_text and not ocr_text.startswith("[OCR"):
+    if ocr_text:
         if final_complaint_text:
             final_complaint_text += f"\n\n[Extracted from screenshot]:\n{ocr_text}"
         else:
             final_complaint_text = f"[Extracted from screenshot]:\n{ocr_text}"
+
+    initial_pipeline_meta: dict[str, Any] = {}
+    if ocr_meta is not None:
+        ocr_failed = ocr_meta.get("status") == "failed"
+        initial_pipeline_meta = {
+            "modules": {"ocr": ocr_meta},
+            "partial_analysis": ocr_failed,
+            "degraded": ocr_failed,
+        }
 
     # 5. Construct Case model
     new_case = Case(
@@ -148,6 +158,7 @@ async def ingest_case(
         risk_score=None,
         priority_tier=None,
         explanation=None,
+        pipeline_metadata=initial_pipeline_meta,
         cluster_id=None,
     )
 

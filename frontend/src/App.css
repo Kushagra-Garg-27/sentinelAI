@@ -851,6 +851,18 @@ body {
 .status-confirmed { background: rgba(15, 168, 120, 0.2); color: #6eddb5; }
 .status-rejected { background: rgba(217, 54, 54, 0.2); color: #f0a0a0; }
 
+.degraded-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.16rem 0.45rem;
+  border-radius: var(--radius-xs);
+  background: rgba(212, 145, 10, 0.18);
+  color: #f5d87a;
+  border: 1px solid rgba(212, 145, 10, 0.35);
+}
+
 .risk-score-pill {
   font-family: var(--font-mono);
   font-size: 0.8rem;

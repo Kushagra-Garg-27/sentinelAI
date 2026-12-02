@@ -47,4 +47,8 @@ class SentinelState(TypedDict, total=False):
     # Telemetry and stage tracking
     stage_timings_ms: dict[str, float]
     completed_stages: list[str]
+    module_statuses: dict[str, dict[str, Any]]
+    partial_analysis: bool
+    degraded: bool
+    explanation_source: str
     errors: list[str]

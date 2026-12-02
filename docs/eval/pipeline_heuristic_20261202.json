@@ -1,0 +1,303 @@
+{
+  "mode": "heuristic",
+  "generated_at": "2026-12-02 08:59:04Z",
+  "total_cases": 1150,
+  "ground_truth_coverage": {
+    "ground_truth.signals": 1050,
+    "ground_truth.classification_status": 900,
+    "ground_truth.is_fraud": 873,
+    "ground_truth.annotator_rationale": 800,
+    "ground_truth.typology": 582,
+    "ground_truth.epistemic_state": 500,
+    "ground_truth.primary_typology": 400,
+    "ground_truth.counter_evidence": 286,
+    "ground_truth.surface_features": 268,
+    "ground_truth.typology_confidence": 170,
+    "ground_truth.qualitative_severity": 165,
+    "ground_truth.typology_uncertain": 150,
+    "ground_truth.canonical_values": 100,
+    "ground_truth.case_category": 100,
+    "ground_truth.epistemic_status": 100,
+    "ground_truth.evidence_sufficiency": 100,
+    "ground_truth.label": 100,
+    "ground_truth.label_confidence": 100,
+    "ground_truth.rationale": 100,
+    "ground_truth.speaker_attribution": 100,
+    "ground_truth.transaction_outcome": 100,
+    "ground_truth.typology_applicable": 100,
+    "ground_truth.behavioral_signals": 86,
+    "ground_truth.claimed_typology": 86,
+    "ground_truth.evidence_conflicts": 82,
+    "ground_truth.entity_resolution": 62,
+    "ground_truth.transaction_status": 58,
+    "ground_truth.secondary_mechanism": 35,
+    "ground_truth.known_limitations": 34,
+    "ground_truth.legitimate_counter_evidence": 14,
+    "ground_truth.suspected_typologies": 14,
+    "ground_truth.transition": 10
+  },
+  "typology": {
+    "n": 1126,
+    "accuracy": 0.6012,
+    "classes": [
+      "customs_courier_scam",
+      "digital_arrest",
+      "investment_sebi_fraud",
+      "job_fraud",
+      "legitimate",
+      "other_fraud"
+    ],
+    "per_class": {
+      "customs_courier_scam": {
+        "support": 53,
+        "tp": 38,
+        "fp": 14,
+        "fn": 15,
+        "precision": 0.7308,
+        "recall": 0.717
+      },
+      "digital_arrest": {
+        "support": 246,
+        "tp": 135,
+        "fp": 64,
+        "fn": 111,
+        "precision": 0.6784,
+        "recall": 0.5488
+      },
+      "investment_sebi_fraud": {
+        "support": 38,
+        "tp": 6,
+        "fp": 0,
+        "fn": 32,
+        "precision": 1.0,
+        "recall": 0.1579
+      },
+      "job_fraud": {
+        "support": 43,
+        "tp": 0,
+        "fp": 2,
+        "fn": 43,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "legitimate": {
+        "support": 172,
+        "tp": 11,
+        "fp": 48,
+        "fn": 161,
+        "precision": 0.1864,
+        "recall": 0.064
+      },
+      "other_fraud": {
+        "support": 574,
+        "tp": 487,
+        "fp": 321,
+        "fn": 87,
+        "precision": 0.6027,
+        "recall": 0.8484
+      }
+    },
+    "confusion_matrix": {
+      "customs_courier_scam": {
+        "customs_courier_scam": 38,
+        "digital_arrest": 1,
+        "investment_sebi_fraud": 0,
+        "job_fraud": 0,
+        "legitimate": 0,
+        "other_fraud": 14
+      },
+      "digital_arrest": {
+        "customs_courier_scam": 2,
+        "digital_arrest": 135,
+        "investment_sebi_fraud": 0,
+        "job_fraud": 0,
+        "legitimate": 3,
+        "other_fraud": 106
+      },
+      "investment_sebi_fraud": {
+        "customs_courier_scam": 0,
+        "digital_arrest": 2,
+        "investment_sebi_fraud": 6,
+        "job_fraud": 0,
+        "legitimate": 2,
+        "other_fraud": 28
+      },
+      "job_fraud": {
+        "customs_courier_scam": 0,
+        "digital_arrest": 1,
+        "investment_sebi_fraud": 0,
+        "job_fraud": 0,
+        "legitimate": 4,
+        "other_fraud": 38
+      },
+      "legitimate": {
+        "customs_courier_scam": 6,
+        "digital_arrest": 20,
+        "investment_sebi_fraud": 0,
+        "job_fraud": 0,
+        "legitimate": 11,
+        "other_fraud": 135
+      },
+      "other_fraud": {
+        "customs_courier_scam": 6,
+        "digital_arrest": 40,
+        "investment_sebi_fraud": 0,
+        "job_fraud": 2,
+        "legitimate": 39,
+        "other_fraud": 487
+      }
+    }
+  },
+  "voice_signals": {
+    "authority_impersonation": {
+      "n": 1050,
+      "tp": 124,
+      "fp": 206,
+      "fn": 29,
+      "tn": 691,
+      "precision": 0.3758,
+      "recall": 0.8105
+    },
+    "urgency_fear": {
+      "n": 1050,
+      "tp": 87,
+      "fp": 183,
+      "fn": 153,
+      "tn": 627,
+      "precision": 0.3222,
+      "recall": 0.3625
+    }
+  },
+  "fraud_vs_legit": {
+    "n": 873,
+    "fraud_n": 601,
+    "legit_n": 272,
+    "score_summary_by_label": {
+      "fraud": {
+        "n": 601,
+        "min": 0,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 44.0,
+        "max": 94
+      },
+      "legitimate": {
+        "n": 272,
+        "min": 0,
+        "p25": 0.0,
+        "median": 22.0,
+        "p75": 27.0,
+        "max": 72
+      }
+    },
+    "tier_distribution_by_label": {
+      "fraud": {
+        "LOW": 456,
+        "MEDIUM": 135,
+        "HIGH": 10
+      },
+      "legitimate": {
+        "LOW": 218,
+        "MEDIUM": 54
+      }
+    },
+    "current_rates_75_45": {
+      "high_threshold": 75,
+      "medium_threshold": 45,
+      "legit_to_medium_plus_rate": 0.1985,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.7587,
+      "fraud_to_high_rate": 0.0166
+    }
+  },
+  "threshold_sweep": [
+    {
+      "high_threshold": 70,
+      "medium_threshold": 40,
+      "legit_to_medium_plus_rate": 0.2279,
+      "legit_to_high_rate": 0.0074,
+      "fraud_to_low_rate": 0.7005,
+      "fraud_to_high_rate": 0.0266
+    },
+    {
+      "high_threshold": 70,
+      "medium_threshold": 45,
+      "legit_to_medium_plus_rate": 0.1985,
+      "legit_to_high_rate": 0.0074,
+      "fraud_to_low_rate": 0.7587,
+      "fraud_to_high_rate": 0.0266
+    },
+    {
+      "high_threshold": 70,
+      "medium_threshold": 50,
+      "legit_to_medium_plus_rate": 0.0625,
+      "legit_to_high_rate": 0.0074,
+      "fraud_to_low_rate": 0.8536,
+      "fraud_to_high_rate": 0.0266
+    },
+    {
+      "high_threshold": 75,
+      "medium_threshold": 40,
+      "legit_to_medium_plus_rate": 0.2279,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.7005,
+      "fraud_to_high_rate": 0.0166
+    },
+    {
+      "high_threshold": 75,
+      "medium_threshold": 45,
+      "legit_to_medium_plus_rate": 0.1985,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.7587,
+      "fraud_to_high_rate": 0.0166
+    },
+    {
+      "high_threshold": 75,
+      "medium_threshold": 50,
+      "legit_to_medium_plus_rate": 0.0625,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.8536,
+      "fraud_to_high_rate": 0.0166
+    },
+    {
+      "high_threshold": 80,
+      "medium_threshold": 40,
+      "legit_to_medium_plus_rate": 0.2279,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.7005,
+      "fraud_to_high_rate": 0.0166
+    },
+    {
+      "high_threshold": 80,
+      "medium_threshold": 45,
+      "legit_to_medium_plus_rate": 0.1985,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.7587,
+      "fraud_to_high_rate": 0.0166
+    },
+    {
+      "high_threshold": 80,
+      "medium_threshold": 50,
+      "legit_to_medium_plus_rate": 0.0625,
+      "legit_to_high_rate": 0.0,
+      "fraud_to_low_rate": 0.8536,
+      "fraud_to_high_rate": 0.0166
+    }
+  ],
+  "reliability": {
+    "degraded_count": 1150,
+    "degraded_rate": 1.0,
+    "partial_analysis_count": 0,
+    "partial_analysis_rate": 0.0,
+    "explanation_grounding_pass_count": 1150,
+    "explanation_grounding_pass_rate": 1.0,
+    "names_a_signal_n": 1150,
+    "names_a_signal_count": 869,
+    "names_a_signal_rate": 0.7557
+  },
+  "latency_seconds": {
+    "p50": 0.0211,
+    "p95": 0.0461,
+    "total": 28.38
+  }
+}

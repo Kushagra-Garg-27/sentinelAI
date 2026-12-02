@@ -1,0 +1,593 @@
+"""
+Pipeline Evaluation Harness (Item 4.5).
+
+Runs synthetic dataset batches through the production LangGraph analyze_case pipeline
+(never forwarding ground-truth labels or entity hints) and outputs structured JSON and
+regenerated docs/eval/EVALUATION.md tables.
+
+Usage:
+    python -m sentinel.scripts.eval_pipeline --mode heuristic --batches all --out docs/eval/
+    python -m sentinel.scripts.eval_pipeline --mode llm --sample 5 --seed 42 --out docs/eval/
+"""
+
+import argparse
+import asyncio
+import json
+import math
+import random
+import time
+import uuid
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import selectinload
+from sqlalchemy.pool import StaticPool
+
+from sentinel.config import get_settings
+from sentinel.database import Base
+from sentinel.models.case import Case
+from sentinel.models.case_entity_link import CaseEntityLink
+from sentinel.services.analysis_service import analyze_case
+from sentinel.services.dataset_loader import read_batch_cases
+
+ALL_BATCHES = list(range(1, 13))
+
+TYPOLOGY_MAPPING: dict[str, str] = {
+    "digital_arrest": "digital_arrest",
+    "police_impersonation": "digital_arrest",
+    "cbi_or_government_impersonation": "digital_arrest",
+    "government_impersonation": "digital_arrest",
+    "courier_customs_scam": "customs_courier_scam",
+    "courier_customs": "customs_courier_scam",
+    "investment_or_trading_scam": "investment_sebi_fraud",
+    "investment_trading": "investment_sebi_fraud",
+    "job_scam": "job_fraud",
+    "job": "job_fraud",
+    "sextortion": "sextortion",
+    "lottery_scam": "lottery_scam",
+    "legitimate": "legitimate",
+    "kyc_verification": "other_fraud",
+    "bank_account_verification": "other_fraud",
+    "bank_verification": "other_fraud",
+    "otp_or_payment_scam": "other_fraud",
+    "otp_payment": "other_fraud",
+    "upi_payment_scam": "other_fraud",
+    "upi_payment": "other_fraud",
+    "loan_scam": "other_fraud",
+    "loan": "other_fraud",
+    "utility_bill_or_service_scam": "other_fraud",
+    "utility_service": "other_fraud",
+    "account_compromise": "other_fraud",
+    "identity_document_scam": "other_fraud",
+    "identity_document": "other_fraud",
+    "other_or_unknown": "other_fraud",
+    "other_unknown": "other_fraud",
+}
+
+SIGNAL_EXPLAINER_LABELS: dict[str, tuple[str, ...]] = {
+    "authority_impersonation": ("authority impersonation",),
+    "urgency_fear": ("coercive urgency & isolation", "urgency & isolation", "urgency"),
+    "watchlist_match": ("watchlist hit",),
+    "entity_link": ("cross-case entity linkage",),
+}
+
+
+def _parse_batches(raw_batches: str) -> list[int]:
+    if raw_batches.strip().lower() == "all":
+        return list(ALL_BATCHES)
+    parsed = sorted({int(p.strip()) for p in raw_batches.split(",") if p.strip()})
+    for b in parsed:
+        if b not in ALL_BATCHES:
+            raise ValueError(f"Unsupported batch number: {b}")
+    return parsed
+
+
+def _percentile(sorted_vals: list[float], pct: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return float(sorted_vals[0])
+    idx = (len(sorted_vals) - 1) * pct
+    lo = math.floor(idx)
+    hi = math.ceil(idx)
+    if lo == hi:
+        return float(sorted_vals[lo])
+    frac = idx - lo
+    return float(sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac)
+
+
+def _score_summary(scores: list[int]) -> dict[str, float | int]:
+    if not scores:
+        return {"n": 0, "min": 0, "p25": 0.0, "median": 0.0, "p75": 0.0, "max": 0}
+    s = sorted(float(x) for x in scores)
+    return {
+        "n": len(scores),
+        "min": int(s[0]),
+        "p25": round(_percentile(s, 0.25), 2),
+        "median": round(_percentile(s, 0.50), 2),
+        "p75": round(_percentile(s, 0.75), 2),
+        "max": int(s[-1]),
+    }
+
+
+def _map_gt_typology(raw_gt: dict[str, Any]) -> str | None:
+    raw_val = raw_gt.get("typology") or raw_gt.get("primary_typology")
+    if not raw_val:
+        if raw_gt.get("classification_status") == "legitimate" or raw_gt.get("is_fraud") is False:
+            return "legitimate"
+        return None
+    norm = str(raw_val).strip().lower()
+    if norm.startswith("legit_"):
+        return "legitimate"
+    return TYPOLOGY_MAPPING.get(norm)
+
+
+def _explanation_names_signal(
+    explanation: str,
+    signals: list[dict[str, Any]],
+    entity_values: list[str],
+) -> bool:
+    if not explanation:
+        return False
+    low = explanation.lower()
+    for val in entity_values:
+        if val and str(val).lower() in low:
+            return True
+    for sig in signals:
+        if not isinstance(sig, dict):
+            continue
+        stype = str(sig.get("type") or "")
+        for lbl in SIGNAL_EXPLAINER_LABELS.get(stype, ()):
+            if lbl in low:
+                return True
+        if stype == "typology":
+            tlabel = str((sig.get("metadata") or {}).get("typology_label") or "").strip().lower()
+            if tlabel and (tlabel.replace("_", " ") in low or tlabel in low):
+                return True
+        meta = sig.get("metadata") or {}
+        for k in ("entity", "entity_value"):
+            ev = meta.get(k)
+            if ev and str(ev).lower() in low:
+                return True
+    return False
+
+
+def _inspect_gt_coverage(items_by_batch: dict[int, list[dict[str, Any]]]) -> tuple[int, dict[str, int]]:
+    total = 0
+    coverage: Counter[str] = Counter()
+    for items in items_by_batch.values():
+        for item in items:
+            total += 1
+            gt = item.get("ground_truth") or {}
+            for k, v in gt.items():
+                if v is not None and v != {} and not (isinstance(v, str) and not v.strip()):
+                    if isinstance(v, list) and k != "signals" and not v:
+                        continue
+                    coverage[f"ground_truth.{k}"] += 1
+    return total, dict(sorted(coverage.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    engine = create_async_engine(
+        "sqlite+aiosqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    records: list[dict[str, Any]] = []
+
+    async with session_maker() as db:
+        id_map: list[tuple[uuid.UUID, dict[str, Any]]] = []
+        for item in items:
+            cid = uuid.uuid5(uuid.NAMESPACE_DNS, item["case_id"])
+            db.add(
+                Case(
+                    id=cid,
+                    status="submitted",
+                    complaint_text=item["complaint_text"],
+                    transcript=item["transcript"],
+                    transaction_data=item["transaction_data"],
+                )
+            )
+            id_map.append((cid, item))
+        await db.commit()
+
+        for cid, item in id_map:
+            t0 = time.perf_counter()
+            case_obj = await analyze_case(cid, db)
+            elapsed_s = time.perf_counter() - t0
+
+            loaded = (
+                await db.execute(
+                    select(Case)
+                    .where(Case.id == cid)
+                    .options(selectinload(Case.entity_links).selectinload(CaseEntityLink.entity))
+                )
+            ).scalar_one()
+            entity_vals = [
+                lk.entity.value
+                for lk in (loaded.entity_links or [])
+                if lk.entity is not None
+            ]
+
+            sigs = case_obj.signals or []
+            pred_typ = next(
+                (
+                    str((s.get("metadata") or {}).get("typology_label") or "")
+                    for s in sigs
+                    if isinstance(s, dict) and s.get("type") == "typology"
+                ),
+                "other_fraud",
+            )
+            pred_sigs = {
+                str(s.get("type"))
+                for s in sigs
+                if isinstance(s, dict) and s.get("type")
+            }
+            meta = case_obj.pipeline_metadata or {}
+            grounding = meta.get("explanation_grounding") or {}
+
+            records.append(
+                {
+                    "batch": batch_num,
+                    "case_id": item["case_id"],
+                    "ground_truth": item.get("ground_truth") or {},
+                    "pred_typology": pred_typ,
+                    "pred_signal_types": sorted(pred_sigs),
+                    "risk_score": int(case_obj.risk_score or 0),
+                    "priority_tier": str(case_obj.priority_tier or "LOW"),
+                    "degraded": bool(meta.get("degraded")),
+                    "partial_analysis": bool(meta.get("partial_analysis")),
+                    "grounding_passed": bool(grounding.get("passed", False)),
+                    "signal_count": len(sigs),
+                    "names_a_signal": _explanation_names_signal(
+                        case_obj.explanation or "", sigs, entity_vals
+                    ),
+                    "elapsed_seconds": round(elapsed_s, 6),
+                }
+            )
+
+    await engine.dispose()
+    return records
+
+
+def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int], mode: str) -> dict[str, Any]:
+    total = len(records)
+
+    # 1. Typology evaluation (only where mapped GT typology exists)
+    typ_pairs: list[tuple[str, str]] = []
+    for r in records:
+        gt_typ = _map_gt_typology(r["ground_truth"])
+        if gt_typ is not None:
+            typ_pairs.append((gt_typ, r["pred_typology"]))
+
+    typ_classes = sorted({y for y, _ in typ_pairs} | {p for _, p in typ_pairs})
+    confusion: dict[str, dict[str, int]] = {
+        gt_c: {pr_c: 0 for pr_c in typ_classes} for gt_c in typ_classes
+    }
+    typ_correct = 0
+    for gt_c, pr_c in typ_pairs:
+        confusion[gt_c][pr_c] += 1
+        if gt_c == pr_c:
+            typ_correct += 1
+
+    per_class_typ: dict[str, dict[str, Any]] = {}
+    for cls in typ_classes:
+        tp = confusion[cls][cls]
+        fp = sum(confusion[other][cls] for other in typ_classes if other != cls)
+        fn = sum(confusion[cls][other] for other in typ_classes if other != cls)
+        support = tp + fn
+        per_class_typ[cls] = {
+            "support": support,
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "precision": round(tp / (tp + fp), 4) if (tp + fp) > 0 else None,
+            "recall": round(tp / (tp + fn), 4) if (tp + fn) > 0 else None,
+        }
+
+    # 2. Voice signals (authority_impersonation, urgency_fear) where ground_truth.signals exists
+    sig_metrics: dict[str, dict[str, Any]] = {}
+    sig_records = [
+        r
+        for r in records
+        if isinstance(r["ground_truth"].get("signals"), list)
+    ]
+    for sig_name in ("authority_impersonation", "urgency_fear"):
+        tp = fp = fn = tn = 0
+        for r in sig_records:
+            gt_set = {
+                str(s.get("type"))
+                for s in r["ground_truth"]["signals"]
+                if isinstance(s, dict) and s.get("type")
+            }
+            gt_pos = sig_name in gt_set
+            pred_pos = sig_name in r["pred_signal_types"]
+            if gt_pos and pred_pos:
+                tp += 1
+            elif not gt_pos and pred_pos:
+                fp += 1
+            elif gt_pos and not pred_pos:
+                fn += 1
+            else:
+                tn += 1
+        sig_metrics[sig_name] = {
+            "n": len(sig_records),
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "tn": tn,
+            "precision": round(tp / (tp + fp), 4) if (tp + fp) > 0 else None,
+            "recall": round(tp / (tp + fn), 4) if (tp + fn) > 0 else None,
+        }
+
+    # 3. Fraud vs Legitimate (only where ground_truth.is_fraud is bool)
+    binary_records = [
+        r for r in records if isinstance(r["ground_truth"].get("is_fraud"), bool)
+    ]
+    fraud_recs = [r for r in binary_records if r["ground_truth"]["is_fraud"] is True]
+    legit_recs = [r for r in binary_records if r["ground_truth"]["is_fraud"] is False]
+
+    def _rates_for_thresholds(h_th: int, m_th: int) -> dict[str, float | int]:
+        def _tier(sc: int) -> str:
+            return "HIGH" if sc >= h_th else ("MEDIUM" if sc >= m_th else "LOW")
+
+        n_legit = len(legit_recs)
+        n_fraud = len(fraud_recs)
+        legit_med_plus = sum(1 for r in legit_recs if _tier(r["risk_score"]) in ("MEDIUM", "HIGH"))
+        legit_high = sum(1 for r in legit_recs if _tier(r["risk_score"]) == "HIGH")
+        fraud_low = sum(1 for r in fraud_recs if _tier(r["risk_score"]) == "LOW")
+        fraud_high = sum(1 for r in fraud_recs if _tier(r["risk_score"]) == "HIGH")
+        return {
+            "high_threshold": h_th,
+            "medium_threshold": m_th,
+            "legit_to_medium_plus_rate": round(legit_med_plus / n_legit, 4) if n_legit else 0.0,
+            "legit_to_high_rate": round(legit_high / n_legit, 4) if n_legit else 0.0,
+            "fraud_to_low_rate": round(fraud_low / n_fraud, 4) if n_fraud else 0.0,
+            "fraud_to_high_rate": round(fraud_high / n_fraud, 4) if n_fraud else 0.0,
+        }
+
+    tier_by_label = {
+        "fraud": dict(Counter(r["priority_tier"] for r in fraud_recs)),
+        "legitimate": dict(Counter(r["priority_tier"] for r in legit_recs)),
+    }
+    threshold_table = [
+        _rates_for_thresholds(h, m)
+        for h in (70, 75, 80)
+        for m in (40, 45, 50)
+    ]
+    current_rates = _rates_for_thresholds(75, 45)
+
+    # 4. Reliability, grounding, explanation citation, timing
+    degraded_count = sum(1 for r in records if r["degraded"])
+    partial_count = sum(1 for r in records if r["partial_analysis"])
+    grounding_pass_count = sum(1 for r in records if r["grounding_passed"])
+    with_signals = [r for r in records if r["signal_count"] >= 1]
+    names_signal_count = sum(1 for r in with_signals if r["names_a_signal"])
+    latencies = sorted(r["elapsed_seconds"] for r in records)
+
+    return {
+        "mode": mode,
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
+        "total_cases": total,
+        "ground_truth_coverage": gt_coverage,
+        "typology": {
+            "n": len(typ_pairs),
+            "accuracy": round(typ_correct / len(typ_pairs), 4) if typ_pairs else None,
+            "classes": typ_classes,
+            "per_class": per_class_typ,
+            "confusion_matrix": confusion,
+        },
+        "voice_signals": sig_metrics,
+        "fraud_vs_legit": {
+            "n": len(binary_records),
+            "fraud_n": len(fraud_recs),
+            "legit_n": len(legit_recs),
+            "score_summary_by_label": {
+                "fraud": _score_summary([r["risk_score"] for r in fraud_recs]),
+                "legitimate": _score_summary([r["risk_score"] for r in legit_recs]),
+            },
+            "tier_distribution_by_label": tier_by_label,
+            "current_rates_75_45": current_rates,
+        },
+        "threshold_sweep": threshold_table,
+        "reliability": {
+            "degraded_count": degraded_count,
+            "degraded_rate": round(degraded_count / total, 4) if total else 0.0,
+            "partial_analysis_count": partial_count,
+            "partial_analysis_rate": round(partial_count / total, 4) if total else 0.0,
+            "explanation_grounding_pass_count": grounding_pass_count,
+            "explanation_grounding_pass_rate": round(grounding_pass_count / total, 4) if total else 0.0,
+            "names_a_signal_n": len(with_signals),
+            "names_a_signal_count": names_signal_count,
+            "names_a_signal_rate": round(names_signal_count / len(with_signals), 4) if with_signals else 0.0,
+        },
+        "latency_seconds": {
+            "p50": round(_percentile(latencies, 0.50), 4),
+            "p95": round(_percentile(latencies, 0.95), 4),
+            "total": round(sum(latencies), 2),
+        },
+    }
+
+
+def _render_markdown(metrics: dict[str, Any]) -> str:
+    typ = metrics["typology"]
+    fvl = metrics["fraud_vs_legit"]
+    rel = metrics["reliability"]
+    lat = metrics["latency_seconds"]
+
+    lines: list[str] = [
+        "# SentinelAI Pipeline Evaluation Report",
+        "",
+        (
+            "> **Scope & Disclaimer**: Evaluated exclusively on **synthetic** dataset batches (`sentinelai_dataset/`). "
+            "In **heuristic mode** (`llm_enabled=False`), this report measures deterministic rule/regex fallbacks, NOT the LLM. "
+            "No claim of real-world operational accuracy is made."
+        ),
+        "",
+        f"Generated: `{metrics['generated_at']}` | Mode: `{metrics['mode']}` | Total Cases: `{metrics['total_cases']}`",
+        "",
+        "## 1. Dataset Ground-Truth Field Coverage",
+        "",
+        "| Field | Cases Present |",
+        "|---|---:|",
+    ]
+    for field, cnt in metrics["ground_truth_coverage"].items():
+        lines.append(f"| `{field}` | {cnt} |")
+
+    lines.extend([
+        "",
+        f"## 2. Typology Classification (`n={typ['n']}`)",
+        "",
+        f"- **Overall Accuracy**: **{typ['accuracy']:.2%}**" if typ["accuracy"] is not None else "- **Overall Accuracy**: n/a",
+        "",
+        "| Fixed Typology Class | Support | Precision | Recall |",
+        "|---|---:|---:|---:|",
+    ])
+    for cls in typ["classes"]:
+        pc = typ["per_class"][cls]
+        pr = f"{pc['precision']:.2%}" if pc["precision"] is not None else "n/a"
+        rc = f"{pc['recall']:.2%}" if pc["recall"] is not None else "n/a"
+        lines.append(f"| `{cls}` | {pc['support']} | {pr} | {rc} |")
+
+    lines.extend(["", "### Typology Confusion Matrix (rows = ground truth, cols = predicted)", ""])
+    header = "| GT \\ Pred | " + " | ".join(f"`{c}`" for c in typ["classes"]) + " |"
+    sep = "|---|" + "|".join("---:" for _ in typ["classes"]) + "|"
+    lines.extend([header, sep])
+    for gt_c in typ["classes"]:
+        row = " | ".join(str(typ["confusion_matrix"][gt_c][pr_c]) for pr_c in typ["classes"])
+        lines.append(f"| `{gt_c}` | {row} |")
+
+    lines.extend([
+        "",
+        "## 3. Linguistic Voice Signals",
+        "",
+        "| Signal Type | n | TP | FP | FN | TN | Precision | Recall |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for sig_name, sm in metrics["voice_signals"].items():
+        pr = f"{sm['precision']:.2%}" if sm["precision"] is not None else "n/a"
+        rc = f"{sm['recall']:.2%}" if sm["recall"] is not None else "n/a"
+        lines.append(
+            f"| `{sig_name}` | {sm['n']} | {sm['tp']} | {sm['fp']} | {sm['fn']} | {sm['tn']} | {pr} | {rc} |"
+        )
+
+    lines.extend([
+        "",
+        f"## 4. Fraud vs. Legitimate Risk Scoring (`n={fvl['n']}`: fraud={fvl['fraud_n']}, legitimate={fvl['legit_n']})",
+        "",
+        "| Label | n | Min | P25 | Median | P75 | Max | HIGH | MEDIUM | LOW |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for lbl in ("fraud", "legitimate"):
+        ss = fvl["score_summary_by_label"][lbl]
+        td = fvl["tier_distribution_by_label"][lbl]
+        lines.append(
+            f"| `{lbl}` | {ss['n']} | {ss['min']} | {ss['p25']} | {ss['median']} | {ss['p75']} | {ss['max']} | "
+            f"{td.get('HIGH', 0)} | {td.get('MEDIUM', 0)} | {td.get('LOW', 0)} |"
+        )
+
+    cr = fvl["current_rates_75_45"]
+    lines.extend([
+        "",
+        (
+            f"- Current thresholds (HIGH≥75, MEDIUM≥45): `legit→≥MEDIUM` = **{cr['legit_to_medium_plus_rate']:.2%}**, "
+            f"`legit→HIGH` = **{cr['legit_to_high_rate']:.2%}**, `fraud→LOW` = **{cr['fraud_to_low_rate']:.2%}**, "
+            f"`fraud→HIGH` = **{cr['fraud_to_high_rate']:.2%}**."
+        ),
+        "",
+        "### Threshold Sweep (`HIGH ∈ {70, 75, 80} × MEDIUM ∈ {40, 45, 50}`)",
+        "",
+        "| HIGH | MEDIUM | legit → ≥MEDIUM | legit → HIGH | fraud → LOW | fraud → HIGH |",
+        "|---:|---:|---:|---:|---:|---:|",
+    ])
+    for row in metrics["threshold_sweep"]:
+        lines.append(
+            f"| {row['high_threshold']} | {row['medium_threshold']} | "
+            f"{row['legit_to_medium_plus_rate']:.2%} | {row['legit_to_high_rate']:.2%} | "
+            f"{row['fraud_to_low_rate']:.2%} | {row['fraud_to_high_rate']:.2%} |"
+        )
+
+    lines.extend([
+        "",
+        "## 5. Reliability, Grounding & Latency",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| `degraded` rate | {rel['degraded_count']} / {metrics['total_cases']} ({rel['degraded_rate']:.2%}) |",
+        f"| `partial_analysis` rate | {rel['partial_analysis_count']} / {metrics['total_cases']} ({rel['partial_analysis_rate']:.2%}) |",
+        f"| `explanation_grounding` pass rate | {rel['explanation_grounding_pass_count']} / {metrics['total_cases']} ({rel['explanation_grounding_pass_rate']:.2%}) |",
+        f"| `names-a-signal` rate (`signals >= 1`) | {rel['names_a_signal_count']} / {rel['names_a_signal_n']} ({rel['names_a_signal_rate']:.2%}) |",
+        f"| Seconds / case (`p50` / `p95`) | {lat['p50']}s / {lat['p95']}s (total {lat['total']}s) |",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+async def run_evaluation(args: argparse.Namespace) -> None:
+    settings = get_settings()
+    settings.llm_enabled = args.mode == "llm"
+
+    batches = _parse_batches(args.batches)
+    all_by_batch: dict[int, list[dict[str, Any]]] = {b: read_batch_cases(b) for b in batches}
+
+    if args.sample is not None:
+        flat: list[tuple[int, dict[str, Any]]] = [
+            (b, it) for b in batches for it in all_by_batch[b]
+        ]
+        rng = random.Random(args.seed)
+        sampled = rng.sample(flat, min(args.sample, len(flat)))
+        selected_by_batch: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        for b, it in sampled:
+            selected_by_batch[b].append(it)
+    else:
+        selected_by_batch = all_by_batch
+
+    total_selected, gt_coverage = _inspect_gt_coverage(selected_by_batch)
+    print(f"Dataset ground-truth fields across {total_selected} cases:")
+    for k, cnt in gt_coverage.items():
+        print(f"  {k}: {cnt}/{total_selected}")
+
+    all_records: list[dict[str, Any]] = []
+    for b in sorted(selected_by_batch.keys()):
+        recs = await _run_batch(b, selected_by_batch[b])
+        all_records.extend(recs)
+        print(f"Evaluated batch {b}: {len(recs)} cases")
+
+    metrics = _compute_metrics(all_records, gt_coverage, args.mode)
+    out_dir = Path(args.out)
+    if not out_dir.is_absolute():
+        repo_root = Path(__file__).resolve().parent.parent.parent.parent
+        out_dir = repo_root / out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
+    json_path = out_dir / f"pipeline_{args.mode}_{date_tag}.json"
+    json_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+    md_path = out_dir / "EVALUATION.md"
+    md_path.write_text(_render_markdown(metrics), encoding="utf-8")
+
+    print(f"Saved JSON metrics: {json_path}")
+    print(f"Saved markdown report: {md_path}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Evaluate SentinelAI pipeline against synthetic dataset.")
+    parser.add_argument("--mode", choices=["heuristic", "llm"], default="heuristic")
+    parser.add_argument("--batches", default="all", help="'all' or comma-separated batch numbers")
+    parser.add_argument("--sample", type=int, default=None, help="Optional sample size N")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--out", default="docs/eval/")
+    args = parser.parse_args()
+    asyncio.run(run_evaluation(args))
+
+
+if __name__ == "__main__":
+    main()

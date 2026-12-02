@@ -84,41 +84,39 @@ flowchart TB
 
 ### 5.2 Voice Intelligence
 - **Why does this exist?** Call/video-call audio is the primary evidence format for digital arrest scams.
-- **Why AI?** Transcribing natural, code-switched speech and detecting linguistic patterns (authority-impersonation, urgency/fear framing) isn't reliably achievable with hand-written rules.
-- **Why an agent?** Largely isn't one, in the autonomous-reasoning sense — a deterministic two-stage pipeline (ASR → classifier), grouped with the other modules as "agents" for architectural/pitch consistency, not because it makes independent decisions.
+- **Why AI?** Transcribing natural, code-switched speech and detecting linguistic patterns (authority-impersonation, urgency/fear framing) isn't reliably achievable with hand-written rules alone.
+- **Why an agent?** Largely isn't one, in the autonomous-reasoning sense — a deterministic two-stage pipeline (ASR → LLM/heuristic signal extractor), grouped with the other modules as "agents" for architectural consistency rather than independent decision-making.
 - **Inputs:** `Case.audio_file_ref`.
 - **Outputs:** `transcript`; `signals: [{type: authority_impersonation | urgency_fear, confidence, excerpt}]`.
-- **Technology:** Whisper, multilingual mode (EXISTING, PROPOSED for use here) for transcription; a prompted Qwen3-8B call for signal detection.
+- **Technology:** `faster-whisper` (`small`, `cpu`, `int8`, multilingual Hindi-English mode) for transcription; a prompted Ollama call (configurable via `LLM_MODEL_NAME`, default `qwen2.5:3b`) for signal detection, with deterministic regex heuristic fallback when Ollama is offline.
 
-> **RESOLVED:** ships as a prompted LLM call (Qwen3-8B), not a trained classifier — no labeled training data exists or is planned, and hand-labeling a synthetic set before building anything would stack a second data problem on top of generating the synthetic dataset itself. Trade-off: no SHAP-style attribution, but the model is prompted to quote the exact excerpt it flagged, which is arguably just as explainable to a non-technical evaluator. See Section 13 for the shared model choice.
+> **RESOLVED:** ships as a prompted local LLM call (default `qwen2.5:3b` via Ollama, originally proposed as `Qwen3-8B`) with deterministic heuristic fallback, not a trained classifier — no labeled training data exists or is planned. The model is prompted to quote the exact excerpt it flagged, feeding structured signals downstream. See Section 13 for the shared model choice.
 
 ### 5.3 Fraud Intelligence
-- **Why does this exist?** Connects a case's audio-derived signals to the platform's broader knowledge: known typologies and previously-confirmed fraud identifiers.
-- **Why AI?** Typology classification benefits from a trained classifier when a case doesn't match keywords exactly. The watchlist match itself is a plain database lookup — not AI.
-- **Why an agent?** Partially. Watchlist matching is deterministic. Typology classification has a real judgment component for ambiguous or novel cases; that's the part worth calling agentic.
-- **Inputs:** normalized `Case` + entities from Graph Intelligence.
-- **Outputs:** `typology_label`, `typology_confidence`, `watchlist_match: {entity, prior_case_ids}` if any.
-- **Technology:** a prompted Qwen3-8B call, constrained to a fixed taxonomy, for typology classification (resolved — see Section 13); a SQL lookup against `watchlist_entries` for matching, which remains plain code, not AI.
+- **Why does this exist?** Connects a case's audio/text signals to the platform's broader knowledge: known typologies and previously-confirmed fraud identifiers.
+- **Why AI?** Typology classification handles cases that don't match keywords cleanly. The watchlist match itself is a plain database lookup — not AI.
+- **Why an agent?** Partially. Watchlist matching is deterministic. Typology classification handles ambiguous narratives via prompted classification with deterministic heuristic fallback.
+- **Inputs:** normalized `Case` + entities extracted from evidence.
+- **Outputs:** `typology` signal (`typology_label`, confidence) constrained to the fixed taxonomy, plus `watchlist_match` signals if matched.
+- **Technology:** a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to a fixed taxonomy (with heuristic fallback); SQL lookup against `watchlist_entries` for exact normalized matches.
 
 ### 5.4 Graph Intelligence (includes geo enrichment)
-- **Why does this exist?** Cross-case entity linking is the platform's stated differentiator — no other component does this.
-- **Why AI?** Entity extraction (pulling a phone number or UPI ID out of free text) benefits from NLP. Linking and clustering, once entities are extracted, are classical graph algorithms — not model inference.
-- **Why an agent?** The genuinely judgment-heavy part is entity resolution: deciding whether two near-identical strings (a UPI ID with a typo, a phone number with/without a country code) refer to the same real entity. Exact-match linking is deterministic; fuzzy resolution needs real judgment.
-- **Inputs:** case text/transcript, the existing entity graph.
-- **Outputs:** extracted entities; new/updated `case_entity_links`; a `cluster_id` if the case joins a ring of 2+ linked cases; a geo attribute if location data is present.
-- **Technology:** regex-assisted extraction for structured formats (UPI IDs, phone numbers have predictable shapes — AI isn't required for this half); NetworkX + Louvain community detection, run in-memory over data pulled from PostgreSQL.
+- **Why does this exist?** Cross-case entity linking is the platform's core differentiator.
+- **Why AI?** Entity extraction pulls phones, UPI handles, and bank accounts from complaint text, transcripts, OCR text, and nested `transaction_data`, normalizing Unicode decimal digits (e.g., Devanagari) and `>=9`-token spelled English digit runs into `phone` and `bank_account` candidates while recording `pipeline_metadata.modules.entity_extraction.normalized_runs`. Linking and clustering are classical graph algorithms — not model inference.
+- **Inputs:** evidence text (`complaint_text`, `transcript`, `ocr_text`), `transaction_data`, and existing database entities/links.
+- **Outputs:** normalized `entities` (`phone | upi | bank_account`); `case_entity_links` with role (`suspect | victim | unknown`); `ifsc_codes` stored in `pipeline_metadata` (excluded from `entities`); a `cluster_id` if the case links into a multi-case ring (`>= 2` cases); deterministic IFSC-prefix geo enrichment.
+- **Technology:** regex + Unicode/word-run normalizers for extraction; NetworkX + Louvain community detection (`GRAPH_LOUVAIN_SEED`), run in-memory over SQLAlchemy rows fetched from PostgreSQL.
 
-> **Why not a graph database?** At demo scale (dozens to low hundreds of cases), reconstructing the graph in memory from Postgres rows on each request is fast enough, and avoids a second, separately-synced datastore. Revisit only if case volume grows into the tens of thousands.
+> **Why not a graph database?** At demo scale (dozens to low hundreds of cases), reconstructing the graph in memory from Postgres rows is fast enough and avoids a second, separately-synced datastore. Revisit only if case volume grows into the tens of thousands.
 
 ### 5.5 Threat Fusion
-- **Why does this exist?** Something has to combine three independent, sometimes-partial signal streams into one prioritized, explainable decision — the one place correlation actually happens.
-- **Why AI?** This is the component that most genuinely benefits from an LLM: turning heterogeneous structured evidence into a coherent plain-language explanation is a synthesis task language models suit well — better than a hand-written template needing a rule for every signal combination.
-- **Why an agent?** The clearest case in the system. It operates under genuine uncertainty (signals can be partial or conflicting) and produces a judgment call — the priority tier — not a lookup.
-- **Inputs:** structured evidence objects from Voice, Fraud, and Graph.
-- **Outputs:** `risk_score (0–100)`, `priority_tier`, `explanation` (citing specific input signals).
-- **Technology:** a transparent, inspectable weighted-combination formula (PROPOSED) for the score itself, feeding a prompted Qwen3-8B call, constrained to cite only the structured signals it was given, for the explanation text (resolved — see Section 13).
+- **Why does this exist?** Combines Voice, Fraud, and Graph signals into one prioritized, explainable assessment.
+- **Why AI?** Threat score calculation itself is 100% deterministic (`scorer.py`); the LLM synthesizes structured signals into an officer-facing narrative explanation.
+- **Inputs:** structured evidence objects from Voice, Fraud, and Graph plus `transaction_data`.
+- **Outputs:** `risk_score (0–100)`, `priority_tier` (`HIGH >= 75 | MEDIUM >= 45 | LOW < 45`), `explanation` (citing specific input signals, protected by a grounding guard against `get_signal_contributions()`).
+- **Technology:** deterministic weighted scoring (`calculate_risk_score`) feeding a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to the structured signals with template fallback when offline.
 
-> **Why a formula instead of a trained model for the score itself?** An auditable formula is easier to defend to a cybersecurity or government evaluator than a black-box model producing the headline number — explainability was a P0 finding in the audit. The LLM's role is deliberately narrowed to explanation-writing from already-computed, already-traceable inputs, not to inventing the score.
+> **Why a formula instead of a trained model for the score itself?** An auditable deterministic formula is directly verifiable from extracted signal records. The LLM only drafts explanation prose around already-computed inputs and never alters the score.
 
 ### 5.6 Fraud Watchlist (cross-cutting, not a separate module)
 - **Why does this exist?** The actual proactive mechanism — a confirmed-fraud entity immediately raises the risk of any future case that touches it.
@@ -183,13 +181,18 @@ erDiagram
         uuid id PK
         string status
         timestamp submitted_at
+        text audio_file_ref
+        string audio_sha256
+        text screenshot_file_ref
         text transcript
         text complaint_text
+        string primary_utr
         jsonb transaction_data
         jsonb signals
         int risk_score
         string priority_tier
         text explanation
+        jsonb pipeline_metadata
         uuid cluster_id FK
     }
     ENTITY {
@@ -202,6 +205,7 @@ erDiagram
     CASE_ENTITY_LINK {
         uuid case_id FK
         uuid entity_id FK
+        string role
     }
     CLUSTER {
         uuid id PK
@@ -222,15 +226,20 @@ erDiagram
     ANALYST {
         uuid id PK
         string name
+        string email
         string role
     }
 ```
+
+> Schema managed via Alembic migrations `001_initial_schema` through `004_add_duplicate_detection_columns`. Representative DDL:
 
 ```sql
 CREATE TABLE analysts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'analyst'          -- analyst
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'analyst'
 );
 
 CREATE TABLE clusters (
@@ -240,16 +249,20 @@ CREATE TABLE clusters (
 
 CREATE TABLE cases (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    status TEXT NOT NULL DEFAULT 'submitted',
+    status TEXT NOT NULL DEFAULT 'submitted',       -- submitted | analyzing | ready | failed
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     audio_file_ref TEXT,
+    audio_sha256 VARCHAR(64),
+    screenshot_file_ref TEXT,
     transcript TEXT,
     complaint_text TEXT,
+    primary_utr VARCHAR(128),
     transaction_data JSONB,
     signals JSONB NOT NULL DEFAULT '[]',
     risk_score INT,
-    priority_tier TEXT,
+    priority_tier TEXT,                            -- HIGH | MEDIUM | LOW
     explanation TEXT,
+    pipeline_metadata JSONB,
     cluster_id UUID REFERENCES clusters(id)
 );
 
@@ -265,6 +278,7 @@ CREATE TABLE entities (
 CREATE TABLE case_entity_links (
     case_id UUID REFERENCES cases(id),
     entity_id UUID REFERENCES entities(id),
+    role TEXT NOT NULL DEFAULT 'unknown',          -- suspect | victim | unknown (CHECK constrained)
     PRIMARY KEY (case_id, entity_id)
 );
 
@@ -289,41 +303,50 @@ CREATE TABLE analyst_actions (
 
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| POST | `/auth/login` | Obtain a session/token | Public |
-| POST | `/cases` | Submit evidence (audio, text, transaction fields, or screenshot) | Analyst |
+| GET | `/health`, `/health/ready` | Liveness and deep DB/LLM/storage readiness checks | Public |
+| POST | `/auth/login` | Obtain a JWT session token | Public |
+| GET | `/auth/me` | Return authenticated analyst profile | Analyst |
+| POST | `/cases` | Submit evidence (audio, text, transaction fields, screenshot); returns `409` on duplicate UTR or audio SHA-256 | Analyst |
 | GET | `/cases` | List cases, sorted by priority then score, filterable by status | Analyst |
-| GET | `/cases/:id` | Case detail — evidence, signals, score, explanation | Analyst |
-| GET | `/cases/:id/graph` | Linked cases and the shared entity for each link | Analyst |
-| POST | `/cases/:id/decision` | Confirm or reject an alert | Analyst |
+| GET | `/cases/:id` | Case detail — evidence, signals, score, explanation, `pipeline_metadata` | Analyst |
+| POST | `/cases/:id/analyze` | Trigger asynchronous/re-run pipeline analysis | Analyst |
+| GET | `/cases/:id/graph` | Linked cases and shared entities (`entities` / `case_entity_links`) | Analyst |
+| GET | `/cases/:id/fingerprint` | Behavioral risk fingerprint across evidence dimensions | Analyst |
+| GET | `/cases/:id/provenance` | Per-signal and module provenance inspection | Analyst |
+| GET/POST | `/cases/:id/playbook`, `/cases/:id/playbook/toggle-step`, `/playbooks` | Guided investigator playbooks & checklist state | Analyst |
+| POST | `/cases/:id/decision` | Confirm or reject an alert (`analyst_actions` + watchlist commit) | Analyst |
 | GET | `/watchlist` | List current watchlist entries | Analyst |
 | POST | `/watchlist` | Manually add a watchlist entry | Analyst |
 | DELETE | `/watchlist/:entity_id` | Remove a watchlist entry | Analyst |
+| GET | `/stats`, `/command-center` | Aggregated KPI distributions and Command Center feed | Analyst |
+| GET/POST | `/demo/batches`, `/demo/seed`, `/demo/seed-batch` | Synthetic dataset browsing & seeding (`ENABLE_DEMO_ENDPOINTS`, default `false` in `test`/`prod`) | Analyst |
 
 ## 9. Explainability & Provenance
 
-Every module emits a structured signal object — `{signal_type, confidence, source_excerpt_or_reference}` — appended to `Case.signals`. Nothing produces a bare number.
+Every module emits structured signal objects appended to `Case.signals`. Nothing produces a bare ungrounded score.
 
-- For trained classifiers (typology, and Voice signal detection if implemented as a classifier rather than a prompted LLM), SHAP feature-attribution computes the `confidence`/contribution values that populate the structured signal.
-- Fusion's LLM call receives *only* the accumulated structured signals as context and is constrained to cite specific entries when writing `explanation` — it does not freely reason from raw transcripts, which keeps the explanation traceable back to a specific piece of evidence rather than an LLM-invented narrative.
-- Every score is therefore traceable: risk score → contributing signals → source excerpt or matched entity → originating case. This is what FR-019's traceability requirement resolves to at the implementation level.
+- **Voice & Fraud Signals**: Emit typed signal objects (`authority_impersonation`, `urgency_fear`, `typology`, `watchlist_match`) with source excerpts or matched entity references.
+- **Deterministic Risk Score**: `scorer.py` (`calculate_risk_score`) computes a reproducible `0–100` score and tier (`HIGH >= 75`, `MEDIUM >= 45`, `LOW < 45`) directly from structured signals and transaction amount (`get_signal_contributions`).
+- **Grounded Narrative & Guard**: Fusion's LLM call receives structured evidence summaries and `top_signal` context; a grounding guard (`explanation_names_top_signal`) checks that the highest-contributing signal or entity appears in the explanation and appends a deterministic factual summary if omitted.
 
 ## 10. Security & Privacy
 
-- Transcripts and entity values (phone/UPI/account) are sensitive and are currently stored in plaintext in PostgreSQL.
+- Transcripts and entity values (phone/UPI/account) are sensitive and are stored in plaintext in PostgreSQL during the current synthetic-data phase.
 
 > **ASSUMED acceptable only because current-phase data is entirely synthetic.** Before any real complainant data is used, field-level encryption or tokenization for `entities.value` and `cases.transcript` is required — flagged as a Future Consideration in the PRD, not solved here.
-- Access control is streamlined for the `analyst` role, enforced at the API layer — every protected endpoint checks analyst authentication before executing.
-- Raw audio, transcripts, and entity values are never exposed outside the authenticated API.
+- Access control uses single-role JWT authentication (`analyst`, bearer token) enforced across protected endpoints. Ephemeral dev `SECRET_KEY` generation is permitted only when `ENV=dev`; `ENV=test|prod` requires explicit `SECRET_KEY`.
+- Raw audio, transcripts, and entity values are never exposed outside authenticated API endpoints.
 - No integration with any external system creates a new data-sharing surface (Section 3, Section 12).
 
 ## 11. Deployment Architecture
 
-- Single container running the FastAPI backend, serving the API and the built React static assets.
-- PostgreSQL as a single managed or containerized instance.
-- A local model-serving process for Qwen3-8B (PROPOSED: Ollama — simplest to stand up for a demo; a quantized GGUF build keeps it runnable on a single consumer GPU, or CPU with higher latency). This is new infrastructure the earlier draft didn't need — a hosted-API model would have required none of this.
+Docker Compose (`docker-compose.yml`) defines four services:
+- `postgres`: PostgreSQL 16 container (`postgres_data` persistent volume).
+- `ollama`: Local Ollama serving container (`ollama_data` persistent volume) for `LLM_MODEL_NAME` (default `qwen2.5:3b`).
+- `backend`: FastAPI container (`python:3.12-slim` with `.[whisper]`, `tesseract-ocr`, `tesseract-ocr-hin`, `ffmpeg`), mounting `uploads_data:/app/uploads` and `hf_cache:/models/hf`.
+- `frontend`: React SPA served statically by Nginx (`./frontend/Dockerfile`).
 
-> **ASSUMED:** a single VM or PaaS instance (or a local machine for the demo itself) is sufficient hosting, provided it has GPU access or enough CPU/RAM headroom to run a quantized 8B model at usable latency. No Kubernetes, no auto-scaling, no multi-region — none of these are justified at demo scale.
-> **DEFERRED, discuss at hosting time:** final hosting provider (Section 14) — the one open item this doesn't resolve is whether the chosen host can actually serve Qwen3-8B fast enough; worth a quick latency check before committing to a provider.
+> **ASSUMED:** a single VM or local host is sufficient for demo scale; when Ollama or Whisper weights are unavailable, deterministic fallback paths preserve core API availability without requiring external APIs.
 
 ## 12. Explicitly Not Part of This Architecture
 
@@ -340,32 +363,30 @@ Every module emits a structured signal object — `{signal_type, confidence, sou
 
 | Technology | Used for | Why necessary | Status |
 |---|---|---|---|
-| Whisper | Multilingual ASR | Open-source, strong Hindi-English code-switch support; no paid API dependency | EXISTING, PROPOSED for use here |
-| IndicBERT-family / HF transformers | Signal & typology classification | Indian-language-aware; a plain English-only model would misread code-switched text | EXISTING, PROPOSED for use here |
-| Tesseract OCR | Screenshot text extraction | Open-source, avoids a paid API for a narrow extraction task | EXISTING, PROPOSED for use here |
-| NetworkX + Louvain | Entity linking & cluster detection | Sufficient at demo scale; avoids a second, separately-synced datastore | EXISTING, PROPOSED for use here |
-| SHAP | Feature attribution for trained classifiers | Makes classifier confidence values genuinely explainable, not just labeled | EXISTING, PROPOSED for use here |
-| Qwen3-8B (self-hosted, e.g. via Ollama) | Voice signal detection, Fraud typology, Fusion's explanation text — one shared model, three prompt templates | Open-weight, no per-call API cost, runs locally; resolved in place of a trained classifier because no labeled training data exists (Section 5.2) | EXISTING open-weight model, PROPOSED for use here |
-| LangGraph | Orchestrates module execution order and state | Fits a multi-step pipeline mixing deterministic and LLM-based nodes | EXISTING, PROPOSED for use here |
-| FastAPI | Backend framework | Async support for I/O-bound ASR/LLM calls | EXISTING, PROPOSED for use here |
-| React | Frontend | — | EXISTING, PROPOSED for use here |
-| PostgreSQL | Sole persistent datastore | One database for all structured data avoids a sync problem between two stores | EXISTING, PROPOSED for use here |
+| `faster-whisper` (CTranslate2) | Multilingual ASR | Open-source, Hindi-English code-switch support, `int8` CPU efficiency; no paid API dependency | Implemented (`small`, `cpu`, `int8`) |
+| Tesseract OCR (`eng` + `hin`) | Screenshot text extraction | Open-source, avoids a paid API for a narrow extraction task | Implemented |
+| NetworkX + Louvain | Entity linking & cluster detection | Sufficient at demo scale; avoids a second, separately-synced datastore | Implemented |
+| Ollama local LLM (`qwen2.5:3b` default) | Voice signal detection, Fraud typology, Fusion explanation | Open-weight, offline-capable, runs on consumer CPU/RAM (`LLM_MODEL_NAME`, originally scoped as `Qwen3-8B`) with deterministic heuristic fallback | Implemented |
+| LangGraph | Orchestrates module execution order and state | Fits a multi-step pipeline mixing deterministic and LLM-based nodes | Implemented |
+| FastAPI | Backend framework | Async support for I/O-bound ASR/LLM calls and PostgreSQL persistence | Implemented |
+| React + Vite | Frontend SPA | Interactive triage workspace, entity graph, and provenance views | Implemented |
+| PostgreSQL 16 (SQLite in `ENV=dev/test`) | Sole persistent datastore | One relational database for structured evidence, entity links, and audit trails | Implemented |
 
-> **Note on this choice:** self-hosting an LLM is *more* infrastructure than the hosted-API alternative considered earlier — it needs a model-serving process and either GPU access or a quantized CPU setup (Section 11). This is a deliberate trade accepted for control and zero per-call cost, not a simplification — it's the one piece of new infrastructure this update adds to an otherwise queue-free, single-database design.
+> **Note on evaluation artifacts:** Quantitative heuristic-mode evaluation baselines, graph recall/precision breakdowns, and ring-linkability findings live in [`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md), [`docs/eval/graph_diagnosis.md`](docs/eval/graph_diagnosis.md), and [`docs/eval/ring_linkability.md`](docs/eval/ring_linkability.md).
 
 ## 14. Assumptions, Resolved Decisions & Deferred Items
 
 **ASSUMED**
 - Demo-scale data volumes (dozens to low hundreds of cases) — this architecture needs revisiting before any production scale.
-- A single team builds and hosts this — no staging/production environment split is needed yet.
-- A single unified analyst role covers triage, explanation review, and manual watchlist registry controls (Section 8).
+- A single unified `analyst` role covers triage, explanation review, and manual watchlist registry controls (Section 8).
 - Plaintext entity storage is acceptable only because current data is synthetic (Section 10).
-- The hosting environment has GPU access or sufficient CPU/RAM headroom to serve a quantized Qwen3-8B at usable latency (Section 11) — to be confirmed at hosting time.
 
 **RESOLVED**
-- LLM for Voice signal detection, Fraud typology, and Fusion's explanation: Qwen3-8B, self-hosted (Sections 5.2, 5.3, 5.5, 13).
-- Voice/Fraud signal detection ships as a prompted LLM call, not a trained classifier — no labeled training data exists (Section 5.2).
+- Default local LLM configured via `LLM_MODEL_NAME=qwen2.5:3b` via Ollama (historical early specs referenced `Qwen3-8B`), paired with deterministic heuristic fallback when offline (Sections 5.2, 5.3, 5.5, 13).
+- Risk scoring uses deterministic weighted contributions (`HIGH >= 75`, `MEDIUM >= 45`, `LOW < 45`) in `scorer.py`.
+- Cross-case graph linking extracts entities exclusively from case evidence (`complaint_text`, `transcript`, `ocr_text`, `transaction_data`), never synthetic ground-truth metadata.
 
-**DEFERRED — to be decided later, not blocking implementation**
-- Final hosting provider (Section 11) — to be settled at hosting time.
-- Whether document/ID authenticity forensics or counterfeit-currency detection become separate future modules (Section 12) — actively under discussion, out of scope for this architecture.
+**PENDING PRODUCT DECISIONS & DEFERRED ITEMS**
+- **Tier threshold review (`75` / `45`) and legitimate-case cluster suppression**: Pending live Ollama LLM-mode evaluation — heuristic-mode baseline sweeps in [`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md) and [`docs/eval/ring_linkability.md`](docs/eval/ring_linkability.md) are uninformative for threshold retuning or cluster suppression because heuristic fraud/legit recall is low.
+- **Live LLM-mode & real-audio benchmarks**: Deferred until Ollama model weights and real audio fixtures are hosted locally.
+- Whether document/ID authenticity forensics or counterfeit-currency detection become separate future modules (Section 12) — out of scope for this architecture.

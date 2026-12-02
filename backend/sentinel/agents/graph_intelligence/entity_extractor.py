@@ -181,11 +181,18 @@ def _add_entity(
 def _extract_upi_if_valid(
     upi_str: str, role_map: dict[tuple[str, str], EntityRole], role: EntityRole = "unknown"
 ) -> None:
-    lower = upi_str.lower()
+    lower = normalize_upi(upi_str)
+    if "@" not in lower:
+        return
+    _, handle = lower.split("@", 1)
+    # Email addresses carry a dot-separated domain in the handle (e.g. name@gmail.com);
+    # real UPI VPA handles (e.g. name@okhdfcbank) do not contain dots.
+    if "." in handle:
+        return
     if not any(lower.endswith(tld) for tld in _NON_UPI_EMAIL_TLDS) or any(
         bank in lower for bank in _KNOWN_UPI_HANDLES
     ):
-        _add_entity(role_map, "upi", normalize_upi(upi_str), role)
+        _add_entity(role_map, "upi", lower, role)
 
 
 def _extract_from_text(

@@ -184,3 +184,26 @@ async def test_case_entity_link_role_check_constraint_and_upgrade(db_session: As
     with pytest.raises(IntegrityError):
         await db_session.commit()
     await db_session.rollback()
+
+
+def test_email_like_strings_excluded_and_upi_handles_included():
+    """Verify email-like handles with '.' are excluded while UPI handles without '.' are extracted."""
+    extracted = extract_entities_from_case(
+        complaint_text=(
+            "Email name@gmail.com or support@cbi.in or alert@ybl.com for status, "
+            "or pay to name@okhdfcbank and rahul.sharma@oksbi."
+        ),
+        transaction_data={
+            "payee_upi": "officer@portal.co.uk",
+            "beneficiary_upi": "scam.collector@paytm",
+        },
+    )
+    upis = {e["value"] for e in extracted if e["type"] == "upi"}
+    assert "name@gmail.com" not in upis
+    assert "support@cbi.in" not in upis
+    assert "alert@ybl.com" not in upis
+    assert "officer@portal.co.uk" not in upis
+    assert "name@okhdfcbank" in upis
+    assert "rahul.sharma@oksbi" in upis
+    assert "scam.collector@paytm" in upis
+

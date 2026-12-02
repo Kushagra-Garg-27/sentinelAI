@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "sentinel-ai"
 version = "0.1.0"
 description = "Agentic AI-powered Digital Public Safety Intelligence Platform"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     # Web framework
     "fastapi>=0.104.0",
@@ -52,6 +52,7 @@ dev = [
     "pytest-asyncio>=0.23.0",
     "pytest-cov>=4.1.0",
     "httpx>=0.25.0",
+    "aiosqlite>=0.19.0",
     "ruff>=0.1.0",
 ]
 whisper = [

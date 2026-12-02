@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import { forceCollide } from 'd3-force-3d';
 import { Share2, ZoomIn, ZoomOut, Maximize2, ShieldAlert } from 'lucide-react';
+import { extractNodeRawValue, getMaskedNodeLabel } from '../../utils/masking';
 
 const NODE_COLORS = {
   case: '#2b8aed', // radar blue
@@ -195,7 +196,7 @@ export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
           warmupTicks={20}
           d3VelocityDecay={0.3}
           nodeLabel={(node) =>
-            `${node.type?.toUpperCase() || 'NODE'}: ${node.label || node.value || node.id}${
+            `${getMaskedNodeLabel(node)}${
               node.on_watchlist ? ' ⚠️ [WATCHLIST HIT]' : ''
             }`
           }
@@ -220,7 +221,7 @@ export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
             }
           }}
           nodeCanvasObject={(node, ctx, globalScale) => {
-            const label = node.label || node.value || (node.id ? String(node.id).slice(0, 8) : '');
+            const label = getMaskedNodeLabel(node);
             const fontSize = Math.max(10 / globalScale, 3);
             const radius = node.size || 6;
             const isHovered = node === hoveredNode || node === selectedNode;
@@ -263,8 +264,8 @@ export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
       {selectedNode && (
         <div className="graph-node-inspect-bar">
           <div className="inspect-left">
-            <span className="inspect-type-badge">{selectedNode.type?.toUpperCase()}</span>
-            <span className="inspect-value">{selectedNode.value || selectedNode.label || selectedNode.id}</span>
+            <span className="inspect-type-badge">{(selectedNode.entity_type || selectedNode.type)?.toUpperCase()}</span>
+            <span className="inspect-value">{extractNodeRawValue(selectedNode)}</span>
             {selectedNode.on_watchlist && (
               <span className="inspect-watchlist-alert">
                 <ShieldAlert size={12} />

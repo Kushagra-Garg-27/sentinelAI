@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Mic,
   Search,
@@ -9,8 +9,9 @@ import {
   Database,
   Layers,
 } from 'lucide-react';
+import { healthCheckReady } from '../../api/client';
 
-const AGENTS = [
+const buildAgents = (llmModel) => [
   {
     name: 'Evidence Ingestion & Normalization',
     icon: Database,
@@ -29,7 +30,7 @@ const AGENTS = [
     role: 'Linguistic coercion & acoustic cue extraction',
     description:
       'Transcribes speech via OpenAI Whisper and analyzes transcripts for authority impersonation and urgency/fear pressure tactics with robust heuristic fallbacks.',
-    technologies: ['Whisper ASR', 'Qwen3-8B Prompting', 'Regex Linguistic Rules'],
+    technologies: ['Whisper ASR', `${llmModel} Prompting`, 'Regex Linguistic Rules'],
   },
   {
     name: 'Fraud Intelligence Agent',
@@ -39,7 +40,7 @@ const AGENTS = [
     role: 'Typology classification & watchlist correlation',
     description:
       'Maps narrative evidence into standard cybercrime typologies (Digital Arrest, Customs Courier, Investment Scam, Sextortion) and performs deterministic watchlist lookups.',
-    technologies: ['Qwen3-8B Classification', 'PostgreSQL B-Tree Indexing', 'Fuzzy Match'],
+    technologies: [`${llmModel} Classification`, 'PostgreSQL B-Tree Indexing', 'Normalized exact match'],
   },
   {
     name: 'Graph & Geo Intelligence Agent',
@@ -59,7 +60,7 @@ const AGENTS = [
     role: 'Auditable mathematical scoring & grounded narrative',
     description:
       'Fuses signals into an auditable 0-100 risk score and priority tier (HIGH/MEDIUM/LOW). Generates human-explainable threat briefings strictly grounded in extracted evidence.',
-    technologies: ['Deterministic Scorer', 'Qwen3-8B Grounded Reasoning', 'Safety Guardrails'],
+    technologies: ['Deterministic Scorer', `${llmModel} Grounded Reasoning`, 'Safety Guardrails'],
   },
   {
     name: 'Human-in-the-Loop Governance',
@@ -74,6 +75,31 @@ const AGENTS = [
 ];
 
 export function ArchitecturePage() {
+  const [llmModel, setLlmModel] = useState('model unavailable');
+
+  useEffect(() => {
+    let mounted = true;
+    const loadModel = async () => {
+      try {
+        const resp = await healthCheckReady();
+        const model = resp?.data?.components?.llm?.model;
+        if (mounted && model) {
+          setLlmModel(model);
+        }
+      } catch {
+        if (mounted) {
+          setLlmModel('model unavailable');
+        }
+      }
+    };
+    loadModel();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const AGENTS = buildAgents(llmModel);
+
   return (
     <div className="page-container architecture-page">
       <div className="page-header">
@@ -128,7 +154,7 @@ export function ArchitecturePage() {
           <div className="flow-step-box active-fusion">
             <span className="step-num">05</span>
             <div className="step-title">Threat Fusion</div>
-            <div className="step-sub">Scoring & Qwen3-8B</div>
+            <div className="step-sub">Scoring &amp; {llmModel}</div>
           </div>
           <div className="flow-arrow"><ArrowRight size={16} /></div>
 

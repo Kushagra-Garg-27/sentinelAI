@@ -12,7 +12,10 @@ import {
   History,
   Maximize2,
   Minimize2,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
+import { getCaseProvenance } from '../../api/client';
 import SignalCard from './SignalCard';
 import EntityGraphPanel from './EntityGraphPanel';
 
@@ -27,6 +30,12 @@ export function CaseDetailModal({
 }) {
   const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'graph' | 'audit'
   const [isFullscreen, setIsFullscreen] = useState(true);
+  const [pendingDecision, setPendingDecision] = useState(null); // 'confirm' | 'reject' | null
+  const [decisionError, setDecisionError] = useState(null);
+  const [breakdownOpenByCase, setBreakdownOpenByCase] = useState({});
+  const [provenanceByCase, setProvenanceByCase] = useState({});
+  const [breakdownLoading, setBreakdownLoading] = useState(false);
+  const [breakdownError, setBreakdownError] = useState(null);
 
   // Keyboard shortcut: Escape to close modal
   useEffect(() => {
@@ -81,17 +90,63 @@ export function CaseDetailModal({
     transaction_data,
     audio_file_ref,
     screenshot_file_ref,
+    explanation,
     actions = [],
     entities = [],
   } = caseData;
   const signals = rawSignals || [];
+  const breakdownOpen = Boolean(breakdownOpenByCase[id]);
+  const scoreWaterfall = provenanceByCase[id]?.score_waterfall || [];
+
+  const latestAnalystAction = actions.length > 0 ? actions[actions.length - 1] : null;
+  const reviewerName = latestAnalystAction?.analyst_name;
+
+  const formatDecisionError = (err) => {
+    const detail = err?.response?.data?.detail;
+    if (detail && typeof detail === 'object') {
+      const outcome = detail.existing_outcome || 'decided';
+      const by = detail.decided_by || 'an analyst';
+      const at = detail.decided_at ? ` at ${new Date(detail.decided_at).toLocaleString()}` : '';
+      return `Already ${outcome} by ${by}${at}.`;
+    }
+    return detail || err?.message || 'Decision request failed. Please retry.';
+  };
+
+  const executeDecision = async (action) => {
+    setDecisionError(null);
+    try {
+      await onDecision(id, action);
+      setPendingDecision(null);
+    } catch (err) {
+      setDecisionError({ action, message: formatDecisionError(err) });
+    }
+  };
 
   const handleConfirm = () => {
-    onDecision(id, 'confirm');
+    setDecisionError(null);
+    setPendingDecision('confirm');
   };
 
   const handleReject = () => {
-    onDecision(id, 'reject');
+    setDecisionError(null);
+    setPendingDecision('reject');
+  };
+
+  const handleToggleBreakdown = async () => {
+    const nextOpen = !breakdownOpen;
+    setBreakdownOpenByCase((prev) => ({ ...prev, [id]: nextOpen }));
+    if (nextOpen && !provenanceByCase[id]) {
+      setBreakdownLoading(true);
+      setBreakdownError(null);
+      try {
+        const resp = await getCaseProvenance(id);
+        setProvenanceByCase((prev) => ({ ...prev, [id]: resp.data }));
+      } catch (err) {
+        setBreakdownError(err?.response?.data?.detail || 'Failed to load score breakdown.');
+      } finally {
+        setBreakdownLoading(false);
+      }
+    }
   };
 
   return (
@@ -109,6 +164,19 @@ export function CaseDetailModal({
             <div className="modal-title-row">
               <h2 className="modal-title">Case Intelligence #{id.slice(0, 8)}</h2>
               <span className={`status-badge status-${status}`}>{status.toUpperCase()}</span>
+              {status === 'confirmed' ? (
+                <span className="review-state-badge review-confirmed">
+                  {reviewerName ? `Analyst confirmed by ${reviewerName}` : 'Analyst confirmed'}
+                </span>
+              ) : status === 'rejected' ? (
+                <span className="review-state-badge review-rejected">
+                  {reviewerName ? `Analyst rejected by ${reviewerName}` : 'Analyst rejected'}
+                </span>
+              ) : (
+                <span className="review-state-badge review-pending">
+                  AI assessment — pending review
+                </span>
+              )}
 
               {/* Systematic Threat Score & Priority Pill */}
               {caseData?.risk_score !== null && caseData?.risk_score !== undefined && (
@@ -167,21 +235,21 @@ export function CaseDetailModal({
             <button
               className="btn btn-sm btn-success"
               onClick={handleConfirm}
-              disabled={actionLoading || status === 'confirmed'}
+              disabled={actionLoading || status === 'confirmed' || status === 'rejected'}
               title="Confirm verified fraud incident and push linked entities to Watchlist"
             >
               <CheckCircle size={14} />
-              <span>{status === 'confirmed' ? 'Confirmed Fraud' : 'Confirm Fraud'}</span>
+              <span>{actionLoading && pendingDecision === 'confirm' ? 'Confirming...' : status === 'confirmed' ? 'Confirmed Fraud' : 'Confirm Fraud'}</span>
             </button>
 
             <button
               className="btn btn-sm btn-ghost-danger"
               onClick={handleReject}
-              disabled={actionLoading || status === 'rejected'}
+              disabled={actionLoading || status === 'rejected' || status === 'confirmed'}
               title="Dismiss / reject false positive"
             >
               <XCircle size={14} />
-              <span>{status === 'rejected' ? 'Rejected' : 'Dismiss / Reject'}</span>
+              <span>{actionLoading && pendingDecision === 'reject' ? 'Rejecting...' : status === 'rejected' ? 'Rejected' : 'Dismiss / Reject'}</span>
             </button>
 
             <div className="header-divider" />
@@ -199,6 +267,64 @@ export function CaseDetailModal({
             </button>
           </div>
         </div>
+
+        {/* Inline One-Step Confirmation Banner (Checks c & d) */}
+        {pendingDecision && (
+          <div className="modal-decision-confirm-bar" role="alertdialog" aria-label="Confirm analyst decision">
+            <span>
+              {pendingDecision === 'confirm'
+                ? 'Confirm verified fraud and promote linked entities to the active watchlist?'
+                : 'Reject / dismiss this case as false positive?'}
+            </span>
+            <div className="confirm-bar-actions">
+              <button
+                type="button"
+                className={`btn btn-sm ${pendingDecision === 'confirm' ? 'btn-success' : 'btn-ghost-danger'}`}
+                onClick={() => executeDecision(pendingDecision)}
+                disabled={actionLoading}
+              >
+                {actionLoading
+                  ? 'Saving...'
+                  : pendingDecision === 'confirm'
+                  ? 'Yes, Confirm Fraud'
+                  : 'Yes, Reject Case'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline"
+                onClick={() => setPendingDecision(null)}
+                disabled={actionLoading}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Inline Decision Error & Retry Banner (Check d) */}
+        {decisionError && (
+          <div className="modal-decision-error-bar" role="alert">
+            <span>{decisionError.message}</span>
+            <div className="confirm-bar-actions">
+              <button
+                type="button"
+                className="btn btn-xs btn-primary"
+                onClick={() => executeDecision(decisionError.action)}
+                disabled={actionLoading}
+              >
+                {actionLoading ? 'Retrying...' : 'Retry'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-xs btn-outline"
+                onClick={() => setDecisionError(null)}
+                disabled={actionLoading}
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Modal Navigation Tabs (Directly Below Unified Header) */}
         <div className="modal-nav-tabs">
@@ -234,6 +360,54 @@ export function CaseDetailModal({
           {/* 1. Evidence & Agent Signals Split-Pane */}
           {activeTab === 'evidence' && (
             <div className="tab-pane evidence-tab-pane">
+              {/* Threat Fusion Explanation (same screen as score & tier) + Collapsed Score Breakdown */}
+              <div className="evidence-explanation-card">
+                <div className="explanation-card-header">
+                  <h3>Threat Fusion Assessment</h3>
+                  <button
+                    type="button"
+                    className="btn btn-xs btn-outline score-breakdown-toggle"
+                    aria-expanded={breakdownOpen}
+                    onClick={handleToggleBreakdown}
+                  >
+                    <span>Score breakdown</span>
+                    {breakdownOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                  </button>
+                </div>
+
+                {explanation ? (
+                  <div className="explanation-body-text">{explanation}</div>
+                ) : (
+                  <p className="text-muted">
+                    Run the analysis pipeline to generate a signal-grounded Threat Fusion explanation.
+                  </p>
+                )}
+
+                {breakdownOpen && (
+                  <div className="score-breakdown-panel">
+                    {breakdownLoading ? (
+                      <span className="text-muted">Loading score breakdown...</span>
+                    ) : breakdownError ? (
+                      <span className="text-danger">{breakdownError}</span>
+                    ) : scoreWaterfall.length > 0 ? (
+                      <ul className="score-waterfall-list">
+                        {scoreWaterfall.map((item, idx) => (
+                          <li key={idx} className="score-waterfall-row">
+                            <span className="waterfall-step-label">{item.step}</span>
+                            <span className="waterfall-step-delta">
+                              {item.delta > 0 ? `+${item.delta}` : item.delta}
+                            </span>
+                            <span className="waterfall-step-total">Total: {item.total}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="text-muted">No score breakdown available yet.</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="evidence-split-layout">
                 {/* Left Column: Submitted Primary Evidence */}
                 <div className="evidence-col-primary">

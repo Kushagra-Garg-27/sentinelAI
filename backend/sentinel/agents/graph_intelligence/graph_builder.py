@@ -339,6 +339,7 @@ async def compute_clusters_and_cross_links(
                 "id": f"entity_{ent_id_str}",
                 "type": "entity",
                 "entity_type": ent_obj.type,
+                "value": ent_obj.value,
                 "label": f"{ent_obj.type.upper()}: {ent_obj.value}",
                 "on_watchlist": ent_obj.on_watchlist,
                 "geography": geo,

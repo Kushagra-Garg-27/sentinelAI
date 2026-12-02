@@ -241,8 +241,15 @@ export function QueuePage() {
                       </td>
                       <td className="cell-status">
                         <span className={`status-badge status-${c.status}`}>
-                          {c.status.toUpperCase()}
+                          {c.status === 'confirmed'
+                            ? 'ANALYST CONFIRMED'
+                            : c.status === 'rejected'
+                            ? 'ANALYST REJECTED'
+                            : 'AI PENDING REVIEW'}
                         </span>
+                        {isAnalyzing && (
+                          <span className="processing-row-badge">Analyzing...</span>
+                        )}
                         {(c.degraded ||
                           c.partial_analysis ||
                           c.pipeline_metadata?.degraded ||

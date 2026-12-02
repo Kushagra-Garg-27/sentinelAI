@@ -20,6 +20,7 @@ import {
   submitDecision,
   analyzeCase,
 } from '../../api/client';
+import { extractNodeRawValue, getMaskedNodeLabel } from '../../utils/masking';
 import PriorityCaseCard from './PriorityCaseCard';
 import IntelligenceFeed from './IntelligenceFeed';
 import SinceLastVisit from './SinceLastVisit';
@@ -163,6 +164,7 @@ export function DashboardPage() {
       loadData();
     } catch (err) {
       console.error('Decision failed:', err);
+      throw err;
     } finally {
       setCaseActionLoading(false);
     }
@@ -401,7 +403,7 @@ export function DashboardPage() {
                   enablePanInteraction={true}
                   enableZoomInteraction={false}
                   nodeLabel={(node) =>
-                    `${(node.entity_type || node.type)?.toUpperCase()}: ${node.label || node.value || node.id}${
+                    `${getMaskedNodeLabel(node)}${
                       node.on_watchlist ? ' ⚠️ WATCHLIST' : ''
                     }`
                   }
@@ -468,7 +470,7 @@ export function DashboardPage() {
 
                     // Label
                     if (globalScale > 0.7 || isHovered) {
-                      const label = node.label || (node.id ? String(node.id).slice(0, 8) : '');
+                      const label = getMaskedNodeLabel(node);
                       const fontSize = Math.max(10 / globalScale, 3);
                       ctx.font = `${fontSize}px 'DM Sans', sans-serif`;
                       ctx.textAlign = 'center';
@@ -487,7 +489,7 @@ export function DashboardPage() {
                         {(selectedEntity.entity_type || selectedEntity.type)?.toUpperCase()}
                       </span>
                       <span className="inspect-value">
-                        {selectedEntity.value || selectedEntity.label || selectedEntity.id}
+                        {extractNodeRawValue(selectedEntity)}
                       </span>
                       {selectedEntity.on_watchlist && (
                         <span className="inspect-watchlist-alert">

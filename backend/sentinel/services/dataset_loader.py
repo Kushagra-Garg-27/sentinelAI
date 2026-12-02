@@ -35,11 +35,99 @@ logger = logging.getLogger("sentinel.dataset_loader")
 DEFAULT_DATASET_DIR = Path(__file__).resolve().parent.parent.parent.parent / "sentinelai_dataset"
 
 
-def normalize_case_record(raw: dict[str, Any]) -> dict[str, Any]:
+def _format_transcript_turns(turns: Any) -> str:
+    """Format structured speaker turns into newline-delimited transcript text."""
+    if not isinstance(turns, list):
+        return ""
+    formatted = "\n".join(
+        f"{t.get('speaker', 'SPEAKER')}: {t.get('text', '')}"
+        for t in turns
+        if isinstance(t, dict) and str(t.get("text", "")).strip()
+    )
+    return formatted.strip()
+
+
+def extract_transcript_from_raw(
+    raw: dict[str, Any],
+    preference: str = "auto",
+) -> tuple[str, str]:
+    """Resolve transcript text and origin key across all 12 batch schemas.
+
+    When preference == "auto" (production loader default), top-level resolution checks
+    transcript -> noisy_transcript -> clean_transcript, and nested evidence.transcripts
+    prioritizes noisy ASR fields before clean reference transcripts so ASR noise models
+    real audio ingestion. Eval-only preferences ("clean", "noisy") reorder candidates
+    without modifying the record schema.
+    """
+    if preference not in {"auto", "clean", "noisy"}:
+        raise ValueError(f"Unsupported transcript preference: {preference!r}")
+
+    def _top(key: str) -> str:
+        val = raw.get(key)
+        return val.strip() if isinstance(val, str) and val.strip() else ""
+
+    transcripts_dict = (
+        raw["evidence"].get("transcripts")
+        if isinstance(raw.get("evidence"), dict)
+        and isinstance(raw["evidence"].get("transcripts"), dict)
+        else {}
+    )
+
+    def _nested_str(key: str) -> str:
+        val = transcripts_dict.get(key)
+        return val.strip() if isinstance(val, str) and val.strip() else ""
+
+    if preference == "clean":
+        candidates: list[tuple[str, str]] = [
+            ("clean_transcript", _top("clean_transcript")),
+            ("evidence.transcripts.reference_transcript_text", _nested_str("reference_transcript_text")),
+            ("evidence.transcripts.reference_transcript", _format_transcript_turns(transcripts_dict.get("reference_transcript"))),
+            ("transcript", _top("transcript")),
+            ("noisy_transcript", _top("noisy_transcript")),
+            ("evidence.transcripts.asr_noisy_transcript_text", _nested_str("asr_noisy_transcript_text")),
+            ("evidence.transcripts.single_asr_transcript_text", _nested_str("single_asr_transcript_text")),
+            ("evidence.transcripts.asr_noisy_transcript", _format_transcript_turns(transcripts_dict.get("asr_noisy_transcript"))),
+            ("evidence.transcripts.single_asr_transcript", _format_transcript_turns(transcripts_dict.get("single_asr_transcript"))),
+        ]
+    elif preference == "noisy":
+        candidates = [
+            ("noisy_transcript", _top("noisy_transcript")),
+            ("evidence.transcripts.asr_noisy_transcript_text", _nested_str("asr_noisy_transcript_text")),
+            ("evidence.transcripts.single_asr_transcript_text", _nested_str("single_asr_transcript_text")),
+            ("evidence.transcripts.asr_noisy_transcript", _format_transcript_turns(transcripts_dict.get("asr_noisy_transcript"))),
+            ("evidence.transcripts.single_asr_transcript", _format_transcript_turns(transcripts_dict.get("single_asr_transcript"))),
+            ("transcript", _top("transcript")),
+            ("clean_transcript", _top("clean_transcript")),
+            ("evidence.transcripts.reference_transcript_text", _nested_str("reference_transcript_text")),
+            ("evidence.transcripts.reference_transcript", _format_transcript_turns(transcripts_dict.get("reference_transcript"))),
+        ]
+    else:
+        candidates = [
+            ("transcript", _top("transcript")),
+            ("noisy_transcript", _top("noisy_transcript")),
+            ("clean_transcript", _top("clean_transcript")),
+            ("evidence.transcripts.asr_noisy_transcript_text", _nested_str("asr_noisy_transcript_text")),
+            ("evidence.transcripts.single_asr_transcript_text", _nested_str("single_asr_transcript_text")),
+            ("evidence.transcripts.asr_noisy_transcript", _format_transcript_turns(transcripts_dict.get("asr_noisy_transcript"))),
+            ("evidence.transcripts.single_asr_transcript", _format_transcript_turns(transcripts_dict.get("single_asr_transcript"))),
+            ("evidence.transcripts.reference_transcript_text", _nested_str("reference_transcript_text")),
+            ("evidence.transcripts.reference_transcript", _format_transcript_turns(transcripts_dict.get("reference_transcript"))),
+        ]
+
+    for source_name, text in candidates:
+        if text:
+            return text, source_name
+    return "", "none"
+
+
+def normalize_case_record(
+    raw: dict[str, Any],
+    transcript_preference: str = "auto",
+) -> dict[str, Any]:
     """
     Normalize case record schema variations across all 12 batches into a canonical structure.
     Handles:
-    - Standard batches (1-5, 7-12): top-level complaint_text, transcript, transaction_data
+    - Standard batches (1-5, 7-12): top-level complaint_text, transcript/noisy_transcript/clean_transcript, transaction_data
     - Robustness batch (Batch 6): nested inside raw['evidence']
     - Adversarial batch (Batch 12): noisy transcripts, conflict metadata
     """
@@ -54,23 +142,10 @@ def normalize_case_record(raw: dict[str, Any]) -> dict[str, Any]:
         elif isinstance(comp, str):
             complaint_text = comp
 
-    # 2. Extract Transcript
-    transcript = raw.get("transcript")
-    if not transcript and "evidence" in raw and isinstance(raw["evidence"], dict):
-        transcripts = raw["evidence"].get("transcripts")
-        if isinstance(transcripts, dict):
-            transcript = (
-                transcripts.get("reference_transcript_text")
-                or transcripts.get("asr_noisy_transcript_text")
-            )
-            if not transcript and "reference_transcript" in transcripts:
-                turns = transcripts["reference_transcript"]
-                if isinstance(turns, list):
-                    transcript = "\n".join(
-                        f"{t.get('speaker', 'SPEAKER')}: {t.get('text', '')}"
-                        for t in turns
-                        if isinstance(t, dict)
-                    )
+    # 2. Extract Transcript via unified mapping function
+    transcript, transcript_source = extract_transcript_from_raw(
+        raw, preference=transcript_preference
+    )
 
     # 3. Extract Transaction Data
     tx_data = raw.get("transaction_data")
@@ -101,7 +176,8 @@ def normalize_case_record(raw: dict[str, Any]) -> dict[str, Any]:
     return {
         "case_id": case_id,
         "complaint_text": complaint_text or "",
-        "transcript": transcript or "",
+        "transcript": transcript,
+        "transcript_source": transcript_source,
         "transaction_data": tx_data,
         "entities": entities,
         "ground_truth": ground_truth,
@@ -149,6 +225,7 @@ def read_batch_cases(
     dataset_dir: Path | str | None = None,
     limit: int | None = None,
     offset: int = 0,
+    transcript_preference: str = "auto",
 ) -> list[dict[str, Any]]:
     """
     Read and normalize cases from a specific batch directory or batch number (1-12).
@@ -177,7 +254,11 @@ def read_batch_cases(
             if limit is not None and len(normalized_cases) >= limit:
                 break
             raw_data = json.loads(line)
-            normalized_cases.append(normalize_case_record(raw_data))
+            normalized_cases.append(
+                normalize_case_record(
+                    raw_data, transcript_preference=transcript_preference
+                )
+            )
 
     return normalized_cases
 
@@ -222,6 +303,7 @@ async def import_batch_cases(
                 complaint_text=item["complaint_text"],
                 transcript=item["transcript"],
                 transaction_data=item["transaction_data"],
+                pipeline_metadata={"transcript_source": item["transcript_source"]},
             )
             db.add(case)
             await db.flush()
@@ -230,6 +312,10 @@ async def import_batch_cases(
             case.complaint_text = item["complaint_text"]
             case.transcript = item["transcript"]
             case.transaction_data = item["transaction_data"]
+            case.pipeline_metadata = {
+                **(case.pipeline_metadata or {}),
+                "transcript_source": item["transcript_source"],
+            }
             await db.flush()
 
         # Link entities (incorporating both regex extraction and dataset hints)
@@ -318,6 +404,7 @@ async def evaluate_dataset_batch(
                 complaint_text=item["complaint_text"],
                 transcript=item["transcript"],
                 transaction_data=item["transaction_data"],
+                pipeline_metadata={"transcript_source": item["transcript_source"]},
             )
             db.add(case)
             await db.flush()

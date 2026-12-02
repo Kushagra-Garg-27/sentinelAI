@@ -1,6 +1,6 @@
 {
   "mode": "heuristic",
-  "generated_at": "2026-12-02 08:59:04Z",
+  "generated_at": "2026-12-02 10:53:53Z",
   "total_cases": 1150,
   "ground_truth_coverage": {
     "ground_truth.signals": 1050,
@@ -38,7 +38,7 @@
   },
   "typology": {
     "n": 1126,
-    "accuracy": 0.6012,
+    "accuracy": 0.6021,
     "classes": [
       "customs_courier_scam",
       "digital_arrest",
@@ -50,19 +50,19 @@
     "per_class": {
       "customs_courier_scam": {
         "support": 53,
-        "tp": 38,
+        "tp": 39,
         "fp": 14,
-        "fn": 15,
-        "precision": 0.7308,
-        "recall": 0.717
+        "fn": 14,
+        "precision": 0.7358,
+        "recall": 0.7358
       },
       "digital_arrest": {
         "support": 246,
-        "tp": 135,
-        "fp": 64,
-        "fn": 111,
-        "precision": 0.6784,
-        "recall": 0.5488
+        "tp": 136,
+        "fp": 67,
+        "fn": 110,
+        "precision": 0.67,
+        "recall": 0.5528
       },
       "investment_sebi_fraud": {
         "support": 38,
@@ -83,52 +83,52 @@
       "legitimate": {
         "support": 172,
         "tp": 11,
-        "fp": 48,
+        "fp": 50,
         "fn": 161,
-        "precision": 0.1864,
+        "precision": 0.1803,
         "recall": 0.064
       },
       "other_fraud": {
         "support": 574,
-        "tp": 487,
-        "fp": 321,
-        "fn": 87,
-        "precision": 0.6027,
-        "recall": 0.8484
+        "tp": 486,
+        "fp": 315,
+        "fn": 88,
+        "precision": 0.6067,
+        "recall": 0.8467
       }
     },
     "confusion_matrix": {
       "customs_courier_scam": {
-        "customs_courier_scam": 38,
+        "customs_courier_scam": 39,
         "digital_arrest": 1,
         "investment_sebi_fraud": 0,
         "job_fraud": 0,
         "legitimate": 0,
-        "other_fraud": 14
+        "other_fraud": 13
       },
       "digital_arrest": {
         "customs_courier_scam": 2,
-        "digital_arrest": 135,
+        "digital_arrest": 136,
         "investment_sebi_fraud": 0,
         "job_fraud": 0,
-        "legitimate": 3,
-        "other_fraud": 106
+        "legitimate": 5,
+        "other_fraud": 103
       },
       "investment_sebi_fraud": {
         "customs_courier_scam": 0,
-        "digital_arrest": 2,
+        "digital_arrest": 3,
         "investment_sebi_fraud": 6,
         "job_fraud": 0,
         "legitimate": 2,
-        "other_fraud": 28
+        "other_fraud": 27
       },
       "job_fraud": {
         "customs_courier_scam": 0,
-        "digital_arrest": 1,
+        "digital_arrest": 2,
         "investment_sebi_fraud": 0,
         "job_fraud": 0,
         "legitimate": 4,
-        "other_fraud": 38
+        "other_fraud": 37
       },
       "legitimate": {
         "customs_courier_scam": 6,
@@ -140,32 +140,550 @@
       },
       "other_fraud": {
         "customs_courier_scam": 6,
-        "digital_arrest": 40,
+        "digital_arrest": 41,
         "investment_sebi_fraud": 0,
         "job_fraud": 2,
         "legitimate": 39,
-        "other_fraud": 487
+        "other_fraud": 486
       }
     }
   },
   "voice_signals": {
     "authority_impersonation": {
-      "n": 1050,
-      "tp": 124,
-      "fp": 206,
-      "fn": 29,
-      "tn": 691,
-      "precision": 0.3758,
-      "recall": 0.8105
+      "n": 1150,
+      "tp": 172,
+      "fp": 229,
+      "fn": 37,
+      "tn": 712,
+      "precision": 0.4289,
+      "recall": 0.823
     },
     "urgency_fear": {
-      "n": 1050,
-      "tp": 87,
-      "fp": 183,
-      "fn": 153,
-      "tn": 627,
-      "precision": 0.3222,
-      "recall": 0.3625
+      "n": 1150,
+      "tp": 100,
+      "fp": 195,
+      "fn": 189,
+      "tn": 666,
+      "precision": 0.339,
+      "recall": 0.346
+    }
+  },
+  "voice_signals_by_batch": {
+    "1": {
+      "all": {
+        "authority_impersonation": {
+          "n": 50,
+          "tp": 6,
+          "fp": 18,
+          "fn": 2,
+          "tn": 24,
+          "precision": 0.25,
+          "recall": 0.75
+        },
+        "urgency_fear": {
+          "n": 50,
+          "tp": 6,
+          "fp": 8,
+          "fn": 26,
+          "tn": 10,
+          "precision": 0.4286,
+          "recall": 0.1875
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "urgency_fear": {
+          "n": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "paired_n": 0
+    },
+    "2": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 7,
+          "fp": 12,
+          "fn": 5,
+          "tn": 76,
+          "precision": 0.3684,
+          "recall": 0.5833
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 25,
+          "fp": 27,
+          "fn": 22,
+          "tn": 26,
+          "precision": 0.4808,
+          "recall": 0.5319
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 45,
+          "tp": 5,
+          "fp": 7,
+          "fn": 4,
+          "tn": 29,
+          "precision": 0.4167,
+          "recall": 0.5556
+        },
+        "urgency_fear": {
+          "n": 45,
+          "tp": 13,
+          "fp": 10,
+          "fn": 11,
+          "tn": 11,
+          "precision": 0.5652,
+          "recall": 0.5417
+        }
+      },
+      "paired_n": 45
+    },
+    "3": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "tn": 95,
+          "precision": 0.0,
+          "recall": null
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 0,
+          "fp": 60,
+          "fn": 0,
+          "tn": 40,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 25,
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "tn": 22,
+          "precision": 0.0,
+          "recall": null
+        },
+        "urgency_fear": {
+          "n": 25,
+          "tp": 0,
+          "fp": 13,
+          "fn": 0,
+          "tn": 12,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "paired_n": 25
+    },
+    "4": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 53,
+          "fp": 9,
+          "fn": 16,
+          "tn": 22,
+          "precision": 0.8548,
+          "recall": 0.7681
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 15,
+          "fp": 28,
+          "fn": 9,
+          "tn": 48,
+          "precision": 0.3488,
+          "recall": 0.625
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 25,
+          "tp": 19,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.76
+        },
+        "urgency_fear": {
+          "n": 25,
+          "tp": 5,
+          "fp": 9,
+          "fn": 3,
+          "tn": 8,
+          "precision": 0.3571,
+          "recall": 0.625
+        }
+      },
+      "paired_n": 25
+    },
+    "5": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 14,
+          "fp": 27,
+          "fn": 0,
+          "tn": 59,
+          "precision": 0.3415,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 8,
+          "fp": 17,
+          "fn": 18,
+          "tn": 57,
+          "precision": 0.32,
+          "recall": 0.3077
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 25,
+          "tp": 6,
+          "fp": 8,
+          "fn": 0,
+          "tn": 11,
+          "precision": 0.4286,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 25,
+          "tp": 2,
+          "fp": 5,
+          "fn": 7,
+          "tn": 11,
+          "precision": 0.2857,
+          "recall": 0.2222
+        }
+      },
+      "paired_n": 25
+    },
+    "6": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 48,
+          "fp": 23,
+          "fn": 8,
+          "tn": 21,
+          "precision": 0.6761,
+          "recall": 0.8571
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 13,
+          "fp": 12,
+          "fn": 36,
+          "tn": 39,
+          "precision": 0.52,
+          "recall": 0.2653
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 41,
+          "tp": 22,
+          "fp": 9,
+          "fn": 5,
+          "tn": 5,
+          "precision": 0.7097,
+          "recall": 0.8148
+        },
+        "urgency_fear": {
+          "n": 41,
+          "tp": 8,
+          "fp": 6,
+          "fn": 13,
+          "tn": 14,
+          "precision": 0.5714,
+          "recall": 0.381
+        }
+      },
+      "paired_n": 41
+    },
+    "7": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 7,
+          "fp": 23,
+          "fn": 0,
+          "tn": 70,
+          "precision": 0.2333,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 22,
+          "fp": 14,
+          "fn": 4,
+          "tn": 60,
+          "precision": 0.6111,
+          "recall": 0.8462
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 23,
+          "tp": 2,
+          "fp": 6,
+          "fn": 0,
+          "tn": 15,
+          "precision": 0.25,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 23,
+          "tp": 6,
+          "fp": 2,
+          "fn": 2,
+          "tn": 13,
+          "precision": 0.75,
+          "recall": 0.75
+        }
+      },
+      "paired_n": 23
+    },
+    "8": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 18,
+          "fp": 32,
+          "fn": 0,
+          "tn": 50,
+          "precision": 0.36,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 6,
+          "fp": 12,
+          "fn": 28,
+          "tn": 54,
+          "precision": 0.3333,
+          "recall": 0.1765
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 25,
+          "tp": 9,
+          "fp": 9,
+          "fn": 0,
+          "tn": 7,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 25,
+          "tp": 2,
+          "fp": 4,
+          "fn": 8,
+          "tn": 11,
+          "precision": 0.3333,
+          "recall": 0.2
+        }
+      },
+      "paired_n": 25
+    },
+    "9": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 10,
+          "fp": 26,
+          "fn": 3,
+          "tn": 61,
+          "precision": 0.2778,
+          "recall": 0.7692
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 4,
+          "fp": 8,
+          "fn": 14,
+          "tn": 74,
+          "precision": 0.3333,
+          "recall": 0.2222
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 5,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2,
+          "precision": 0.3333,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "paired_n": 5
+    },
+    "10": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 0,
+          "fp": 9,
+          "fn": 3,
+          "tn": 88,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "tn": 95,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 12,
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "tn": 9,
+          "precision": 0.0,
+          "recall": null
+        },
+        "urgency_fear": {
+          "n": 12,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 12,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "paired_n": 12
+    },
+    "11": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 3,
+          "fp": 20,
+          "fn": 0,
+          "tn": 77,
+          "precision": 0.1304,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 1,
+          "fp": 4,
+          "fn": 10,
+          "tn": 85,
+          "precision": 0.2,
+          "recall": 0.0909
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 5,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "tn": 3,
+          "precision": 0.0,
+          "recall": null
+        },
+        "urgency_fear": {
+          "n": 5,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 4,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "paired_n": 5
+    },
+    "12": {
+      "all": {
+        "authority_impersonation": {
+          "n": 100,
+          "tp": 6,
+          "fp": 25,
+          "fn": 0,
+          "tn": 69,
+          "precision": 0.1935,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 100,
+          "tp": 0,
+          "fp": 5,
+          "fn": 17,
+          "tn": 78,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "paired": {
+        "authority_impersonation": {
+          "n": 12,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "tn": 10,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 12,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 9,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "paired_n": 12
     }
   },
   "fraud_vs_legit": {
@@ -292,12 +810,12 @@
     "explanation_grounding_pass_count": 1150,
     "explanation_grounding_pass_rate": 1.0,
     "names_a_signal_n": 1150,
-    "names_a_signal_count": 869,
-    "names_a_signal_rate": 0.7557
+    "names_a_signal_count": 873,
+    "names_a_signal_rate": 0.7591
   },
   "latency_seconds": {
-    "p50": 0.0211,
-    "p95": 0.0461,
-    "total": 28.38
+    "p50": 0.0157,
+    "p95": 0.0314,
+    "total": 20.01
   }
 }

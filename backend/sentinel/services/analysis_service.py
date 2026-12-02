@@ -169,6 +169,8 @@ async def analyze_case(
         new_pipeline_metadata["merge_log"] = prev_meta["merge_log"]
     if "recovered_at" in prev_meta:
         new_pipeline_metadata["recovered_at"] = prev_meta["recovered_at"]
+    if "transcript_source" in prev_meta:
+        new_pipeline_metadata["transcript_source"] = prev_meta["transcript_source"]
     case.pipeline_metadata = new_pipeline_metadata
     if case.status == "processing":
         case.status = "submitted"

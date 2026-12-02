@@ -171,6 +171,27 @@ def _inspect_gt_coverage(items_by_batch: dict[int, list[dict[str, Any]]]) -> tup
     return total, dict(sorted(coverage.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
+def _has_both_transcripts(raw: dict[str, Any]) -> bool:
+    """Return True if a raw record contains both clean and noisy transcript variants."""
+    has_clean_top = isinstance(raw.get("clean_transcript"), str) and bool(raw["clean_transcript"].strip())
+    has_noisy_top = isinstance(raw.get("noisy_transcript"), str) and bool(raw["noisy_transcript"].strip())
+    if has_clean_top and has_noisy_top:
+        return True
+    ev = raw.get("evidence")
+    tr = ev.get("transcripts") if isinstance(ev, dict) else None
+    if isinstance(tr, dict):
+        has_clean_ev = (
+            (isinstance(tr.get("reference_transcript_text"), str) and bool(tr["reference_transcript_text"].strip()))
+            or (isinstance(tr.get("reference_transcript"), list) and bool(tr["reference_transcript"]))
+        )
+        has_noisy_ev = (
+            (isinstance(tr.get("asr_noisy_transcript_text"), str) and bool(tr["asr_noisy_transcript_text"].strip()))
+            or (isinstance(tr.get("asr_noisy_transcript"), list) and bool(tr["asr_noisy_transcript"]))
+        )
+        return has_clean_ev and has_noisy_ev
+    return False
+
+
 async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
@@ -194,6 +215,7 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
                     complaint_text=item["complaint_text"],
                     transcript=item["transcript"],
                     transaction_data=item["transaction_data"],
+                    pipeline_metadata={"transcript_source": item.get("transcript_source", "none")},
                 )
             )
             id_map.append((cid, item))
@@ -238,6 +260,8 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
                 {
                     "batch": batch_num,
                     "case_id": item["case_id"],
+                    "transcript_source": item.get("transcript_source", "none"),
+                    "has_both_transcripts": _has_both_transcripts(item.get("raw") or {}),
                     "ground_truth": item.get("ground_truth") or {},
                     "pred_typology": pred_typ,
                     "pred_signal_types": sorted(pred_sigs),
@@ -293,39 +317,68 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "recall": round(tp / (tp + fn), 4) if (tp + fn) > 0 else None,
         }
 
-    # 2. Voice signals (authority_impersonation, urgency_fear) where ground_truth.signals exists
-    sig_metrics: dict[str, dict[str, Any]] = {}
-    sig_records = [
-        r
-        for r in records
-        if isinstance(r["ground_truth"].get("signals"), list)
-    ]
-    for sig_name in ("authority_impersonation", "urgency_fear"):
-        tp = fp = fn = tn = 0
-        for r in sig_records:
-            gt_set = {
-                str(s.get("type"))
-                for s in r["ground_truth"]["signals"]
+    # 2. Voice signals (authority_impersonation, urgency_fear) where ground_truth.signals or behavioral_signals exists
+    def _extract_gt_signal_set(gt: dict[str, Any]) -> set[str] | None:
+        raw_sigs = gt.get("signals")
+        if isinstance(raw_sigs, list):
+            return {
+                str(s.get("type")).strip().lower()
+                for s in raw_sigs
                 if isinstance(s, dict) and s.get("type")
             }
-            gt_pos = sig_name in gt_set
-            pred_pos = sig_name in r["pred_signal_types"]
-            if gt_pos and pred_pos:
-                tp += 1
-            elif not gt_pos and pred_pos:
-                fp += 1
-            elif gt_pos and not pred_pos:
-                fn += 1
-            else:
-                tn += 1
-        sig_metrics[sig_name] = {
-            "n": len(sig_records),
-            "tp": tp,
-            "fp": fp,
-            "fn": fn,
-            "tn": tn,
-            "precision": round(tp / (tp + fp), 4) if (tp + fp) > 0 else None,
-            "recall": round(tp / (tp + fn), 4) if (tp + fn) > 0 else None,
+        beh_sigs = gt.get("behavioral_signals")
+        if isinstance(beh_sigs, list):
+            out_set: set[str] = set()
+            for s in beh_sigs:
+                if isinstance(s, str) and s.strip():
+                    out_set.add(s.strip().lower())
+                elif isinstance(s, dict):
+                    lbl = s.get("signal") or s.get("type")
+                    if lbl:
+                        out_set.add(str(lbl).strip().lower())
+            return out_set
+        return None
+
+    def _compute_sig_metrics(subset: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        sub_sig_recs = [
+            (r, gt_set)
+            for r in subset
+            if (gt_set := _extract_gt_signal_set(r["ground_truth"])) is not None
+        ]
+        out: dict[str, dict[str, Any]] = {}
+        for sig_name in ("authority_impersonation", "urgency_fear"):
+            tp = fp = fn = tn = 0
+            for r, gt_set in sub_sig_recs:
+                gt_pos = sig_name in gt_set
+                pred_pos = sig_name in r["pred_signal_types"]
+                if gt_pos and pred_pos:
+                    tp += 1
+                elif not gt_pos and pred_pos:
+                    fp += 1
+                elif gt_pos and not pred_pos:
+                    fn += 1
+                else:
+                    tn += 1
+            out[sig_name] = {
+                "n": len(sub_sig_recs),
+                "tp": tp,
+                "fp": fp,
+                "fn": fn,
+                "tn": tn,
+                "precision": round(tp / (tp + fp), 4) if (tp + fp) > 0 else None,
+                "recall": round(tp / (tp + fn), 4) if (tp + fn) > 0 else None,
+            }
+        return out
+
+    sig_metrics = _compute_sig_metrics(records)
+    sig_metrics_by_batch: dict[str, dict[str, Any]] = {}
+    for b in sorted({r["batch"] for r in records}):
+        b_recs = [r for r in records if r["batch"] == b]
+        b_paired = [r for r in b_recs if r.get("has_both_transcripts")]
+        sig_metrics_by_batch[str(b)] = {
+            "all": _compute_sig_metrics(b_recs),
+            "paired": _compute_sig_metrics(b_paired),
+            "paired_n": len(b_paired),
         }
 
     # 3. Fraud vs Legitimate (only where ground_truth.is_fraud is bool)
@@ -386,6 +439,7 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "confusion_matrix": confusion,
         },
         "voice_signals": sig_metrics,
+        "voice_signals_by_batch": sig_metrics_by_batch,
         "fraud_vs_legit": {
             "n": len(binary_records),
             "fraud_n": len(fraud_recs),
@@ -535,7 +589,10 @@ async def run_evaluation(args: argparse.Namespace) -> None:
     settings.llm_enabled = args.mode == "llm"
 
     batches = _parse_batches(args.batches)
-    all_by_batch: dict[int, list[dict[str, Any]]] = {b: read_batch_cases(b) for b in batches}
+    all_by_batch: dict[int, list[dict[str, Any]]] = {
+        b: read_batch_cases(b, transcript_preference=args.transcript_field)
+        for b in batches
+    }
 
     if args.sample is not None:
         flat: list[tuple[int, dict[str, Any]]] = [
@@ -584,6 +641,12 @@ def main() -> None:
     parser.add_argument("--batches", default="all", help="'all' or comma-separated batch numbers")
     parser.add_argument("--sample", type=int, default=None, help="Optional sample size N")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--transcript-field",
+        choices=["auto", "clean", "noisy"],
+        default="auto",
+        help="Eval-only transcript candidate preference",
+    )
     parser.add_argument("--out", default="docs/eval/")
     args = parser.parse_args()
     asyncio.run(run_evaluation(args))

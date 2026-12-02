@@ -331,7 +331,10 @@ def _find_entity_source_in_case(
     return "unknown_source"
 
 
-async def evaluate_batch(batch_num: int) -> dict[str, Any]:
+async def evaluate_batch(
+    batch_num: int,
+    transcript_field: str = "auto",
+) -> dict[str, Any]:
     """Run one dataset batch through production analyze_case in heuristic mode."""
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
@@ -342,7 +345,7 @@ async def evaluate_batch(batch_num: int) -> dict[str, Any]:
         await conn.run_sync(Base.metadata.create_all)
 
     session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-    items = read_batch_cases(batch_num)
+    items = read_batch_cases(batch_num, transcript_preference=transcript_field)
 
     # Track per-type metrics
     type_counts: dict[str, dict[str, int]] = {
@@ -387,6 +390,7 @@ async def evaluate_batch(batch_num: int) -> dict[str, Any]:
                     complaint_text=item["complaint_text"],
                     transcript=item["transcript"],
                     transaction_data=td,
+                    pipeline_metadata={"transcript_source": item["transcript_source"]},
                 )
             )
         await db.commit()
@@ -674,14 +678,18 @@ def _parse_batches(arg: str) -> list[int]:
     return [int(x.strip()) for x in arg.split(",") if x.strip()]
 
 
-async def main_async(batches: list[int], out_dir: Path) -> None:
+async def main_async(
+    batches: list[int],
+    out_dir: Path,
+    transcript_field: str = "auto",
+) -> None:
     settings = get_settings()
     prev_llm_enabled = settings.llm_enabled
     settings.llm_enabled = False
     try:
         results: list[dict[str, Any]] = []
         for b in batches:
-            res = await evaluate_batch(b)
+            res = await evaluate_batch(b, transcript_field=transcript_field)
             results.append(res)
             print(
                 f"Batch {b}: cases={res['cases_total']} entities={res['entities_count']} "
@@ -722,8 +730,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate SentinelAI graph extraction and clustering.")
     parser.add_argument("--batches", default="all", help="Comma-separated batch numbers or 'all'")
     parser.add_argument("--out", default="docs/eval/", help="Output directory for JSON and markdown diagnosis")
+    parser.add_argument(
+        "--transcript-field",
+        choices=["auto", "clean", "noisy"],
+        default="auto",
+        help="Eval-only transcript candidate preference",
+    )
     args = parser.parse_args()
-    asyncio.run(main_async(_parse_batches(args.batches), Path(args.out)))
+    asyncio.run(
+        main_async(
+            _parse_batches(args.batches),
+            Path(args.out),
+            transcript_field=args.transcript_field,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from typing import Any
 from sentinel.agents.voice_intelligence.signal_detector import (
     detect_voice_signals,
     detect_voice_signals_with_source,
+    get_last_voice_truncation_meta,
 )
 from sentinel.agents.voice_intelligence.transcriber import (
     transcribe_audio,
@@ -74,6 +75,12 @@ async def analyze_voice_with_meta(
             "reason": None,
             "partial_analysis": False,
         }
+
+    trunc_meta = get_last_voice_truncation_meta()
+    if trunc_meta and trunc_meta.get("input_truncated"):
+        module_status["input_truncated"] = True
+        module_status["original_chars"] = trunc_meta["original_chars"]
+        module_status["used_chars"] = trunc_meta["used_chars"]
 
     return transcript, signals, module_status
 

@@ -25,6 +25,8 @@ from sentinel.services.llm import (
     clear_last_llm_failure_reason,
     generate_completion,
     get_last_llm_failure_reason,
+    get_last_llm_prompt_truncated,
+    truncate_llm_input,
 )
 
 logger = logging.getLogger("sentinel.fraud.typology")
@@ -103,7 +105,10 @@ async def classify_typology(text: str) -> dict[str, Any]:
         }
 
     settings = get_settings()
-    prompt = TYPOLOGY_PROMPT.format(text=text.strip())
+    truncated_text, trunc_meta = truncate_llm_input(
+        text, getattr(settings, "llm_max_input_chars", 6000)
+    )
+    prompt = TYPOLOGY_PROMPT.format(text=truncated_text)
     clear_last_llm_failure_reason()
     response = await generate_completion(
         prompt=prompt,
@@ -111,13 +116,15 @@ async def classify_typology(text: str) -> dict[str, Any]:
         require_json=True,
         schema_model=TypologyLLMResponse,
     )
+    if get_last_llm_prompt_truncated():
+        trunc_meta["input_truncated"] = True
 
     if isinstance(response, dict) and "typology_label" in response:
         label = str(response.get("typology_label", "")).lower().strip()
         if label in FIXED_TYPOLOGIES:
             conf = float(response.get("confidence", 0.85))
             rationale = str(response.get("rationale", "")).strip()
-            return {
+            result: dict[str, Any] = {
                 "typology_label": label,
                 "confidence": max(0.0, min(1.0, conf)),
                 "rationale": rationale,
@@ -125,9 +132,18 @@ async def classify_typology(text: str) -> dict[str, Any]:
                 "model": settings.llm_model_name,
                 "engine": settings.llm_model_name,
             }
+            if trunc_meta["input_truncated"]:
+                result["input_truncated"] = True
+                result["original_chars"] = trunc_meta["original_chars"]
+                result["used_chars"] = trunc_meta["used_chars"]
+            return result
 
     logger.info("Using deterministic heuristic fallback for fraud typology classification.")
     fallback = classify_typology_fallback(text)
     if get_last_llm_failure_reason() == "llm_timeout":
         fallback["fallback_reason"] = "llm_timeout"
+    if trunc_meta["input_truncated"]:
+        fallback["input_truncated"] = True
+        fallback["original_chars"] = trunc_meta["original_chars"]
+        fallback["used_chars"] = trunc_meta["used_chars"]
     return fallback

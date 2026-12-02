@@ -22,7 +22,7 @@ def _make_settings(**overrides) -> SimpleNamespace:
         "llm_model_name": "qwen2.5:3b",
         "llm_seed": 42,
         "llm_disable_thinking": False,
-        "llm_request_timeout": 10,
+        "llm_timeout_seconds": 10,
     }
     defaults.update(overrides)
     return SimpleNamespace(**defaults)
@@ -74,7 +74,7 @@ async def test_structured_schema_valid_json_and_options(monkeypatch: pytest.Monk
     assert len(captured_payloads) == 1
     sent = captured_payloads[0]
     assert sent["format"] == typology_mod.TypologyLLMResponse.model_json_schema()
-    assert sent["options"] == {"temperature": 0, "seed": 42}
+    assert sent["options"] == {"temperature": 0, "seed": 42, "num_ctx": 4096}
     assert "think" not in sent
     assert result == {
         "typology_label": "digital_arrest",

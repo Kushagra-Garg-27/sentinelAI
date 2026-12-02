@@ -6,6 +6,7 @@ Detects authority impersonation and urgency/fear indicators using prompted Qwen3
 Constrained to quote verbatim excerpts for explainability by construction.
 """
 
+import contextvars
 import logging
 from typing import Any, Literal
 
@@ -16,9 +17,21 @@ from sentinel.services.llm import (
     clear_last_llm_failure_reason,
     detect_voice_signals_fallback,
     generate_completion,
+    get_last_llm_prompt_truncated,
+    truncate_llm_input,
 )
 
 logger = logging.getLogger("sentinel.voice.detector")
+
+_last_voice_truncation_meta: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "_last_voice_truncation_meta",
+    default=None,
+)
+
+
+def get_last_voice_truncation_meta() -> dict[str, Any] | None:
+    """Return input truncation metadata from the last detect_voice_signals_with_source call."""
+    return _last_voice_truncation_meta.get()
 
 
 class VoiceSignalLLMItem(BaseModel):
@@ -71,10 +84,14 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
         tuple of (signals, source_mode) where source_mode is "llm" or "heuristic_fallback".
     """
     if not text or not text.strip():
+        _last_voice_truncation_meta.set(None)
         return [], "deterministic"
 
     settings = get_settings()
-    prompt = VOICE_ANALYSIS_PROMPT.format(text=text.strip())
+    truncated_text, trunc_meta = truncate_llm_input(
+        text, getattr(settings, "llm_max_input_chars", 6000)
+    )
+    prompt = VOICE_ANALYSIS_PROMPT.format(text=truncated_text)
     clear_last_llm_failure_reason()
     response = await generate_completion(
         prompt=prompt,
@@ -82,6 +99,9 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
         require_json=True,
         schema_model=VoiceSignalsLLMResponse,
     )
+    if get_last_llm_prompt_truncated():
+        trunc_meta["input_truncated"] = True
+    _last_voice_truncation_meta.set(trunc_meta)
 
     if isinstance(response, dict) and "signals" in response:
         raw_signals = response["signals"]

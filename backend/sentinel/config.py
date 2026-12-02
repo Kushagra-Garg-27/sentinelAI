@@ -79,8 +79,10 @@ class Settings(BaseSettings):
     llm_model_name: str = "qwen2.5:3b"
     llm_seed: int = 42
     llm_disable_thinking: bool | None = None
-    llm_request_timeout: int = 120
-    llm_timeout_seconds: int = 30
+    llm_timeout_seconds: int = 180
+    llm_keep_alive: str = "30m"
+    llm_num_ctx: int = 4096
+    llm_max_input_chars: int = 6000
     llm_max_concurrency: int = 1
     recovery_batch_limit: int = 50
 
@@ -108,6 +110,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore",
     )
 
     @property

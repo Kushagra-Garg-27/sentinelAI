@@ -31,6 +31,10 @@ _last_llm_failure_reason: contextvars.ContextVar[str | None] = contextvars.Conte
     "_last_llm_failure_reason",
     default=None,
 )
+_last_llm_prompt_truncated: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "_last_llm_prompt_truncated",
+    default=False,
+)
 _llm_semaphores: weakref.WeakKeyDictionary[
     asyncio.AbstractEventLoop, tuple[int, asyncio.Semaphore]
 ] = weakref.WeakKeyDictionary()
@@ -41,9 +45,49 @@ def get_last_llm_failure_reason() -> str | None:
     return _last_llm_failure_reason.get()
 
 
+def get_last_llm_prompt_truncated() -> bool:
+    """Return True if the most recent Ollama response reported prompt_eval_count >= 0.98 * num_ctx."""
+    return _last_llm_prompt_truncated.get()
+
+
 def clear_last_llm_failure_reason() -> None:
-    """Reset the context-local LLM failure reason."""
+    """Reset the context-local LLM failure reason and prompt truncation flag."""
     _last_llm_failure_reason.set(None)
+    _last_llm_prompt_truncated.set(False)
+
+
+TRUNCATION_MARKER = "[…truncated…]"
+
+
+def truncate_llm_input(
+    text: str, max_chars: int | None = None
+) -> tuple[str, dict[str, Any]]:
+    """
+    Truncate long transcript/complaint input at the end with TRUNCATION_MARKER.
+    Returns (truncated_text, {"input_truncated": bool, "original_chars": int, "used_chars": int}).
+    """
+    cleaned = text.strip()
+    orig_chars = len(cleaned)
+    limit = (
+        int(max_chars)
+        if max_chars is not None
+        else int(getattr(get_settings(), "llm_max_input_chars", 6000))
+    )
+    if orig_chars <= limit:
+        return cleaned, {
+            "input_truncated": False,
+            "original_chars": orig_chars,
+            "used_chars": orig_chars,
+        }
+    if limit <= len(TRUNCATION_MARKER):
+        used = cleaned[: max(0, limit)]
+    else:
+        used = cleaned[: limit - len(TRUNCATION_MARKER)] + TRUNCATION_MARKER
+    return used, {
+        "input_truncated": True,
+        "original_chars": orig_chars,
+        "used_chars": len(used),
+    }
 
 
 def _get_llm_semaphore(limit: int) -> asyncio.Semaphore:
@@ -156,13 +200,9 @@ async def generate_completion(
             return None
 
         active_settings = get_settings()
-        fields_set = getattr(active_settings, "model_fields_set", set())
-        if "llm_request_timeout" in fields_set and "llm_timeout_seconds" not in fields_set:
-            timeout_sec = active_settings.llm_request_timeout
-        else:
-            timeout_sec = getattr(
-                active_settings, "llm_timeout_seconds", active_settings.llm_request_timeout
-            )
+        timeout_sec = int(getattr(active_settings, "llm_timeout_seconds", 180))
+        keep_alive = getattr(active_settings, "llm_keep_alive", "30m")
+        num_ctx = int(getattr(active_settings, "llm_num_ctx", 4096))
 
         url = f"{active_settings.ollama_base_url.rstrip('/')}/api/generate"
         payload: dict[str, Any] = {
@@ -170,9 +210,11 @@ async def generate_completion(
             "prompt": prompt,
             "system": system_prompt,
             "stream": False,
+            "keep_alive": keep_alive,
             "options": {
                 "temperature": 0,
                 "seed": active_settings.llm_seed,
+                "num_ctx": num_ctx,
             },
         }
         if schema_model is not None:
@@ -215,6 +257,13 @@ async def generate_completion(
                     continue
                 _last_llm_failure_reason.set("llm_invalid_output")
                 return None
+
+            prompt_eval_count = data.get("prompt_eval_count")
+            if (
+                isinstance(prompt_eval_count, (int, float))
+                and prompt_eval_count >= 0.98 * num_ctx
+            ):
+                _last_llm_prompt_truncated.set(True)
 
             raw_response = strip_think_tags(str(data.get("response", "")))
             if not require_json:

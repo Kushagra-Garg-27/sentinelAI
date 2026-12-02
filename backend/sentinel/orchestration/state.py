@@ -29,6 +29,7 @@ class SentinelState(TypedDict, total=False):
 
     # Agent outputs & signals
     extracted_entities: list[dict[str, Any]]
+    ifsc_codes: list[str]
     voice_signals: list[dict[str, Any]]
     fraud_signals: list[dict[str, Any]]
     graph_signals: list[dict[str, Any]]

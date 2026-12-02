@@ -13,7 +13,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
 from sentinel.agents.fraud_intelligence import analyze_fraud
-from sentinel.agents.graph_intelligence import analyze_graph, link_case_entities
+from sentinel.agents.graph_intelligence import analyze_graph, extract_ifsc_codes, link_case_entities
 from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
 from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
@@ -79,10 +79,17 @@ async def entity_extraction_node(
 
     logger.info("[LangGraph] Executing Entity Extraction Node for Case %s", state.get("case_id"))
     extracted_entities: list[dict[str, Any]] = []
+    ifsc_codes: list[str] = []
     errors = list(state.get("errors") or [])
     mod_status: dict[str, Any] = {"status": "ok", "reason": None, "partial_analysis": False}
     try:
         entities = await link_case_entities(case, db, ocr_text=state.get("ocr_text"))
+        ifsc_codes = extract_ifsc_codes(
+            complaint_text=case.complaint_text,
+            transcript=case.transcript,
+            transaction_data=case.transaction_data,
+            ocr_text=state.get("ocr_text"),
+        )
         extracted_entities = [
             {"id": str(e.id), "type": e.type, "value": e.value, "on_watchlist": e.on_watchlist}
             for e in entities
@@ -108,6 +115,7 @@ async def entity_extraction_node(
 
     return {
         "extracted_entities": extracted_entities,
+        "ifsc_codes": ifsc_codes,
         "stage_timings_ms": timings,
         "completed_stages": completed,
         "module_statuses": modules,

@@ -16,7 +16,10 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_from_case
+from sentinel.agents.graph_intelligence.entity_extractor import (
+    extract_entities_from_case,
+    extract_ifsc_codes,
+)
 from sentinel.agents.graph_intelligence.geo_enricher import enrich_entity_geography
 from sentinel.agents.graph_intelligence.graph_builder import (
     compute_clusters_and_cross_links,
@@ -47,8 +50,9 @@ async def analyze_graph(
 
 __all__ = [
     "analyze_graph",
-    "extract_entities_from_case",
-    "enrich_entity_geography",
-    "link_case_entities",
     "compute_clusters_and_cross_links",
+    "enrich_entity_geography",
+    "extract_entities_from_case",
+    "extract_ifsc_codes",
+    "link_case_entities",
 ]

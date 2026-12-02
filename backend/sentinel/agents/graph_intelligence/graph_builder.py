@@ -16,7 +16,11 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_from_case
+from sentinel.agents.graph_intelligence.entity_extractor import (
+    ALLOWED_ENTITY_TYPES,
+    ROLE_PRIORITY,
+    extract_entities_from_case,
+)
 from sentinel.agents.graph_intelligence.geo_enricher import enrich_entity_geography
 from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
@@ -30,16 +34,18 @@ async def link_case_entities(
     case: Case,
     db: AsyncSession,
     ocr_text: str | None = None,
+    entities_hint: list[dict[str, Any]] | None = None,
 ) -> list[Entity]:
     """
     Extract entities from case evidence, upsert them on (type, value), and
-    idempotently link them to the Case via case_entity_links.
+    idempotently link them to the Case via case_entity_links with role propagation.
     Returns list of linked Entity models.
     """
     extracted_items = extract_entities_from_case(
         complaint_text=case.complaint_text,
         transcript=case.transcript,
         transaction_data=case.transaction_data,
+        entities_hint=entities_hint,
         ocr_text=ocr_text,
     )
 
@@ -55,6 +61,11 @@ async def link_case_entities(
     for item in extracted_items:
         etype = item["type"]
         eval_ = item["value"]
+        erole = item.get("role", "unknown")
+        if etype not in ALLOWED_ENTITY_TYPES:
+            continue
+        if erole not in ROLE_PRIORITY:
+            erole = "unknown"
 
         ent_upsert = (
             insert_fn(Entity)
@@ -74,10 +85,18 @@ async def link_case_entities(
 
         link_upsert = (
             insert_fn(CaseEntityLink)
-            .values(case_id=case.id, entity_id=entity.id)
+            .values(case_id=case.id, entity_id=entity.id, role=erole)
             .on_conflict_do_nothing(index_elements=["case_id", "entity_id"])
         )
         await db.execute(link_upsert)
+
+        link_stmt = select(CaseEntityLink).where(
+            CaseEntityLink.case_id == case.id,
+            CaseEntityLink.entity_id == entity.id,
+        )
+        link_obj = (await db.execute(link_stmt)).scalar_one()
+        if ROLE_PRIORITY.get(erole, 0) > ROLE_PRIORITY.get(link_obj.role, 0):
+            link_obj.role = erole
 
         linked_entities.append(entity)
 
@@ -96,8 +115,8 @@ async def compute_clusters_and_cross_links(
     Returns:
         tuple of (assigned_cluster_id, graph_signals, graph_topology)
     """
-    # 1. Fetch all case-entity links from database
-    stmt = select(CaseEntityLink)
+    # 1. Fetch non-victim case-entity links (victim identifiers never participate in cross-case clustering)
+    stmt = select(CaseEntityLink).where(CaseEntityLink.role != "victim")
     links_res = await db.execute(stmt)
     all_links = list(links_res.scalars().all())
 

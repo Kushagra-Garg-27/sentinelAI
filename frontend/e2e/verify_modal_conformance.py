@@ -107,12 +107,20 @@ def run_verification() -> None:
 
             page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
             page.on("pageerror", lambda err: page_errors.append(str(err)))
+            health_override = None
 
             def handle_api(route):
-                nonlocal decision_calls
+                nonlocal decision_calls, health_override
                 req = route.request
                 path = req.url.split("http://localhost:8000", 1)[-1].split("?")[0]
                 if path == "/health/ready":
+                    llm_payload = health_override or {
+                        "status": "offline_heuristic_fallback",
+                        "model": "qwen2.5:3b",
+                        "reachable": False,
+                        "model_available": False,
+                        "reason": "llm_offline",
+                    }
                     route.fulfill(
                         status=200,
                         content_type="application/json",
@@ -122,7 +130,7 @@ def run_verification() -> None:
                             "version": "0.1.0",
                             "components": {
                                 "database": {"status": "up", "dialect": "postgresql"},
-                                "llm": {"status": "offline_heuristic_fallback", "model": "qwen2.5:3b", "reachable": False},
+                                "llm": llm_payload,
                                 "storage": {"status": "up", "path": "/app/uploads"},
                             },
                         }),
@@ -206,6 +214,17 @@ def run_verification() -> None:
             page.goto(f"{base_url}/queue")
             page.wait_for_selector(".queue-row")
 
+            # PRD §12: Tier badge must display both text label and visual color
+            tier_badge = page.locator(".queue-row .badge-tier.tier-high")
+            assert tier_badge.count() == 1
+            assert "HIGH" in tier_badge.inner_text()
+            badge_styles = tier_badge.evaluate(
+                "el => { const s = getComputedStyle(el); return { color: s.color, bg: s.backgroundColor }; }"
+            )
+            assert badge_styles["bg"] != "rgba(0, 0, 0, 0)" and badge_styles["color"] != "rgb(0, 0, 0)", (
+                f"Tier badge missing non-default color styling: {badge_styles}"
+            )
+
             # Open modal
             page.click(".queue-row .btn-outline")
             page.wait_for_selector(".modal-dialog-large")
@@ -268,6 +287,19 @@ def run_verification() -> None:
             modal.locator(".modal-decision-error-bar").get_by_role("button", name="Retry").click()
             page.wait_for_timeout(300)
             assert "Analyst confirmed by Arjun Rao" in modal.inner_text()
+
+            # Item 5.5: Verify Sidebar shows "model not pulled" when Ollama is reachable without configured model tag
+            health_override = {
+                "status": "offline_heuristic_fallback",
+                "model": "qwen2.5:3b",
+                "reachable": True,
+                "model_available": False,
+                "reason": "model_not_pulled",
+            }
+            page.goto(f"{base_url}/queue")
+            page.wait_for_selector(".sidebar-footer-card")
+            sidebar_text = page.locator(".sidebar-footer-card").inner_text()
+            assert "model not pulled" in sidebar_text.lower(), f"Expected 'model not pulled' in sidebar: {sidebar_text}"
 
             # Item 4.4: Live end-to-end /intake submit with llm_enabled=false -> processing indicator appears & clears
             page.unroute("http://localhost:8000/**", handle_api)

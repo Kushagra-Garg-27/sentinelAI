@@ -367,3 +367,14 @@ async def test_health_ready_model_available_true_and_model_not_pulled(
     assert body_present["components"]["llm"]["reason"] is None
     assert body_present["components"]["llm"]["status"] == "up"
 
+
+@pytest.mark.asyncio
+async def test_hermetic_ollama_default_port_unreachable(monkeypatch: pytest.MonkeyPatch):
+    """Tests must never accidentally call a live host Ollama daemon even with llm_enabled=True."""
+    settings = get_settings()
+    assert settings.ollama_base_url == "http://127.0.0.1:9"
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    llm_mod.reset_ollama_status_cache()
+    reachable, model_available = await llm_mod.check_ollama_health()
+    assert (reachable, model_available) == (False, False)
+

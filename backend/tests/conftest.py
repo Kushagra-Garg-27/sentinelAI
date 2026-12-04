@@ -4,13 +4,13 @@ Pytest configuration and fixtures.
 Sets up an isolated in-memory SQLite database and authenticated test clients.
 """
 
-import asyncio
 import os
 import uuid
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 os.environ.setdefault("ENV", "test")
 os.environ.setdefault("SECRET_KEY", "pytest-test-secret-key-not-for-prod")
+os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:9"
 
 import pytest
 import pytest_asyncio
@@ -18,10 +18,34 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool, StaticPool
 
+from sentinel.config import get_settings
 from sentinel.database import Base, get_db
 from sentinel.main import app
 from sentinel.models.analyst import Analyst
 from sentinel.services.auth import create_access_token, hash_password
+from sentinel.services.llm import reset_ollama_status_cache
+
+HERMETIC_OLLAMA_URL = "http://127.0.0.1:9"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _hermetic_ollama_session():
+    """Force tests to probe a closed local port rather than any live host Ollama."""
+    prev_env = os.environ.get("OLLAMA_BASE_URL")
+    os.environ["OLLAMA_BASE_URL"] = HERMETIC_OLLAMA_URL
+    get_settings.cache_clear()
+    settings = get_settings()
+    settings.ollama_base_url = HERMETIC_OLLAMA_URL
+    reset_ollama_status_cache()
+    try:
+        yield HERMETIC_OLLAMA_URL
+    finally:
+        reset_ollama_status_cache()
+        get_settings.cache_clear()
+        if prev_env is None:
+            os.environ.pop("OLLAMA_BASE_URL", None)
+        else:
+            os.environ["OLLAMA_BASE_URL"] = prev_env
 
 TEST_DATABASE_URL = (
     os.environ.get("TEST_DATABASE_URL", "").strip()

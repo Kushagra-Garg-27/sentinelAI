@@ -23,6 +23,7 @@ from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
 from sentinel.agents.voice_intelligence import analyze_voice_with_meta
 from sentinel.orchestration.state import SentinelState
 from sentinel.services.llm import (
+    get_last_llm_call_trace,
     get_last_llm_failure_reason,
     get_last_llm_metrics,
     get_last_llm_prompt_truncated,
@@ -44,6 +45,9 @@ async def voice_analysis_node(
     errors = list(state.get("errors") or [])
     try:
         new_transcript, voice_signals, voice_status = await analyze_voice_with_meta(case)
+        voice_trace = get_last_llm_call_trace()
+        if voice_trace is not None:
+            voice_status["llm_trace"] = voice_trace
         if new_transcript and not case.transcript:
             case.transcript = new_transcript
     except Exception as exc:
@@ -165,6 +169,9 @@ async def fraud_analysis_node(
             mod_status["used_chars"] = typology_info.get("used_chars")
         if typology_info.get("llm_metrics") is not None:
             mod_status["llm"] = typology_info["llm_metrics"]
+        fraud_trace = get_last_llm_call_trace()
+        if fraud_trace is not None:
+            mod_status["llm_trace"] = fraud_trace
     except Exception as exc:
         logger.error("[LangGraph] Fraud node error: %s", exc)
         typology_info, fraud_signals = {}, []
@@ -299,6 +306,9 @@ async def threat_fusion_node(
         fusion_llm_meta = get_last_llm_metrics()
         if fusion_llm_meta is not None:
             mod_status["llm"] = fusion_llm_meta
+        fusion_trace = get_last_llm_call_trace()
+        if fusion_trace is not None:
+            mod_status["llm_trace"] = fusion_trace
     except Exception as exc:
         logger.error("[LangGraph] Threat fusion node error: %s", exc)
         risk_score, priority_tier, explanation = 50, "MEDIUM", f"Analysis partial: {exc}"

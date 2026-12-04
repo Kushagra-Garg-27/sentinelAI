@@ -41,6 +41,10 @@ _last_llm_metrics: contextvars.ContextVar[dict[str, Any] | None] = contextvars.C
     "_last_llm_metrics",
     default=None,
 )
+_last_llm_call_trace: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "_last_llm_call_trace",
+    default=None,
+)
 _llm_semaphores: weakref.WeakKeyDictionary[
     asyncio.AbstractEventLoop, tuple[int, asyncio.Semaphore]
 ] = weakref.WeakKeyDictionary()
@@ -61,11 +65,17 @@ def get_last_llm_metrics() -> dict[str, Any] | None:
     return _last_llm_metrics.get()
 
 
+def get_last_llm_call_trace() -> dict[str, Any] | None:
+    """Return attempt/retry/truncation trace recorded by the most recent Ollama call."""
+    return _last_llm_call_trace.get()
+
+
 def clear_last_llm_failure_reason() -> None:
     """Reset the context-local LLM failure reason, prompt truncation flag, and telemetry."""
     _last_llm_failure_reason.set(None)
     _last_llm_prompt_truncated.set(False)
     _last_llm_metrics.set(None)
+    _last_llm_call_trace.set(None)
 
 
 TRUNCATION_MARKER = "[…truncated…]"
@@ -352,14 +362,22 @@ async def generate_completion(
                 )
                 else None
             )
+            done_reason = str(data.get("done_reason") or "").strip().lower()
             _last_llm_metrics.set({
                 "eval_count": eval_count_val,
                 "prompt_eval_count": prompt_eval_val,
                 "eval_duration_ms": eval_duration_ms,
                 "tokens_per_second": tokens_per_second,
             })
+            trace_dict = {
+                "attempts": attempt + 1,
+                "first_try_valid": False,
+                "retried": attempt > 0,
+                "output_truncated": done_reason == "length",
+                "prompt_truncated": bool(_last_llm_prompt_truncated.get()),
+            }
+            _last_llm_call_trace.set(trace_dict)
 
-            done_reason = str(data.get("done_reason") or "").strip().lower()
             if done_reason == "length":
                 logger.warning("Ollama generation hit num_predict budget (done_reason='length'); falling back without retry.")
                 _last_llm_failure_reason.set("llm_output_truncated")
@@ -367,13 +385,19 @@ async def generate_completion(
 
             raw_response = strip_think_tags(str(data.get("response", "")))
             if not require_json:
+                trace_dict["first_try_valid"] = attempt == 0
+                _last_llm_call_trace.set(trace_dict)
                 return raw_response
 
             try:
                 parsed = _extract_json_dict(raw_response)
                 if schema_model is not None:
                     validated = schema_model.model_validate(parsed)
+                    trace_dict["first_try_valid"] = attempt == 0
+                    _last_llm_call_trace.set(trace_dict)
                     return validated.model_dump()
+                trace_dict["first_try_valid"] = attempt == 0
+                _last_llm_call_trace.set(trace_dict)
                 return parsed
             except (json.JSONDecodeError, ValidationError, ValueError) as exc:
                 logger.warning(

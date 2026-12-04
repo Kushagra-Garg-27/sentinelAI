@@ -14,7 +14,10 @@ import argparse
 import asyncio
 import json
 import math
+import os
+import platform
 import random
+import subprocess
 import time
 import uuid
 from collections import Counter, defaultdict
@@ -37,6 +40,7 @@ from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
 from sentinel.services.analysis_service import analyze_case
 from sentinel.services.dataset_loader import read_batch_cases
+from sentinel.services.llm import generate_completion, reset_ollama_status_cache
 
 ALL_BATCHES = list(range(1, 13))
 
@@ -261,6 +265,38 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
             grounding = meta.get("explanation_grounding") or {}
             contribs = get_signal_contributions(sigs)
             top_contrib = contribs[0] if contribs else None
+            modules_meta = meta.get("modules") or {}
+            stage_timings = meta.get("stage_timings_ms") or {}
+            llm_calls: list[dict[str, Any]] = []
+            for mod_name in ("voice_intelligence", "fraud_intelligence", "threat_fusion"):
+                m_info = modules_meta.get(mod_name)
+                if not isinstance(m_info, dict):
+                    continue
+                llm_info = m_info.get("llm")
+                trace_info = m_info.get("llm_trace")
+                mod_status = m_info.get("status")
+                mod_reason = m_info.get("reason")
+                if llm_info is not None or trace_info is not None or mod_status == "degraded":
+                    llm_dict = llm_info if isinstance(llm_info, dict) else {}
+                    trace_dict = trace_info if isinstance(trace_info, dict) else {}
+                    llm_calls.append({
+                        "module": mod_name,
+                        "status": mod_status,
+                        "reason": mod_reason,
+                        "fallback_used": mod_status != "ok",
+                        "attempts": int(trace_dict.get("attempts", 0)),
+                        "first_try_valid": bool(trace_dict.get("first_try_valid", False)) and mod_status == "ok",
+                        "retried": bool(trace_dict.get("retried", False)),
+                        "truncated": bool(
+                            m_info.get("input_truncated")
+                            or trace_dict.get("output_truncated")
+                            or trace_dict.get("prompt_truncated")
+                            or mod_reason == "llm_output_truncated"
+                        ),
+                        "tokens_per_second": llm_dict.get("tokens_per_second"),
+                        "eval_count": llm_dict.get("eval_count"),
+                        "eval_duration_ms": llm_dict.get("eval_duration_ms"),
+                    })
 
             records.append(
                 {
@@ -288,6 +324,17 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
                     ),
                     "top_signal_not_named": bool(grounding.get("top_signal_not_named", False)),
                     "elapsed_seconds": round(elapsed_s, 6),
+                    "module_timings_ms": {
+                        k: float(stage_timings.get(k, 0.0))
+                        for k in (
+                            "voice_intelligence",
+                            "entity_extraction",
+                            "fraud_intelligence",
+                            "graph_intelligence",
+                            "threat_fusion",
+                        )
+                    },
+                    "llm_calls": llm_calls,
                 }
             )
 
@@ -441,6 +488,32 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
     names_top_count = sum(1 for r in with_contribs if r.get("names_top_signal"))
     top_not_named_count = sum(1 for r in records if r.get("top_signal_not_named"))
     latencies = sorted(r["elapsed_seconds"] for r in records)
+    module_names = (
+        "voice_intelligence",
+        "entity_extraction",
+        "fraud_intelligence",
+        "graph_intelligence",
+        "threat_fusion",
+    )
+    module_p50_ms: dict[str, float] = {}
+    for m_name in module_names:
+        vals = sorted(
+            float((r.get("module_timings_ms") or {}).get(m_name, 0.0))
+            for r in records
+        )
+        module_p50_ms[m_name] = round(_percentile(vals, 0.50), 2) if vals else 0.0
+
+    all_llm_calls = [c for r in records for c in (r.get("llm_calls") or [])]
+    llm_call_n = len(all_llm_calls)
+    first_try_n = sum(1 for c in all_llm_calls if c.get("first_try_valid"))
+    retry_n = sum(1 for c in all_llm_calls if c.get("retried"))
+    fallback_n = sum(1 for c in all_llm_calls if c.get("fallback_used"))
+    truncated_n = sum(1 for c in all_llm_calls if c.get("truncated"))
+    tps_vals = sorted(
+        float(c["tokens_per_second"])
+        for c in all_llm_calls
+        if c.get("tokens_per_second") is not None
+    )
 
     return {
         "mode": mode,
@@ -483,11 +556,26 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "names_top_signal_rate": round(names_top_count / len(with_contribs), 4) if with_contribs else 0.0,
             "top_signal_not_named_count": top_not_named_count,
         },
+        "llm_telemetry": {
+            "calls_total": llm_call_n,
+            "first_try_valid_count": first_try_n,
+            "first_try_valid_rate": round(first_try_n / llm_call_n, 4) if llm_call_n else 0.0,
+            "retry_count": retry_n,
+            "retry_rate": round(retry_n / llm_call_n, 4) if llm_call_n else 0.0,
+            "fallback_count": fallback_n,
+            "fallback_rate": round(fallback_n / llm_call_n, 4) if llm_call_n else 0.0,
+            "truncated_count": truncated_n,
+            "truncated_rate": round(truncated_n / llm_call_n, 4) if llm_call_n else 0.0,
+            "tokens_per_second_median": round(_percentile(tps_vals, 0.50), 2) if tps_vals else 0.0,
+            "tokens_per_second_mean": round(sum(tps_vals) / len(tps_vals), 2) if tps_vals else 0.0,
+        },
         "latency_seconds": {
             "p50": round(_percentile(latencies, 0.50), 4),
             "p95": round(_percentile(latencies, 0.95), 4),
+            "max": round(max(latencies), 4) if latencies else 0.0,
             "total": round(sum(latencies), 2),
         },
+        "module_p50_ms": module_p50_ms,
     }
 
 
@@ -606,10 +694,134 @@ def _render_markdown(metrics: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _run_cmd_text(cmd: list[str], timeout_s: int = 10, default: str = "unavailable") -> str:
+    try:
+        return subprocess.check_output(cmd, text=True, timeout=timeout_s).strip()
+    except (subprocess.SubprocessError, OSError):
+        return default
+
+
+def _capture_hardware_info() -> dict[str, Any]:
+    """Inspect local CPU, logical threads, OS, and Ollama version/ps status."""
+    ollama_ver = _run_cmd_text(["ollama", "--version"], timeout_s=5, default="unknown")
+    ollama_ps = _run_cmd_text(["ollama", "ps"], timeout_s=5, default="unavailable")
+    cpu_name = platform.processor() or "unknown"
+    ram_gb = "unknown"
+    gpu_name = "unknown"
+    if platform.system() == "Windows":
+        ps_cmd = (
+            "$c=(Get-CimInstance Win32_Processor | Select-Object -First 1); "
+            "$m=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; "
+            "$g=(Get-CimInstance Win32_VideoController | Select-Object -First 1).Name; "
+            "Write-Output \"$($c.Name)|$($c.NumberOfCores)|$($c.NumberOfLogicalProcessors)|$([math]::Round($m/1GB,2))GB|$g\""
+        )
+        out = _run_cmd_text(["powershell", "-NoProfile", "-Command", ps_cmd], timeout_s=10, default="")
+        parts = out.split("|")
+        if len(parts) == 5:
+            cpu_name = f"{parts[0].strip()} ({parts[1]} cores / {parts[2]} threads)"
+            ram_gb = parts[3].strip()
+            gpu_name = parts[4].strip()
+    return {
+        "cpu": cpu_name,
+        "logical_cpus": os.cpu_count(),
+        "ram": ram_gb,
+        "gpu": gpu_name,
+        "os": f"{platform.system()} {platform.release()}",
+        "ollama_version": ollama_ver,
+        "ollama_ps": ollama_ps,
+    }
+
+
+def _select_stratified_sample(
+    all_by_batch: dict[int, list[dict[str, Any]]],
+    batches: list[int],
+    sample_n: int,
+    seed: int,
+) -> dict[int, list[dict[str, Any]]]:
+    """Select deterministic stratified sample evenly distributed across batches."""
+    rng = random.Random(seed)
+    selected_by_batch: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    if not batches:
+        return selected_by_batch
+    per_batch, rem = divmod(sample_n, len(batches))
+    leftovers: list[tuple[int, dict[str, Any]]] = []
+    for b in sorted(batches):
+        pool = list(all_by_batch[b])
+        rng.shuffle(pool)
+        take = min(per_batch, len(pool))
+        selected_by_batch[b].extend(pool[:take])
+        for it in pool[take:]:
+            leftovers.append((b, it))
+    if rem > 0 and leftovers:
+        # Round-robin remainders across batches with remaining capacity
+        chosen_rem = rng.sample(leftovers, min(rem, len(leftovers)))
+        for b, it in chosen_rem:
+            selected_by_batch[b].append(it)
+    return selected_by_batch
+
+
+def _render_latency_markdown(report: dict[str, Any]) -> str:
+    """Render docs/eval/LATENCY.md strictly from measured run JSON (tables + hardware header)."""
+    hw = report["hardware"]
+    target_s = report["latency_target_seconds"]
+    lines = [
+        "# SentinelAI Live LLM Latency & Quality Benchmark",
+        "",
+        f"Generated: `{report['generated_at']}` | Sample Size: `{report['sample_size']}` (`seed={report['seed']}`, batches `{','.join(str(b) for b in report['batches'])}`)",
+        "",
+        "> **Scope Note**: Results apply to this machine only (`sentinelai_dataset/` synthetic cases).",
+        "",
+        "## Hardware & Runtime Environment",
+        "",
+        "| Property | Value |",
+        "|---|---|",
+        f"| CPU | {hw['cpu']} |",
+        f"| RAM | {hw['ram']} |",
+        f"| GPU / Display | {hw['gpu']} |",
+        f"| OS | {hw['os']} |",
+        f"| Ollama Version | `{hw['ollama_version']}` |",
+        f"| Target Pass Rule | `p95 <= {target_s}s` AND `first_try_valid >= 95.00%` |",
+        "",
+        "## Model Latency, Reliability & Quality Comparison",
+        "",
+        "| Config / Model | p50 (s) | p95 (s) | Max (s) | Voice p50 (ms) | Fraud p50 (ms) | Fusion p50 (ms) | Tok/s (med) | 1st-Try Valid | Retry | Fallback | Truncated | Grounding | Top Not Named | Typology Acc | Auth P / R | Urg P / R | Result |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|",
+    ]
+    for row in report["rows"]:
+        lt = row.get("llm_telemetry") or {}
+        lat = row["latency_seconds"]
+        mp = row.get("module_p50_ms") or {}
+        rel = row["reliability"]
+        typ = row["typology"]
+        vs = row["voice_signals"]
+        au = vs["authority_impersonation"]
+        ur = vs["urgency_fear"]
+        au_pr = f"{au['precision']:.1%} / {au['recall']:.1%}" if au["precision"] is not None and au["recall"] is not None else "n/a"
+        ur_pr = f"{ur['precision']:.1%} / {ur['recall']:.1%}" if ur["precision"] is not None and ur["recall"] is not None else "n/a"
+        typ_s = f"{typ['accuracy']:.2%} (n={typ['n']})" if typ["accuracy"] is not None else "n/a"
+        if row["mode"] == "heuristic":
+            tok_s = ftv_s = ret_s = fb_s = tr_s = res_s = "—"
+        else:
+            tok_s = str(lt.get("tokens_per_second_median", 0.0))
+            ftv_s = f"{lt.get('first_try_valid_rate', 0.0):.2%}"
+            ret_s = f"{lt.get('retry_rate', 0.0):.2%}"
+            fb_s = f"{lt.get('fallback_rate', 0.0):.2%}"
+            tr_s = f"{lt.get('truncated_rate', 0.0):.2%}"
+            res_s = "**PASS**" if row.get("pass_latency_target") else "**FAIL**"
+        lines.append(
+            f"| `{row['label']}` | {lat['p50']} | {lat['p95']} | {lat['max']} | "
+            f"{mp.get('voice_intelligence', 0.0)} | {mp.get('fraud_intelligence', 0.0)} | {mp.get('threat_fusion', 0.0)} | "
+            f"{tok_s} | {ftv_s} | {ret_s} | {fb_s} | {tr_s} | "
+            f"{rel['explanation_grounding_pass_rate']:.2%} | {rel['top_signal_not_named_count']} | "
+            f"{typ_s} | {au_pr} | {ur_pr} | {res_s} |"
+        )
+    lines.append("")
+    lines.extend(["## `ollama ps` Snapshot", "", "```text", *(row.get("ollama_ps_after", hw["ollama_ps"]) for row in report["rows"] if row["mode"] != "heuristic"), "```"])
+    return "\n".join(lines) + "\n"
+
+
 async def run_evaluation(args: argparse.Namespace) -> None:
     settings = get_settings()
-    settings.llm_enabled = args.mode == "llm"
-
     batches = _parse_batches(args.batches)
     all_by_batch: dict[int, list[dict[str, Any]]] = {
         b: read_batch_cases(b, transcript_preference=args.transcript_field)
@@ -617,14 +829,7 @@ async def run_evaluation(args: argparse.Namespace) -> None:
     }
 
     if args.sample is not None:
-        flat: list[tuple[int, dict[str, Any]]] = [
-            (b, it) for b in batches for it in all_by_batch[b]
-        ]
-        rng = random.Random(args.seed)
-        sampled = rng.sample(flat, min(args.sample, len(flat)))
-        selected_by_batch: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for b, it in sampled:
-            selected_by_batch[b].append(it)
+        selected_by_batch = _select_stratified_sample(all_by_batch, batches, args.sample, args.seed)
     else:
         selected_by_batch = all_by_batch
 
@@ -633,33 +838,105 @@ async def run_evaluation(args: argparse.Namespace) -> None:
     for k, cnt in gt_coverage.items():
         print(f"  {k}: {cnt}/{total_selected}")
 
-    all_records: list[dict[str, Any]] = []
-    for b in sorted(selected_by_batch.keys()):
-        recs = await _run_batch(b, selected_by_batch[b])
-        all_records.extend(recs)
-        print(f"Evaluated batch {b}: {len(recs)} cases")
-
-    metrics = _compute_metrics(all_records, gt_coverage, args.mode)
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         repo_root = Path(__file__).resolve().parent.parent.parent.parent
         out_dir = repo_root / out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
-
     date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
-    json_path = out_dir / f"pipeline_{args.mode}_{date_tag}.json"
-    json_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    md_path = out_dir / "EVALUATION.md"
-    md_path.write_text(_render_markdown(metrics), encoding="utf-8")
+    if args.mode == "heuristic":
+        settings.llm_enabled = False
+        all_records: list[dict[str, Any]] = []
+        for b in sorted(selected_by_batch.keys()):
+            recs = await _run_batch(b, selected_by_batch[b])
+            all_records.extend(recs)
+            print(f"Evaluated batch {b}: {len(recs)} cases")
+        metrics = _compute_metrics(all_records, gt_coverage, "heuristic")
+        json_path = out_dir / f"pipeline_heuristic_{date_tag}.json"
+        json_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+        md_path = out_dir / "EVALUATION.md"
+        md_path.write_text(_render_markdown(metrics), encoding="utf-8")
+        print(f"Saved JSON metrics: {json_path}")
+        print(f"Saved markdown report: {md_path}")
+        return
 
-    print(f"Saved JSON metrics: {json_path}")
-    print(f"Saved markdown report: {md_path}")
+    # Live LLM mode benchmark (with matched heuristic baseline on identical sample)
+    models = [m.strip() for m in (args.models or settings.llm_model_name).split(",") if m.strip()]
+    prev_model = settings.llm_model_name
+    prev_disable_thinking = settings.llm_disable_thinking
+    prev_enabled = settings.llm_enabled
+    rows: list[dict[str, Any]] = []
+
+    try:
+        # Heuristic baseline on exact same sample
+        settings.llm_enabled = False
+        h_records: list[dict[str, Any]] = []
+        for b in sorted(selected_by_batch.keys()):
+            h_records.extend(await _run_batch(b, selected_by_batch[b]))
+        h_metrics = _compute_metrics(h_records, gt_coverage, "heuristic")
+        h_metrics["label"] = "heuristic (matched sample)"
+        rows.append(h_metrics)
+
+        for model_tag in models:
+            settings.llm_enabled = True
+            settings.llm_model_name = model_tag
+            settings.llm_disable_thinking = model_tag.strip().lower().startswith("qwen3")
+            reset_ollama_status_cache()
+            # 1 discarded warm-up call per model
+            await generate_completion(
+                prompt='Respond with valid JSON: {"ok": true}',
+                require_json=True,
+                num_predict=16,
+            )
+            m_records: list[dict[str, Any]] = []
+            for b in sorted(selected_by_batch.keys()):
+                recs = await _run_batch(b, selected_by_batch[b])
+                m_records.extend(recs)
+                print(f"[{model_tag}] Evaluated batch {b}: {len(recs)} cases")
+
+            m_metrics = _compute_metrics(m_records, gt_coverage, "llm")
+            m_metrics["label"] = model_tag
+            m_metrics["model"] = model_tag
+            lt = m_metrics["llm_telemetry"]
+            lat = m_metrics["latency_seconds"]
+            target_s = getattr(settings, "latency_target_seconds", 90)
+            m_metrics["pass_latency_target"] = (
+                lat["p95"] <= target_s and lt["first_try_valid_rate"] >= 0.95
+            )
+            m_metrics["ollama_ps_after"] = await asyncio.to_thread(
+                _run_cmd_text, ["ollama", "ps"], 5, "unavailable"
+            )
+            rows.append(m_metrics)
+    finally:
+        settings.llm_enabled = prev_enabled
+        settings.llm_model_name = prev_model
+        settings.llm_disable_thinking = prev_disable_thinking
+        reset_ollama_status_cache()
+
+    hw = await asyncio.to_thread(_capture_hardware_info)
+    report = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
+        "sample_size": total_selected,
+        "seed": args.seed,
+        "batches": batches,
+        "latency_target_seconds": getattr(settings, "latency_target_seconds", 90),
+        "hardware": hw,
+        "rows": rows,
+    }
+    json_path = out_dir / f"pipeline_llm_n{total_selected}_{date_tag}.json"
+    json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if not args.skip_latency_md:
+        lat_md = out_dir / "LATENCY.md"
+        lat_md.write_text(_render_latency_markdown(report), encoding="utf-8")
+        print(f"Saved latency markdown: {lat_md}")
+    print(f"Saved LLM JSON metrics: {json_path}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate SentinelAI pipeline against synthetic dataset.")
     parser.add_argument("--mode", choices=["heuristic", "llm"], default="heuristic")
+    parser.add_argument("--models", default=None, help="Comma-separated Ollama model tags for --mode llm")
     parser.add_argument("--batches", default="all", help="'all' or comma-separated batch numbers")
     parser.add_argument("--sample", type=int, default=None, help="Optional sample size N")
     parser.add_argument("--seed", type=int, default=42)
@@ -670,6 +947,7 @@ def main() -> None:
         help="Eval-only transcript candidate preference",
     )
     parser.add_argument("--out", default="docs/eval/")
+    parser.add_argument("--skip-latency-md", action="store_true")
     args = parser.parse_args()
     asyncio.run(run_evaluation(args))
 

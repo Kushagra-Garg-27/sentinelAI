@@ -87,6 +87,7 @@ class Settings(BaseSettings):
     llm_num_predict_typology: int = 200
     llm_num_predict_fusion: int = 400
     llm_max_concurrency: int = 1
+    latency_target_seconds: int = 90
     recovery_batch_limit: int = 50
 
     # ── Whisper (ASR) ─────────────────────────────────────

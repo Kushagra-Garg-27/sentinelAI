@@ -1,0 +1,1656 @@
+{
+  "generated_at": "2026-12-04 14:30:45Z",
+  "sample_size": 15,
+  "seed": 42,
+  "batches": [
+    3,
+    5,
+    6,
+    9,
+    11
+  ],
+  "latency_target_seconds": 90,
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5625U with Radeon Graphics (6 cores / 12 threads)",
+    "logical_cpus": 12,
+    "ram": "15.34GB",
+    "gpu": "AMD Radeon (TM) Graphics",
+    "os": "Windows 11",
+    "ollama_version": "ollama version is 0.40.21",
+    "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nqwen3:4b      359d7dd4bcda    3.2 GB    100% CPU     4096       llamacpp    29 minutes from now        \nqwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    About a minute from now"
+  },
+  "rows": [
+    {
+      "mode": "heuristic",
+      "generated_at": "2026-12-04 13:42:49Z",
+      "total_cases": 15,
+      "ground_truth_coverage": {
+        "ground_truth.classification_status": 12,
+        "ground_truth.signals": 12,
+        "ground_truth.is_fraud": 10,
+        "ground_truth.annotator_rationale": 9,
+        "ground_truth.typology": 9,
+        "ground_truth.epistemic_state": 6,
+        "ground_truth.counter_evidence": 5,
+        "ground_truth.entity_resolution": 4,
+        "ground_truth.surface_features": 4,
+        "ground_truth.behavioral_signals": 3,
+        "ground_truth.canonical_values": 3,
+        "ground_truth.claimed_typology": 3,
+        "ground_truth.evidence_sufficiency": 3,
+        "ground_truth.label": 3,
+        "ground_truth.label_confidence": 3,
+        "ground_truth.primary_typology": 3,
+        "ground_truth.rationale": 3,
+        "ground_truth.speaker_attribution": 3,
+        "ground_truth.evidence_conflicts": 1,
+        "ground_truth.qualitative_severity": 1,
+        "ground_truth.typology_confidence": 1
+      },
+      "typology": {
+        "n": 15,
+        "accuracy": 0.6,
+        "classes": [
+          "customs_courier_scam",
+          "digital_arrest",
+          "investment_sebi_fraud",
+          "job_fraud",
+          "legitimate",
+          "other_fraud"
+        ],
+        "per_class": {
+          "customs_courier_scam": {
+            "support": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "digital_arrest": {
+            "support": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "investment_sebi_fraud": {
+            "support": 2,
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "precision": null,
+            "recall": 0.0
+          },
+          "job_fraud": {
+            "support": 1,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": null,
+            "recall": 0.0
+          },
+          "legitimate": {
+            "support": 3,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "precision": null,
+            "recall": 0.0
+          },
+          "other_fraud": {
+            "support": 5,
+            "tp": 5,
+            "fp": 6,
+            "fn": 0,
+            "precision": 0.4545,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": {
+          "customs_courier_scam": {
+            "customs_courier_scam": 1,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "digital_arrest": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 3,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "investment_sebi_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 2
+          },
+          "job_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 1
+          },
+          "legitimate": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 3
+          },
+          "other_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 5
+          }
+        }
+      },
+      "voice_signals": {
+        "authority_impersonation": {
+          "n": 15,
+          "tp": 2,
+          "fp": 4,
+          "fn": 0,
+          "tn": 9,
+          "precision": 0.3333,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 15,
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "tn": 9,
+          "precision": 0.3333,
+          "recall": 0.25
+        }
+      },
+      "voice_signals_by_batch": {
+        "3": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 3,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 1,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired_n": 1
+        },
+        "5": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 2,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 2,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired_n": 1
+        },
+        "6": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 1.0,
+              "recall": 0.5
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired_n": 1
+        },
+        "9": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        },
+        "11": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 3,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        }
+      },
+      "fraud_vs_legit": {
+        "n": 10,
+        "fraud_n": 5,
+        "legit_n": 5,
+        "score_summary_by_label": {
+          "fraud": {
+            "n": 5,
+            "min": 0,
+            "p25": 0.0,
+            "median": 0.0,
+            "p75": 48.0,
+            "max": 67
+          },
+          "legitimate": {
+            "n": 5,
+            "min": 0,
+            "p25": 0.0,
+            "median": 0.0,
+            "p75": 24.0,
+            "max": 44
+          }
+        },
+        "tier_distribution_by_label": {
+          "fraud": {
+            "MEDIUM": 2,
+            "LOW": 3
+          },
+          "legitimate": {
+            "LOW": 5
+          }
+        },
+        "current_rates_75_45": {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        }
+      },
+      "threshold_sweep": [
+        {
+          "high_threshold": 70,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.8,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.8,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.0,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.8,
+          "fraud_to_high_rate": 0.0
+        }
+      ],
+      "reliability": {
+        "degraded_count": 15,
+        "degraded_rate": 1.0,
+        "partial_analysis_count": 0,
+        "partial_analysis_rate": 0.0,
+        "explanation_grounding_pass_count": 15,
+        "explanation_grounding_pass_rate": 1.0,
+        "names_a_signal_n": 15,
+        "names_a_signal_count": 7,
+        "names_a_signal_rate": 0.4667,
+        "contributing_signals_n": 7,
+        "names_top_signal_count": 7,
+        "names_top_signal_rate": 1.0,
+        "top_signal_not_named_count": 0
+      },
+      "llm_telemetry": {
+        "calls_total": 45,
+        "first_try_valid_count": 0,
+        "first_try_valid_rate": 0.0,
+        "retry_count": 0,
+        "retry_rate": 0.0,
+        "fallback_count": 45,
+        "fallback_rate": 1.0,
+        "truncated_count": 0,
+        "truncated_rate": 0.0,
+        "tokens_per_second_median": 0.0,
+        "tokens_per_second_mean": 0.0
+      },
+      "latency_seconds": {
+        "p50": 0.016,
+        "p95": 0.0262,
+        "max": 0.0264,
+        "total": 0.27
+      },
+      "module_p50_ms": {
+        "voice_intelligence": 0.8,
+        "entity_extraction": 2.65,
+        "fraud_intelligence": 1.94,
+        "graph_intelligence": 1.2,
+        "threat_fusion": 0.45
+      },
+      "label": "heuristic (matched sample)"
+    },
+    {
+      "mode": "llm",
+      "generated_at": "2026-12-04 14:02:18Z",
+      "total_cases": 15,
+      "ground_truth_coverage": {
+        "ground_truth.classification_status": 12,
+        "ground_truth.signals": 12,
+        "ground_truth.is_fraud": 10,
+        "ground_truth.annotator_rationale": 9,
+        "ground_truth.typology": 9,
+        "ground_truth.epistemic_state": 6,
+        "ground_truth.counter_evidence": 5,
+        "ground_truth.entity_resolution": 4,
+        "ground_truth.surface_features": 4,
+        "ground_truth.behavioral_signals": 3,
+        "ground_truth.canonical_values": 3,
+        "ground_truth.claimed_typology": 3,
+        "ground_truth.evidence_sufficiency": 3,
+        "ground_truth.label": 3,
+        "ground_truth.label_confidence": 3,
+        "ground_truth.primary_typology": 3,
+        "ground_truth.rationale": 3,
+        "ground_truth.speaker_attribution": 3,
+        "ground_truth.evidence_conflicts": 1,
+        "ground_truth.qualitative_severity": 1,
+        "ground_truth.typology_confidence": 1
+      },
+      "typology": {
+        "n": 15,
+        "accuracy": 0.6667,
+        "classes": [
+          "customs_courier_scam",
+          "digital_arrest",
+          "investment_sebi_fraud",
+          "job_fraud",
+          "legitimate",
+          "lottery_scam",
+          "other_fraud"
+        ],
+        "per_class": {
+          "customs_courier_scam": {
+            "support": 1,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "digital_arrest": {
+            "support": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "investment_sebi_fraud": {
+            "support": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "job_fraud": {
+            "support": 1,
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.3333,
+            "recall": 1.0
+          },
+          "legitimate": {
+            "support": 3,
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0
+          },
+          "lottery_scam": {
+            "support": 0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null
+          },
+          "other_fraud": {
+            "support": 5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "precision": null,
+            "recall": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "customs_courier_scam": {
+            "customs_courier_scam": 1,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "digital_arrest": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 3,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "investment_sebi_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 2,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "job_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 1,
+            "legitimate": 0,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "legitimate": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 3,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "lottery_scam": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "lottery_scam": 0,
+            "other_fraud": 0
+          },
+          "other_fraud": {
+            "customs_courier_scam": 1,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 2,
+            "legitimate": 1,
+            "lottery_scam": 1,
+            "other_fraud": 0
+          }
+        }
+      },
+      "voice_signals": {
+        "authority_impersonation": {
+          "n": 15,
+          "tp": 2,
+          "fp": 4,
+          "fn": 0,
+          "tn": 9,
+          "precision": 0.3333,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 15,
+          "tp": 2,
+          "fp": 8,
+          "fn": 2,
+          "tn": 3,
+          "precision": 0.2,
+          "recall": 0.5
+        }
+      },
+      "voice_signals_by_batch": {
+        "3": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 3,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 1,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired_n": 1
+        },
+        "5": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 2,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 2,
+              "fn": 1,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired_n": 1
+        },
+        "6": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 1.0,
+              "recall": 0.5
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired_n": 1
+        },
+        "9": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.3333,
+              "recall": 1.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        },
+        "11": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 3,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        }
+      },
+      "fraud_vs_legit": {
+        "n": 10,
+        "fraud_n": 5,
+        "legit_n": 5,
+        "score_summary_by_label": {
+          "fraud": {
+            "n": 5,
+            "min": 42,
+            "p25": 44.0,
+            "median": 49.0,
+            "p75": 59.0,
+            "max": 77
+          },
+          "legitimate": {
+            "n": 5,
+            "min": 0,
+            "p25": 0.0,
+            "median": 0.0,
+            "p75": 0.0,
+            "max": 72
+          }
+        },
+        "tier_distribution_by_label": {
+          "fraud": {
+            "MEDIUM": 2,
+            "LOW": 2,
+            "HIGH": 1
+          },
+          "legitimate": {
+            "LOW": 4,
+            "MEDIUM": 1
+          }
+        },
+        "current_rates_75_45": {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.2
+        }
+      },
+      "threshold_sweep": [
+        {
+          "high_threshold": 70,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.0,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.0,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.2
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.0,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.6,
+          "fraud_to_high_rate": 0.0
+        }
+      ],
+      "reliability": {
+        "degraded_count": 13,
+        "degraded_rate": 0.8667,
+        "partial_analysis_count": 0,
+        "partial_analysis_rate": 0.0,
+        "explanation_grounding_pass_count": 15,
+        "explanation_grounding_pass_rate": 1.0,
+        "names_a_signal_n": 15,
+        "names_a_signal_count": 15,
+        "names_a_signal_rate": 1.0,
+        "contributing_signals_n": 14,
+        "names_top_signal_count": 14,
+        "names_top_signal_rate": 1.0,
+        "top_signal_not_named_count": 0
+      },
+      "llm_telemetry": {
+        "calls_total": 45,
+        "first_try_valid_count": 32,
+        "first_try_valid_rate": 0.7111,
+        "retry_count": 0,
+        "retry_rate": 0.0,
+        "fallback_count": 13,
+        "fallback_rate": 0.2889,
+        "truncated_count": 13,
+        "truncated_rate": 0.2889,
+        "tokens_per_second_median": 9.73,
+        "tokens_per_second_mean": 9.31
+      },
+      "latency_seconds": {
+        "p50": 76.7163,
+        "p95": 106.782,
+        "max": 113.1301,
+        "total": 1166.92
+      },
+      "module_p50_ms": {
+        "voice_intelligence": 11254.82,
+        "entity_extraction": 3.85,
+        "fraud_intelligence": 12164.56,
+        "graph_intelligence": 1.89,
+        "threat_fusion": 49887.42
+      },
+      "label": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "pass_latency_target": false,
+      "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL               \nqwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    29 minutes from now"
+    },
+    {
+      "mode": "llm",
+      "generated_at": "2026-12-04 14:30:43Z",
+      "total_cases": 15,
+      "ground_truth_coverage": {
+        "ground_truth.classification_status": 12,
+        "ground_truth.signals": 12,
+        "ground_truth.is_fraud": 10,
+        "ground_truth.annotator_rationale": 9,
+        "ground_truth.typology": 9,
+        "ground_truth.epistemic_state": 6,
+        "ground_truth.counter_evidence": 5,
+        "ground_truth.entity_resolution": 4,
+        "ground_truth.surface_features": 4,
+        "ground_truth.behavioral_signals": 3,
+        "ground_truth.canonical_values": 3,
+        "ground_truth.claimed_typology": 3,
+        "ground_truth.evidence_sufficiency": 3,
+        "ground_truth.label": 3,
+        "ground_truth.label_confidence": 3,
+        "ground_truth.primary_typology": 3,
+        "ground_truth.rationale": 3,
+        "ground_truth.speaker_attribution": 3,
+        "ground_truth.evidence_conflicts": 1,
+        "ground_truth.qualitative_severity": 1,
+        "ground_truth.typology_confidence": 1
+      },
+      "typology": {
+        "n": 15,
+        "accuracy": 0.8667,
+        "classes": [
+          "customs_courier_scam",
+          "digital_arrest",
+          "investment_sebi_fraud",
+          "job_fraud",
+          "legitimate",
+          "other_fraud"
+        ],
+        "per_class": {
+          "customs_courier_scam": {
+            "support": 1,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "digital_arrest": {
+            "support": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "investment_sebi_fraud": {
+            "support": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "job_fraud": {
+            "support": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "legitimate": {
+            "support": 3,
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0
+          },
+          "other_fraud": {
+            "support": 5,
+            "tp": 3,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.6
+          }
+        },
+        "confusion_matrix": {
+          "customs_courier_scam": {
+            "customs_courier_scam": 1,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "digital_arrest": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 3,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "investment_sebi_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 2,
+            "job_fraud": 0,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "job_fraud": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 1,
+            "legitimate": 0,
+            "other_fraud": 0
+          },
+          "legitimate": {
+            "customs_courier_scam": 0,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 3,
+            "other_fraud": 0
+          },
+          "other_fraud": {
+            "customs_courier_scam": 1,
+            "digital_arrest": 0,
+            "investment_sebi_fraud": 0,
+            "job_fraud": 0,
+            "legitimate": 1,
+            "other_fraud": 3
+          }
+        }
+      },
+      "voice_signals": {
+        "authority_impersonation": {
+          "n": 15,
+          "tp": 2,
+          "fp": 10,
+          "fn": 0,
+          "tn": 3,
+          "precision": 0.1667,
+          "recall": 1.0
+        },
+        "urgency_fear": {
+          "n": 15,
+          "tp": 2,
+          "fp": 6,
+          "fn": 2,
+          "tn": 5,
+          "precision": 0.25,
+          "recall": 0.5
+        }
+      },
+      "voice_signals_by_batch": {
+        "3": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 2,
+              "fn": 0,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 2,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 1,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired_n": 1
+        },
+        "5": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 2,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 2,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          },
+          "paired_n": 1
+        },
+        "6": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 2,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.6667,
+              "recall": 1.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "urgency_fear": {
+              "n": 1,
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            }
+          },
+          "paired_n": 1
+        },
+        "9": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 3,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 2,
+              "fn": 1,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        },
+        "11": {
+          "all": {
+            "authority_impersonation": {
+              "n": 3,
+              "tp": 0,
+              "fp": 3,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.0,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 3,
+              "tp": 0,
+              "fp": 2,
+              "fn": 0,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": null
+            }
+          },
+          "paired": {
+            "authority_impersonation": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            },
+            "urgency_fear": {
+              "n": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 0,
+              "precision": null,
+              "recall": null
+            }
+          },
+          "paired_n": 0
+        }
+      },
+      "fraud_vs_legit": {
+        "n": 10,
+        "fraud_n": 5,
+        "legit_n": 5,
+        "score_summary_by_label": {
+          "fraud": {
+            "n": 5,
+            "min": 0,
+            "p25": 34.0,
+            "median": 57.0,
+            "p75": 74.0,
+            "max": 74
+          },
+          "legitimate": {
+            "n": 5,
+            "min": 0,
+            "p25": 0.0,
+            "median": 0.0,
+            "p75": 0.0,
+            "max": 74
+          }
+        },
+        "tier_distribution_by_label": {
+          "fraud": {
+            "MEDIUM": 3,
+            "LOW": 2
+          },
+          "legitimate": {
+            "LOW": 4,
+            "MEDIUM": 1
+          }
+        },
+        "current_rates_75_45": {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        }
+      },
+      "threshold_sweep": [
+        {
+          "high_threshold": 70,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.4
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.4
+        },
+        {
+          "high_threshold": 70,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.2,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.4
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 75,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 40,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 45,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        },
+        {
+          "high_threshold": 80,
+          "medium_threshold": 50,
+          "legit_to_medium_plus_rate": 0.2,
+          "legit_to_high_rate": 0.0,
+          "fraud_to_low_rate": 0.4,
+          "fraud_to_high_rate": 0.0
+        }
+      ],
+      "reliability": {
+        "degraded_count": 15,
+        "degraded_rate": 1.0,
+        "partial_analysis_count": 0,
+        "partial_analysis_rate": 0.0,
+        "explanation_grounding_pass_count": 15,
+        "explanation_grounding_pass_rate": 1.0,
+        "names_a_signal_n": 15,
+        "names_a_signal_count": 13,
+        "names_a_signal_rate": 0.8667,
+        "contributing_signals_n": 13,
+        "names_top_signal_count": 13,
+        "names_top_signal_rate": 1.0,
+        "top_signal_not_named_count": 0
+      },
+      "llm_telemetry": {
+        "calls_total": 45,
+        "first_try_valid_count": 29,
+        "first_try_valid_rate": 0.6444,
+        "retry_count": 0,
+        "retry_rate": 0.0,
+        "fallback_count": 16,
+        "fallback_rate": 0.3556,
+        "truncated_count": 15,
+        "truncated_rate": 0.3333,
+        "tokens_per_second_median": 7.2,
+        "tokens_per_second_mean": 6.95
+      },
+      "latency_seconds": {
+        "p50": 105.6297,
+        "p95": 141.76,
+        "max": 170.3386,
+        "total": 1694.81
+      },
+      "module_p50_ms": {
+        "voice_intelligence": 19463.83,
+        "entity_extraction": 4.74,
+        "fraud_intelligence": 16000.79,
+        "graph_intelligence": 2.87,
+        "threat_fusion": 72203.08
+      },
+      "label": "qwen3:4b",
+      "model": "qwen3:4b",
+      "pass_latency_target": false,
+      "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nqwen3:4b      359d7dd4bcda    3.2 GB    100% CPU     4096       llamacpp    29 minutes from now        \nqwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    About a minute from now"
+    }
+  ]
+}

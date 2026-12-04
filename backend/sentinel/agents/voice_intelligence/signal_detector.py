@@ -144,10 +144,7 @@ async def detect_voice_signals_with_source(text: str) -> tuple[list[dict[str, An
             logger.info("Detected %d voice signals (hybrid LLM + heuristic).", len(validated_signals))
             return validated_signals, "llm"
         if isinstance(raw_signals, list):
-            # Valid empty LLM output for benign text: still check heuristic fallback only if signals exist
-            fallback_signals = detect_voice_signals_fallback(text)
-            if fallback_signals:
-                return fallback_signals, "heuristic_fallback"
+            logger.info("Detected 0 voice signals (schema-valid LLM output).")
             return [], "llm"
 
     logger.info("Using deterministic linguistic heuristic fallback for voice signal detection.")

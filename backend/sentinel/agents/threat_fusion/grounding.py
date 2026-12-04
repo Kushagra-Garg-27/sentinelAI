@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from sentinel.agents.graph_intelligence.entity_extractor import (
+    UPI_REGEX,
     extract_entities_from_case,
     normalize_account,
     normalize_phone,
@@ -24,10 +25,8 @@ from sentinel.agents.threat_fusion.scorer import (
 _PHONE_RE = re.compile(
     r"(?<![A-Za-z0-9*])(?:\+?91[\s\-]?|0[\s\-]?)?([6-9]\d{9})(?![A-Za-z0-9*])"
 )
-# UPI-like: local@handle (must end in alphanumeric so trailing sentence period isn't captured)
-_UPI_RE = re.compile(
-    r"(?<![A-Za-z0-9*])([a-zA-Z0-9._\-]{2,256}@[a-zA-Z0-9.\-]{1,63}[a-zA-Z0-9])(?![A-Za-z0-9*])"
-)
+# UPI-like: shared single pattern with entity extractor
+_UPI_RE = UPI_REGEX
 # Account-like: 9-18 consecutive digits not bordered by digits or masking asterisks
 _ACCOUNT_RE = re.compile(r"(?<![A-Za-z0-9*])(\d{9,18})(?![A-Za-z0-9*])")
 
@@ -60,6 +59,24 @@ _QUOTE_RE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”')
 _AMOUNT_KEYS = frozenset(
     {"amount", "tx_amount", "transaction_amount", "total_amount", "value", "inr"}
 )
+
+
+def _norm_ws_lower(value: str) -> str:
+    return re.sub(r"\s+", "", value).lower()
+
+
+def _is_grounded_identifier(candidate: str, known_values: set[str]) -> bool:
+    """Return True if candidate matches or is a prefix/suffix of any normalized known value."""
+    norm_cand = _norm_ws_lower(candidate)
+    if not norm_cand:
+        return False
+    if norm_cand in known_values:
+        return True
+    return any(
+        known.startswith(norm_cand) or known.endswith(norm_cand)
+        for known in known_values
+        if known
+    )
 
 
 def _strip_markdown_edge_asterisks(explanation: str, start: int, end: int) -> bool:
@@ -153,6 +170,7 @@ def validate_explanation(
     allowed_phones: set[str] = set()
     allowed_upis: set[str] = set()
     allowed_accounts: set[str] = set()
+    known_entity_values: set[str] = set()
     allowed_amounts: list[float] = []
 
     # 1. Populate allowed identifiers from explicit entity list & extractor
@@ -165,6 +183,7 @@ def validate_explanation(
             eval_ = str(getattr(ent, "value", "")).strip()
         if not eval_:
             continue
+        known_entity_values.add(_norm_ws_lower(eval_))
         if etype == "phone":
             allowed_phones.add(normalize_phone(eval_))
         elif etype == "upi":
@@ -184,6 +203,7 @@ def validate_explanation(
         transaction_data=tx_data,
         ocr_text=ocr_text,
     ):
+        known_entity_values.add(_norm_ws_lower(str(ext["value"])))
         if ext["type"] == "phone":
             allowed_phones.add(ext["value"])
         elif ext["type"] == "upi":
@@ -207,12 +227,19 @@ def validate_explanation(
                 if not val:
                     continue
                 sval = str(val).strip()
+                known_entity_values.add(_norm_ws_lower(sval))
                 if "@" in sval:
                     allowed_upis.add(normalize_upi(sval))
                 elif re.fullmatch(r"(?:\+?91[\s\-]?|0[\s\-]?)?[6-9]\d{9}", sval):
                     allowed_phones.add(normalize_phone(sval))
                 elif re.fullmatch(r"\d{9,18}", sval):
                     allowed_accounts.add(normalize_account(sval))
+
+    all_known_values: set[str] = {
+        _norm_ws_lower(v)
+        for v in (allowed_phones | allowed_upis | allowed_accounts | known_entity_values)
+        if v
+    }
 
     # 2. Check phone-like spans (track spans so prefixed phones aren't double-counted as accounts)
     phone_spans: list[tuple[int, int]] = []
@@ -222,7 +249,9 @@ def validate_explanation(
         raw_match = m.group(0)
         norm = normalize_phone(raw_match)
         phone_spans.append((m.start(), m.end()))
-        if norm not in allowed_phones and norm not in allowed_accounts:
+        if not _is_grounded_identifier(norm, all_known_values) and not _is_grounded_identifier(
+            raw_match, all_known_values
+        ):
             violations.append({"kind": "ungrounded_phone", "value": raw_match.strip()})
 
     # 3. Check UPI-like spans
@@ -231,7 +260,9 @@ def validate_explanation(
             continue
         raw_upi = m.group(1)
         norm_upi = normalize_upi(raw_upi)
-        if norm_upi not in allowed_upis:
+        if not _is_grounded_identifier(norm_upi, all_known_values) and not _is_grounded_identifier(
+            raw_upi, all_known_values
+        ):
             violations.append({"kind": "ungrounded_upi", "value": raw_upi})
 
     # 4. Check account-like spans (9-18 digits not overlapping a phone match)
@@ -242,7 +273,9 @@ def validate_explanation(
             continue
         raw_acc = m.group(1)
         norm_acc = normalize_account(raw_acc)
-        if norm_acc not in allowed_accounts and norm_acc not in allowed_phones:
+        if not _is_grounded_identifier(norm_acc, all_known_values) and not _is_grounded_identifier(
+            raw_acc, all_known_values
+        ):
             violations.append({"kind": "ungrounded_account", "value": raw_acc})
 
     # 5. Check currency amounts

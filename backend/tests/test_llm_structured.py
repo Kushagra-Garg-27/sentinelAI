@@ -236,3 +236,62 @@ async def test_schema_validation_rejects_out_of_range_confidence(monkeypatch: py
     )
     assert persistent_attempts == 2
     assert res_none is None
+
+
+@pytest.mark.asyncio
+async def test_voice_empty_schema_valid_llm_response_stays_llm_ok(monkeypatch: pytest.MonkeyPatch):
+    """Schema-valid empty LLM output [] returns ([], 'llm') and status 'ok', even if heuristic keywords match."""
+    import uuid
+
+    from sentinel.agents.voice_intelligence import analyze_voice_with_meta, signal_detector
+    from sentinel.models.case import Case
+
+    llm_mod.reset_ollama_status_cache()
+    active_settings = _make_settings(
+        llm_enabled=True,
+        llm_max_input_chars=6000,
+        llm_num_predict_voice=400,
+    )
+    monkeypatch.setattr(llm_mod, "get_settings", lambda: active_settings)
+    monkeypatch.setattr(signal_detector, "get_settings", lambda: active_settings)
+
+    def handler_empty(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen2.5:3b"}]})
+        if request.url.path == "/api/generate":
+            return httpx.Response(200, json={"response": json.dumps({"signals": []})})
+        return httpx.Response(404)
+
+    original_async_client = httpx.AsyncClient
+
+    def _patched_client(**kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler_empty)
+        return original_async_client(**kwargs)
+
+    monkeypatch.setattr(llm_mod.httpx, "AsyncClient", _patched_client)
+
+    benign_text = "I called customer care to make a routine inquiry about my statement."
+    case = Case(id=uuid.uuid4(), status="submitted", complaint_text=benign_text)
+    _transcript, signals, voice_meta = await analyze_voice_with_meta(case)
+    assert signals == []
+    assert voice_meta["status"] == "ok"
+    assert voice_meta["reason"] is None
+
+    # Contrast: invalid output twice still falls back and marks degraded
+    llm_mod.reset_ollama_status_cache()
+
+    def handler_invalid(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen2.5:3b"}]})
+        if request.url.path == "/api/generate":
+            return httpx.Response(200, json={"response": "not valid json"})
+        return httpx.Response(404)
+
+    def _patched_invalid_client(**kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler_invalid)
+        return original_async_client(**kwargs)
+
+    monkeypatch.setattr(llm_mod.httpx, "AsyncClient", _patched_invalid_client)
+    _t2, fb_signals, fb_meta = await analyze_voice_with_meta(case)
+    assert len(fb_signals) >= 1
+    assert fb_meta["status"] == "degraded"

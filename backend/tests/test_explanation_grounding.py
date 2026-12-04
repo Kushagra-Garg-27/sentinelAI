@@ -257,3 +257,33 @@ async def test_llm_explanation_omitting_top_signal_records_soft_warning_without_
     assert grounding["top_signal_not_named"] is True
     assert any(w["kind"] == "top_signal_not_named" for w in grounding["soft_warnings"])
 
+
+@pytest.mark.parametrize(
+    ("explained_upi", "should_pass"),
+    [
+        ("isolated.case99@oksbi", True),
+        ("case99@oksbi", True),
+        ("other.person@oksbi", False),
+    ],
+)
+def test_grounding_allows_affix_substrings_and_rejects_invented_upi(
+    explained_upi: str,
+    should_pass: bool,
+):
+    """Exact match and suffix/prefix substrings of known entities are grounded; invented UPIs fail."""
+    structured = {
+        "entities": [{"type": "upi", "value": "isolated.case99@oksbi"}],
+        "complaint_text": "Victim sent money to isolated.case99@oksbi.",
+        "transcript": "",
+        "signals": [],
+        "risk_score": 50,
+        "priority_tier": "MEDIUM",
+    }
+    res = validate_explanation(
+        f"Risk Score: 50/100 (Priority: MEDIUM). Beneficiary referenced {explained_upi}.",
+        structured,
+    )
+    assert res["passed"] is should_pass
+    if not should_pass:
+        assert any(v["kind"] == "ungrounded_upi" for v in res["violations"])
+

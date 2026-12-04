@@ -1,5 +1,5 @@
 # 🛡️ SentinelAI — Presentation Deck & Speaker Script
-## Autonomous Cybercrime Intelligence & Decision-Support System for Indian Law Enforcement
+## Cybercrime Intelligence & Decision-Support Platform for Indian Law Enforcement
 
 ---
 
@@ -12,7 +12,7 @@
 | **Target Audience** | Law Enforcement Agencies, State Cyber Cells, Financial Fraud Intelligence Units, Hackathon/Academic Evaluators |
 | **Duration** | 5 – 7 Minutes (6 Slides) + Live Demo & Q&A |
 | **Key Technologies** | LangGraph StateGraph, FastAPI, React + Vite, Whisper ASR, Ollama (`qwen2.5:3b`), NetworkX Louvain Graphing |
-| **Deployment Mode** | 100% On-Premise / Air-Gapped / Offline-First Sovereign Architecture |
+| **Deployment Mode** | On-Premise / Air-Gapped / Offline-First Local Architecture |
 
 ---
 
@@ -91,7 +91,7 @@
 1. **Agent 1: Voice Intelligence (`sentinel.agents.voice_intelligence`)**:
    - **ASR**: Local Whisper engine transcribes Hindi, Indian English, and Hinglish code-switching.
    - **Forensic Linguistics**: Identifies coercive cues — `authority_impersonation` (e.g., claiming to be CBI/Customs) and `urgency_fear` (e.g., "immediate arrest warrant").
-   - **Grounding**: Extracts verbatim source quotes as legal evidence.
+   - **Grounding**: Extracts verbatim source quotes for investigator review.
 2. **Agent 2: Fraud Intelligence (`sentinel.agents.fraud_intelligence`)**:
    - **Taxonomy**: Strict 7-class taxonomy (`digital_arrest`, `customs_courier_scam`, `investment_sebi_fraud`, `sextortion`, `lottery_scam`, `job_fraud`, `legitimate`).
    - **Watchlist Lookup**: Instant $O(1)$ lookup against active database watchlists of blacklisted UPIs and phone numbers.
@@ -122,22 +122,22 @@
   - **Planted Syndicate Rings**: High-fidelity simulation of multi-tier mule chains (e.g., Operation CyberGrid) to safely validate detection and Louvain clustering without ethical or legal liabilities.
   - **Automated Validation**: 46 automated integration tests benchmarking accuracy and system resilience.
 - **Right Card: Production Blueprint for Live Real-World Data**:
-  - **100% Sovereign Air-Gapped Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise; strictly zero transmission to third-party public cloud APIs.
+  - **Local On-Premise Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise with zero transmission to third-party public cloud APIs.
   - **PII Tokenization & Encryption**: Automated redaction of Aadhaar/PAN; AES-256 for data at rest and TLS 1.3 for data in transit.
   - **Role-Based Access Control (RBAC) & MFA**: Strict analyst vs supervisor privilege separation; JWT authentication with salted bcrypt password hashing.
-  - **Tamper-Evident Chain-of-Custody Logging**: Immutable audit logs with request correlation IDs ensuring legal admissibility in court.
+  - **Audit Logging**: Request correlation IDs and analyst action logs supporting investigative review.
   - **Hardened Application Defense**: Parameterized SQLAlchemy ORM queries (zero SQL injection) and prompt boundary isolation (jailbreak defense).
 
 ### Speaker Script (Presenter Notes)
 > *"Let us address data privacy and platform security — a paramount consideration in law enforcement technology.
 > 
-> Currently, during our prototype and evaluation phase, SentinelAI operates strictly on high-fidelity Synthetic Datasets. This deliberate design decision guarantees zero risk to real citizen privacy, zero exposure of confidential FIR records, and zero legal liability while allowing us to simulate complex multi-hop crime rings.
+> Currently, during our prototype and evaluation phase, SentinelAI operates strictly on high-fidelity Synthetic Datasets. This deliberate design decision avoids exposing real citizen PII or confidential FIR records while allowing us to simulate complex multi-hop crime rings.
 > 
-> However, if and when SentinelAI is deployed onto live police data streams, our architecture is already built with enterprise sovereign security:
-> First, 100% on-premise air-gapped deployment with local Ollama inference, ensuring zero citizen data leaves the police intranet.
+> However, if and when SentinelAI is deployed onto authorized law enforcement environments, our architecture targets enterprise security:
+> First, on-premise local deployment with local Ollama inference, avoiding external cloud API transmission.
 > Second, automated PII tokenization and AES-256 encryption.
 > Third, strict Role-Based Access Control (RBAC) with cryptographic JWT authentication and bcrypt password hashing.
-> Fourth, immutable chain-of-custody audit logging for legal court admissibility.
+> Fourth, tamper-evident audit logging with request correlation IDs.
 > And fifth, complete defense against SQL injection via parameterized SQLAlchemy ORM and prompt injection defenses."*
 
 ---
@@ -148,7 +148,7 @@
 | Capability | Traditional Police Portals | Commercial Enterprise AML | Raw Cloud LLMs | 🛡️ SentinelAI |
 |---|:---:|:---:|:---:|:---:|
 | **Multimodal Evidence (Audio/Text/UTR)** | ❌ Text forms only | ❌ Transactions only | ⚠️ Text prompts only | ✅ Full Multimodal |
-| **Air-Gapped Sovereign Deployment** | ⚠️ Partial | ❌ Multi-tenant SaaS | ❌ External Cloud API | ✅ 100% Local / On-Prem |
+| **Air-Gapped Sovereign Deployment** | ⚠️ Partial | ❌ Multi-tenant SaaS | ❌ External Cloud API | ✅ Local / On-Premise |
 | **Syndicate Community Graphing** | ❌ Manual search | ⚠️ Basic 1-hop links | ❌ None | ✅ Louvain Clustering Algorithms |
 | **Explainable Math Risk Score** | ❌ Static rules | ⚠️ Black-box risk score | ❌ Hallucinatory ratings | ✅ Auditable Mathematical Formula |
 | **Automated Watchlist Feedback** | ❌ Slow manual updates | ⚠️ Batch overnight sync | ❌ Not supported | ✅ Immediate Dynamic Re-scoring |
@@ -159,7 +159,7 @@
 > 
 > Traditional police portals are largely passive complaint repositories — they record cases but cannot connect the dots automatically. Commercial enterprise AML tools are built for Wall Street corporate compliance, not coercive cyber extortion, Hinglish audio, and Indian UPI layering. And generic cloud LLMs violate national data sovereignty while hallucinating unreliable risk scores.
 > 
-> SentinelAI is purpose-built: multimodal, 100% sovereign and air-gapped, mathematically grounded, and equipped with automated Louvain syndicate clustering."*
+> SentinelAI is purpose-built: multimodal, locally deployable, mathematically grounded, and equipped with Louvain syndicate clustering."*
 
 ---
 
@@ -169,8 +169,8 @@
 - **Phase 2 & Advanced Horizons**:
   1. ⏳ **Temporal Fraud Network Analysis**:
      - Track how mule accounts and syndicate networks evolve, branch, and sleep over weeks and months to predict future activation dates.
-  2. ⚡ **Real-Time Network Alerts**:
-     - Webhook & streaming integration to push instant alerts the millisecond a blacklisted entity surfaces in banking or telecom switch data.
+  2. ⚡ **Event-Driven Watchlist Notifications (Future Work)**:
+     - Out-of-scope for MVP: prospective webhook integration when an organization integrates confirmed watchlists with external alerting workflows.
   3. 🔍 **Automated Alert Deduplication & Case Similarity Engine**:
      - Cross-jurisdictional semantic complaint clustering to automatically merge duplicate citizen filings into unified master investigation dockets.
   4. 🧪 **Synthetic Crime Simulation Lab**:
@@ -182,7 +182,7 @@
 > *"Finally, our future roadmap directly targets the evolving sophistication of organized crime:
 > 
 > 1. **Temporal Fraud Networks** will trace how mule syndicates hibernate and reactivate accounts over time.
-> 2. **Real-Time Network Alerts** will trigger sub-second notifications to banking switches.
+> 2. **Event-Driven Watchlist Notifications (Future Work)** could send authorized alerts to downstream compliance systems when approved by an agency.
 > 3. Our **Case Similarity & Deduplication Engine** will combine fragmented FIRs into unified master dockets.
 > 4. The **Synthetic Crime Simulation Lab** will allow agencies to simulate complex cyber syndicates to stress-test their operational readiness.
 > 5. And an **Investigation Co-Pilot** will assist officers in drafting court-ready charge sheets with cited evidence chains.

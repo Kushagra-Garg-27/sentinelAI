@@ -1,6 +1,11 @@
-# Graph Recall & Precision Diagnosis (Item 3.1)
+# Graph Recall & Precision Diagnosis (Item 3.1 / Item 7.2)
 
-Generated: 2026-12-02 12:12:32Z (heuristic mode: `llm_enabled=False`, production extraction path only).
+Generated: 2026-12-04 11:38:31Z (heuristic mode: `llm_enabled=False`, production extraction path only).
+
+> **Denominator Definitions**:
+> - `recall_vs_hint_total = matched / hint_total` (denominator includes hints absent from evidence / masked).
+> - `recall_present (with synthetic_id_spelled_out) = matched / present_in_evidence`, where `present_in_evidence = hint_total - not_in_evidence`.
+> - `recall_present (excl. synthetic_id_spelled_out) = matched / (present_in_evidence - synthetic_id_spelled_out)`, excluding ASR letter-by-letter `SYN_*` renderings.
 
 ## Per-Batch Summary
 
@@ -21,19 +26,20 @@ Generated: 2026-12-02 12:12:32Z (heuristic mode: `llm_enabled=False`, production
 
 ## Extraction Metrics By Type
 
-| Type | Hint Total | Extracted Total | Matched | Missed | Extra | Recall | Precision |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `phone` | 609 | 142 | 142 | 467 | 0 | 23.32% | 100.00% |
-| `upi` | 460 | 355 | 340 | 120 | 15 | 73.91% | 95.77% |
-| `bank_account` | 347 | 214 | 214 | 133 | 0 | 61.67% | 100.00% |
+| Type | Hint Total | Present in Evidence | Spelled SYN Miss | Extracted Total | Matched | Missed (Present) | Extra | Recall vs Hint Total | Recall Present (With Spelled SYN) | Recall Present (Excl. Spelled SYN) | Precision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `phone` | 609 | 143 | 1 | 142 | 142 | 1 | 0 | 23.32% | 99.30% | 100.00% | 100.00% |
+| `upi` | 460 | 344 | 4 | 355 | 340 | 4 | 15 | 73.91% | 98.84% | 100.00% | 95.77% |
+| `bank_account` | 347 | 214 | 0 | 214 | 214 | 0 | 0 | 61.67% | 100.00% | 100.00% | 100.00% |
 
 ## Miss Analysis Buckets (All Evaluated Batches)
 
 | Bucket | Missed Count | Sample Examples (case_id, raw, field) |
 |---|---:|---|
-| `not_in_evidence` | 617 | SYN_CASE_000001 (`SYN_PHONE_7001` @ `not present in evidence`); SYN_CASE_000002 (`SYN_PHONE_7001` @ `not present in evidence`); SYN_CASE_000003 (`SYN_PHONE_7002` @ `not present in evidence`); SYN_CASE_000004 (`SYN_PHONE_7002` @ `not present in evidence`); SYN_CASE_000005 (`SYN_PHONE_7003` @ `not present in evidence`); SYN_CASE_000006 (`SYN_PHONE_7003` @ `not present in evidence`); SYN_CASE_000007 (`SYN_PHONE_7004` @ `not present in evidence`); SYN_CASE_000008 (`SYN_PHONE_7004` @ `not present in evidence`); SYN_CASE_000009 (`SYN_PHONE_7005` @ `not present in evidence`); SYN_CASE_000010 (`SYN_PHONE_7005` @ `not present in evidence`) |
-| `separator/format variant` | 4 | SYN_CASE_000488 (`SYN_UPI_06137` @ `transcript`); SYN_CASE_000514 (`SYN_UPI_06163` @ `transcript`); SYN_CASE_000515 (`SYN_UPI_06164` @ `transcript`); SYN_CASE_000799 (`SYN_PHONE_B9D0002` @ `complaint_text`) |
-| `Devanagari or spelled-out digits` | 99 | SYN_CASE_000452 (`SYN_PHONE_06101` @ `transcript`); SYN_CASE_000453 (`SYN_PHONE_06102` @ `transcript`); SYN_CASE_000455 (`SYN_PHONE_06104` @ `transcript`); SYN_CASE_000456 (`SYN_PHONE_06105` @ `transcript`); SYN_CASE_000456 (`SYN_UPI_06105` @ `transcript`); SYN_CASE_000456 (`SYN_BANK_06105` @ `transcript`); SYN_CASE_000457 (`SYN_PHONE_06306` @ `transcript`); SYN_CASE_000458 (`SYN_PHONE_06107` @ `transcript`); SYN_CASE_000458 (`SYN_UPI_06107` @ `transcript`); SYN_CASE_000458 (`SYN_BANK_06107` @ `transcript`) |
+| `not_in_evidence` | 715 | SYN_CASE_000001 (`SYN_PHONE_7001` @ `not present in evidence`); SYN_CASE_000002 (`SYN_PHONE_7001` @ `not present in evidence`); SYN_CASE_000003 (`SYN_PHONE_7002` @ `not present in evidence`); SYN_CASE_000004 (`SYN_PHONE_7002` @ `not present in evidence`); SYN_CASE_000005 (`SYN_PHONE_7003` @ `not present in evidence`); SYN_CASE_000006 (`SYN_PHONE_7003` @ `not present in evidence`); SYN_CASE_000007 (`SYN_PHONE_7004` @ `not present in evidence`); SYN_CASE_000008 (`SYN_PHONE_7004` @ `not present in evidence`); SYN_CASE_000009 (`SYN_PHONE_7005` @ `not present in evidence`); SYN_CASE_000010 (`SYN_PHONE_7005` @ `not present in evidence`) |
+| `synthetic_id_spelled_out` | 5 | SYN_CASE_000488 (`SYN_UPI_06137` @ `transcript`); SYN_CASE_000505 (`SYN_UPI_06154` @ `transcript`); SYN_CASE_000514 (`SYN_UPI_06163` @ `transcript`); SYN_CASE_000515 (`SYN_UPI_06164` @ `transcript`); SYN_CASE_000799 (`SYN_PHONE_B9D0002` @ `complaint_text`) |
+| `separator/format variant` | 0 | — |
+| `Devanagari or spelled-out digits` | 0 | — |
 | `transaction key not read` | 0 | — |
 | `country-code/prefix variant` | 0 | — |
 | `case/handle variant` | 0 | — |
@@ -56,9 +62,9 @@ Generated: 2026-12-02 12:12:32Z (heuristic mode: `llm_enabled=False`, production
 
 ## Batch 3 False-Positive Controls Clustered
 
-- **SYN_CASE_000151** -> `cluster_id=7e21116f-ffa4-4568-868b-2bf54445e12e` (tier=LOW, score=0) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000155']}]
-- **SYN_CASE_000155** -> `cluster_id=7e21116f-ffa4-4568-868b-2bf54445e12e` (tier=LOW, score=20) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000151']}]
-- **SYN_CASE_000175** -> `cluster_id=f170f8c7-215e-4e19-a35d-be853b45b2b5` (tier=LOW, score=37) | peers=['SYN_CASE_000173', 'SYN_CASE_000175'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS004', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000173']}]
+- **SYN_CASE_000151** -> `cluster_id=bdfe43cb-fb67-430f-9423-558c0f5b4ee6` (tier=LOW, score=0) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000155']}]
+- **SYN_CASE_000155** -> `cluster_id=bdfe43cb-fb67-430f-9423-558c0f5b4ee6` (tier=LOW, score=20) | peers=['SYN_CASE_000151', 'SYN_CASE_000155'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS000', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000151']}]
+- **SYN_CASE_000175** -> `cluster_id=19d672d6-8246-4d30-808f-8307dac418a9` (tier=LOW, score=37) | peers=['SYN_CASE_000173', 'SYN_CASE_000175'] | cause=`dataset-planted shared id` | shared=[{'entity_type': 'phone', 'entity_value': 'SYN_PHONE_B3DS004', 'role': 'suspect', 'source_field': 'transaction_data[0].counterparty_entity', 'dataset_hint_roles': ['benign_shared_service_infrastructure'], 'shared_with': ['SYN_CASE_000173']}]
 
 ## Victim Role Check
 
@@ -77,8 +83,8 @@ Generated: 2026-12-02 12:12:32Z (heuristic mode: `llm_enabled=False`, production
 
 ## Diagnosis Summary & Target Comparison
 
-- **Present-in-evidence recall**: `696 / 799` = **87.11%** (target `>=95%`).
-- **Extractor threshold check (Item 3.1.4)**: Only `103` missed entity across all 12 batches is present in evidence (`separator/format variant`: `4`, all other present-in-evidence buckets `0`; `not_in_evidence`: `617`). Since every present-in-evidence bucket affects `< 5` hints, no synthetic extractor workaround was added.
+- **Present-in-evidence recall (with `synthetic_id_spelled_out`)**: `696 / 701` = **99.29%** (excluding `synthetic_id_spelled_out`: `696 / 696` = **100.00%**, target `>=95%`).
+- **Residual reconciliation (Items 6.1 & 7.2)**: Only `5` missed hints across all 12 batches are genuinely present in evidence (`synthetic_id_spelled_out`: `5`, `separator/format variant`: `0`, `Devanagari or spelled-out digits`: `0`; `not_in_evidence`: `715`). Earlier Step 5.1/6.1 counts (`99` in `Devanagari or spelled-out digits`) included entity-agnostic `>=5`-word OTP and other-entity runs in Batch 6 (`0` Devanagari numerals across all 1,150 dataset records; only `SYN_CASE_000521` has a `>=9`-word repeated 6-digit OTP; remaining `synthetic_id_spelled_out` hints are ASR letter-by-letter `SYN_*` renderings). No synthetic `SYN_*` extraction hacks were added.
 - **Ring groups & false merges**: `false_merge_clusters = 0` across all 10 labeled batches (target `0`). Zero ground-truth ring groups form a fully connected shared-entity component in evidence without missing bridging identifiers (`Exact (Connected in Evidence) = 0/0`).
 - **Batch 3 false-positive controls (Item 3.1.6)**: Clustered controls share dataset-planted benign service infrastructure phones (`SYN_PHONE_B3DS000`, `SYN_PHONE_B3DS004`) inside `transaction_data[0].counterparty_entity`. Per rule 3.1.6, linking/scoring rules were left unchanged and options are reported without modifying `graph_builder.py`.
 - **Victim role check (Item 3.1.7)**: Batch 3 has `0` sender/remitter/payer/victim transaction keys; Batch 5 has `58` `sender_entity` values formatted as `SYN_SENDER_B5_*` (not `phone`/`upi`/`bank_account`), so `victim` role links = `0` in Batches 3 & 5 (not extracted, not misclassified). Batch 6 uses `sender_entity_id: SYN_BANK_*`, producing `45` `victim` links.

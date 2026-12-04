@@ -18,7 +18,12 @@
       "matched": 0,
       "missed": 100,
       "extra": 0,
+      "present_in_evidence": 0,
+      "missed_present": 0,
+      "synthetic_id_spelled_out": 0,
       "recall": 0.0,
+      "recall_present": null,
+      "recall_present_excl_spelled_synthetic": null,
       "precision": null
     },
     "upi": {
@@ -27,7 +32,12 @@
       "matched": 67,
       "missed": 33,
       "extra": 0,
+      "present_in_evidence": 71,
+      "missed_present": 4,
+      "synthetic_id_spelled_out": 4,
       "recall": 0.67,
+      "recall_present": 0.9437,
+      "recall_present_excl_spelled_synthetic": 1.0,
       "precision": 1.0
     },
     "bank_account": {
@@ -36,18 +46,56 @@
       "matched": 48,
       "missed": 55,
       "extra": 0,
+      "present_in_evidence": 48,
+      "missed_present": 0,
+      "synthetic_id_spelled_out": 0,
       "recall": 0.466,
+      "recall_present": 1.0,
+      "recall_present_excl_spelled_synthetic": 1.0,
       "precision": 1.0
     }
   },
   "miss_buckets": {
-    "not_in_evidence": 86,
-    "separator/format variant": 3,
-    "Devanagari or spelled-out digits": 99,
+    "not_in_evidence": 184,
+    "synthetic_id_spelled_out": 4,
+    "separator/format variant": 0,
+    "Devanagari or spelled-out digits": 0,
     "transaction key not read": 0,
     "country-code/prefix variant": 0,
     "case/handle variant": 0,
     "other": 0
+  },
+  "miss_buckets_by_type": {
+    "phone": {
+      "not_in_evidence": 100,
+      "synthetic_id_spelled_out": 0,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    },
+    "upi": {
+      "not_in_evidence": 29,
+      "synthetic_id_spelled_out": 4,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    },
+    "bank_account": {
+      "not_in_evidence": 55,
+      "synthetic_id_spelled_out": 0,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    }
   },
   "miss_examples": {
     "not_in_evidence": [
@@ -73,6 +121,20 @@
         "field": "not present in evidence"
       },
       {
+        "case_id": "SYN_CASE_000452",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06101",
+        "normalized": "SYN_PHONE_06101",
+        "field": "not present in evidence"
+      },
+      {
+        "case_id": "SYN_CASE_000453",
+        "entity_type": "phone",
+        "raw": "SYN_PHONE_06102",
+        "normalized": "SYN_PHONE_06102",
+        "field": "not present in evidence"
+      },
+      {
         "case_id": "SYN_CASE_000454",
         "entity_type": "phone",
         "raw": "SYN_PHONE_06303",
@@ -94,40 +156,33 @@
         "field": "not present in evidence"
       },
       {
-        "case_id": "SYN_CASE_000459",
+        "case_id": "SYN_CASE_000455",
         "entity_type": "phone",
-        "raw": "SYN_PHONE_06108",
-        "normalized": "SYN_PHONE_06108",
+        "raw": "SYN_PHONE_06104",
+        "normalized": "SYN_PHONE_06104",
         "field": "not present in evidence"
       },
       {
-        "case_id": "SYN_CASE_000460",
+        "case_id": "SYN_CASE_000456",
         "entity_type": "phone",
-        "raw": "SYN_PHONE_06109",
-        "normalized": "SYN_PHONE_06109",
-        "field": "not present in evidence"
-      },
-      {
-        "case_id": "SYN_CASE_000461",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06110",
-        "normalized": "SYN_PHONE_06110",
-        "field": "not present in evidence"
-      },
-      {
-        "case_id": "SYN_CASE_000462",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06111",
-        "normalized": "SYN_PHONE_06111",
+        "raw": "SYN_PHONE_06105",
+        "normalized": "SYN_PHONE_06105",
         "field": "not present in evidence"
       }
     ],
-    "separator/format variant": [
+    "synthetic_id_spelled_out": [
       {
         "case_id": "SYN_CASE_000488",
         "entity_type": "upi",
         "raw": "SYN_UPI_06137",
         "normalized": "syn_upi_06137",
+        "field": "transcript"
+      },
+      {
+        "case_id": "SYN_CASE_000505",
+        "entity_type": "upi",
+        "raw": "SYN_UPI_06154",
+        "normalized": "syn_upi_06154",
         "field": "transcript"
       },
       {
@@ -145,78 +200,8 @@
         "field": "transcript"
       }
     ],
-    "Devanagari or spelled-out digits": [
-      {
-        "case_id": "SYN_CASE_000452",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06101",
-        "normalized": "SYN_PHONE_06101",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000453",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06102",
-        "normalized": "SYN_PHONE_06102",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000455",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06104",
-        "normalized": "SYN_PHONE_06104",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000456",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06105",
-        "normalized": "SYN_PHONE_06105",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000456",
-        "entity_type": "upi",
-        "raw": "SYN_UPI_06105",
-        "normalized": "syn_upi_06105",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000456",
-        "entity_type": "bank_account",
-        "raw": "SYN_BANK_06105",
-        "normalized": "SYN_BANK_06105",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000457",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06306",
-        "normalized": "SYN_PHONE_06306",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000458",
-        "entity_type": "phone",
-        "raw": "SYN_PHONE_06107",
-        "normalized": "SYN_PHONE_06107",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000458",
-        "entity_type": "upi",
-        "raw": "SYN_UPI_06107",
-        "normalized": "syn_upi_06107",
-        "field": "transcript"
-      },
-      {
-        "case_id": "SYN_CASE_000458",
-        "entity_type": "bank_account",
-        "raw": "SYN_BANK_06107",
-        "normalized": "SYN_BANK_06107",
-        "field": "transcript"
-      }
-    ],
+    "separator/format variant": [],
+    "Devanagari or spelled-out digits": [],
     "transaction key not read": [],
     "country-code/prefix variant": [],
     "case/handle variant": [],

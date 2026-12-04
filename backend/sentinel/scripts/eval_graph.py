@@ -39,6 +39,23 @@ from sentinel.services.analysis_service import analyze_case
 from sentinel.services.dataset_loader import read_batch_cases
 
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_DIGIT_WORD_MAP: dict[str, str] = {
+    "zero": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+}
+_DIGIT_WORD_SUB_RE = re.compile(
+    r"\b(" + "|".join(_DIGIT_WORD_MAP.keys()) + r")\b",
+    re.IGNORECASE,
+)
+_SPACED_SYN_HINT_RE = re.compile(r"\bs[\s_]*y[\s_]*n\b", re.IGNORECASE)
 SPELLED_DIGIT_WORDS = {
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     "oh", "double", "triple",
@@ -47,6 +64,7 @@ SPELLED_DIGIT_WORDS = {
 
 MISS_BUCKETS = (
     "not_in_evidence",
+    "synthetic_id_spelled_out",
     "separator/format variant",
     "Devanagari or spelled-out digits",
     "transaction key not read",
@@ -136,6 +154,22 @@ def _alnum_clean(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.translate(DEVANAGARI_DIGITS).lower())
 
 
+def _words_to_digits(s: str) -> str:
+    return _DIGIT_WORD_SUB_RE.sub(lambda m: _DIGIT_WORD_MAP[m.group(1).lower()], s)
+
+
+def _is_spaced_synthetic_match(raw_val: str, content: str) -> bool:
+    if not raw_val.upper().startswith("SYN_"):
+        return False
+    c_lower = content.lower()
+    if raw_val.lower() in c_lower:
+        return False
+    return bool(
+        _SPACED_SYN_HINT_RE.search(content)
+        or re.search(r"\bsyn\s+(?:phone|upi|bank|acc)\b", c_lower)
+    )
+
+
 def _classify_miss(
     etype: str,
     raw_val: str,
@@ -157,7 +191,7 @@ def _classify_miss(
     raw_alnum = _alnum_clean(raw_val)
     norm_alnum = _alnum_clean(norm_val)
 
-    # Check Devanagari digits in any field
+    # Check Devanagari digits spelling this hint in any field
     for field_name, content in fields:
         if any("\u0966" <= ch <= "\u096f" for ch in content):
             translated = content.translate(DEVANAGARI_DIGITS)
@@ -174,10 +208,12 @@ def _classify_miss(
                 return "case/handle variant", field_name
             return "other", field_name
 
-    # Check alphanumeric / separator variants or country-code prefixes
+    # Check alphanumeric / spaced synthetic IDs / country-code prefixes
     for field_name, content in fields:
         c_alnum = _alnum_clean(content)
         if (norm_alnum and norm_alnum in c_alnum) or (raw_alnum and raw_alnum in c_alnum):
+            if _is_spaced_synthetic_match(raw_val, content):
+                return "synthetic_id_spelled_out", field_name
             if etype == "phone" and (
                 raw_val.startswith(("+", "91", "0"))
                 or any(tok in content for tok in ("+91", "091"))
@@ -185,17 +221,15 @@ def _classify_miss(
                 return "country-code/prefix variant", field_name
             return "separator/format variant", field_name
 
-    # Check spelled-out digit sequences (at least 5 digit words in a row)
+    # Check spelled-out digit words matching THIS hint (synthetic IDs or real phones/accounts)
     for field_name, content in fields:
-        tokens = re.findall(r"[a-zA-Z]+", content.lower())
-        run = 0
-        for tok in tokens:
-            if tok in SPELLED_DIGIT_WORDS:
-                run += 1
-                if run >= 5:
-                    return "Devanagari or spelled-out digits", field_name
-            else:
-                run = 0
+        word_norm_alnum = _alnum_clean(_words_to_digits(content))
+        if (norm_alnum and norm_alnum in word_norm_alnum) or (
+            raw_alnum and raw_alnum in word_norm_alnum
+        ):
+            if raw_val.upper().startswith("SYN_"):
+                return "synthetic_id_spelled_out", field_name
+            return "Devanagari or spelled-out digits", field_name
 
     return "not_in_evidence", "not present in evidence"
 
@@ -353,6 +387,9 @@ async def evaluate_batch(
         for t in ("phone", "upi", "bank_account")
     }
     miss_buckets: dict[str, int] = {b: 0 for b in MISS_BUCKETS}
+    miss_buckets_by_type: dict[str, dict[str, int]] = {
+        t: {b: 0 for b in MISS_BUCKETS} for t in ("phone", "upi", "bank_account")
+    }
     miss_examples: dict[str, list[dict[str, str]]] = {b: [] for b in MISS_BUCKETS}
     victim_tx_field_cases = 0
     case_records: list[dict[str, Any]] = []
@@ -449,6 +486,7 @@ async def evaluate_batch(
                         tx_data=item["transaction_data"],
                     )
                     miss_buckets[bucket] += 1
+                    miss_buckets_by_type[etype][bucket] += 1
                     if len(miss_examples[bucket]) < 10:
                         miss_examples[bucket].append({
                             "case_id": item["case_id"],
@@ -534,9 +572,20 @@ async def evaluate_batch(
         ht = c["hint_total"]
         et = c["extracted_total"]
         mt = c["matched"]
+        nie = miss_buckets_by_type[etype]["not_in_evidence"]
+        spelled_syn = miss_buckets_by_type[etype]["synthetic_id_spelled_out"]
+        present = ht - nie
+        present_excl = present - spelled_syn
         metrics_by_type[etype] = {
             **c,
+            "present_in_evidence": present,
+            "missed_present": present - mt,
+            "synthetic_id_spelled_out": spelled_syn,
             "recall": round(mt / ht, 4) if ht > 0 else None,
+            "recall_present": round(mt / present, 4) if present > 0 else None,
+            "recall_present_excl_spelled_synthetic": (
+                round(mt / present_excl, 4) if present_excl > 0 else None
+            ),
             "precision": round(mt / et, 4) if et > 0 else None,
         }
 
@@ -554,6 +603,7 @@ async def evaluate_batch(
         "victim_tx_field_cases": victim_tx_field_cases,
         "extraction_by_type": metrics_by_type,
         "miss_buckets": miss_buckets,
+        "miss_buckets_by_type": miss_buckets_by_type,
         "miss_examples": miss_examples,
         "ring_metrics": ring_metrics,
         "fp_controls": fp_controls,
@@ -562,9 +612,14 @@ async def evaluate_batch(
 
 def _render_diagnosis_markdown(results: list[dict[str, Any]]) -> str:
     lines: list[str] = [
-        "# Graph Recall & Precision Diagnosis (Item 3.1)",
+        "# Graph Recall & Precision Diagnosis (Item 3.1 / Item 7.2)",
         "",
         f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%SZ')} (heuristic mode: `llm_enabled=False`, production extraction path only).",
+        "",
+        "> **Denominator Definitions**:",
+        "> - `recall_vs_hint_total = matched / hint_total` (denominator includes hints absent from evidence / masked).",
+        "> - `recall_present (with synthetic_id_spelled_out) = matched / present_in_evidence`, where `present_in_evidence = hint_total - not_in_evidence`.",
+        "> - `recall_present (excl. synthetic_id_spelled_out) = matched / (present_in_evidence - synthetic_id_spelled_out)`, excluding ASR letter-by-letter `SYN_*` renderings.",
         "",
         "## Per-Batch Summary",
         "",
@@ -586,7 +641,15 @@ def _render_diagnosis_markdown(results: list[dict[str, Any]]) -> str:
 
     lines.extend(["", "## Extraction Metrics By Type", ""])
     agg_type: dict[str, dict[str, int]] = {
-        t: {"hint_total": 0, "extracted_total": 0, "matched": 0, "missed": 0, "extra": 0}
+        t: {
+            "hint_total": 0,
+            "present_in_evidence": 0,
+            "synthetic_id_spelled_out": 0,
+            "extracted_total": 0,
+            "matched": 0,
+            "missed_present": 0,
+            "extra": 0,
+        }
         for t in ("phone", "upi", "bank_account")
     }
     agg_buckets: dict[str, int] = {b: 0 for b in MISS_BUCKETS}
@@ -602,14 +665,21 @@ def _render_diagnosis_markdown(results: list[dict[str, Any]]) -> str:
                 if len(agg_examples[b]) < 10:
                     agg_examples[b].append(ex)
 
-    lines.append("| Type | Hint Total | Extracted Total | Matched | Missed | Extra | Recall | Precision |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append(
+        "| Type | Hint Total | Present in Evidence | Spelled SYN Miss | Extracted Total | Matched | Missed (Present) | Extra | Recall vs Hint Total | Recall Present (With Spelled SYN) | Recall Present (Excl. Spelled SYN) | Precision |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for t in ("phone", "upi", "bank_account"):
         c = agg_type[t]
-        rec = f"{c['matched'] / c['hint_total']:.2%}" if c["hint_total"] else "n/a"
+        rec_tot = f"{c['matched'] / c['hint_total']:.2%}" if c["hint_total"] else "n/a"
+        rec_pres = f"{c['matched'] / c['present_in_evidence']:.2%}" if c["present_in_evidence"] else "n/a"
+        pres_excl = c["present_in_evidence"] - c["synthetic_id_spelled_out"]
+        rec_excl = f"{c['matched'] / pres_excl:.2%}" if pres_excl else "n/a"
         prec = f"{c['matched'] / c['extracted_total']:.2%}" if c["extracted_total"] else "n/a"
         lines.append(
-            f"| `{t}` | {c['hint_total']} | {c['extracted_total']} | {c['matched']} | {c['missed']} | {c['extra']} | {rec} | {prec} |"
+            f"| `{t}` | {c['hint_total']} | {c['present_in_evidence']} | {c['synthetic_id_spelled_out']} | "
+            f"{c['extracted_total']} | {c['matched']} | {c['missed_present']} | {c['extra']} | "
+            f"{rec_tot} | {rec_pres} | {rec_excl} | {prec} |"
         )
 
     lines.extend(["", "## Miss Analysis Buckets (All Evaluated Batches)", ""])
@@ -655,16 +725,19 @@ def _render_diagnosis_markdown(results: list[dict[str, Any]]) -> str:
         )
 
     total_present_missed = sum(v for k, v in agg_buckets.items() if k != "not_in_evidence")
+    total_spelled_syn = agg_buckets["synthetic_id_spelled_out"]
     total_matched = sum(agg_type[t]["matched"] for t in ("phone", "upi", "bank_account"))
     total_present = total_matched + total_present_missed
+    total_present_excl = total_present - total_spelled_syn
     present_recall = f"{total_matched / total_present:.2%}" if total_present else "n/a"
+    present_recall_excl = f"{total_matched / total_present_excl:.2%}" if total_present_excl else "n/a"
 
     lines.extend([
         "",
         "## Diagnosis Summary & Target Comparison",
         "",
-        f"- **Present-in-evidence recall**: `{total_matched} / {total_present}` = **{present_recall}** (target `>=95%`).",
-        f"- **Extractor threshold check (Item 3.1.4)**: Only `{total_present_missed}` missed entity across all 12 batches is present in evidence (`separator/format variant`: `{agg_buckets['separator/format variant']}`, all other present-in-evidence buckets `0`; `not_in_evidence`: `{agg_buckets['not_in_evidence']}`). Since every present-in-evidence bucket affects `< 5` hints, no synthetic extractor workaround was added.",
+        f"- **Present-in-evidence recall (with `synthetic_id_spelled_out`)**: `{total_matched} / {total_present}` = **{present_recall}** (excluding `synthetic_id_spelled_out`: `{total_matched} / {total_present_excl}` = **{present_recall_excl}**, target `>=95%`).",
+        f"- **Residual reconciliation (Items 6.1 & 7.2)**: Only `{total_present_missed}` missed hints across all 12 batches are genuinely present in evidence (`synthetic_id_spelled_out`: `{total_spelled_syn}`, `separator/format variant`: `{agg_buckets['separator/format variant']}`, `Devanagari or spelled-out digits`: `{agg_buckets['Devanagari or spelled-out digits']}`; `not_in_evidence`: `{agg_buckets['not_in_evidence']}`). Earlier Step 5.1/6.1 counts (`99` in `Devanagari or spelled-out digits`) included entity-agnostic `>=5`-word OTP and other-entity runs in Batch 6 (`0` Devanagari numerals across all 1,150 dataset records; only `SYN_CASE_000521` has a `>=9`-word repeated 6-digit OTP; remaining `synthetic_id_spelled_out` hints are ASR letter-by-letter `SYN_*` renderings). No synthetic `SYN_*` extraction hacks were added.",
         "- **Ring groups & false merges**: `false_merge_clusters = 0` across all 10 labeled batches (target `0`). Zero ground-truth ring groups form a fully connected shared-entity component in evidence without missing bridging identifiers (`Exact (Connected in Evidence) = 0/0`).",
         "- **Batch 3 false-positive controls (Item 3.1.6)**: Clustered controls share dataset-planted benign service infrastructure phones (`SYN_PHONE_B3DS000`, `SYN_PHONE_B3DS004`) inside `transaction_data[0].counterparty_entity`. Per rule 3.1.6, linking/scoring rules were left unchanged and options are reported without modifying `graph_builder.py`.",
         "- **Victim role check (Item 3.1.7)**: Batch 3 has `0` sender/remitter/payer/victim transaction keys; Batch 5 has `58` `sender_entity` values formatted as `SYN_SENDER_B5_*` (not `phone`/`upi`/`bank_account`), so `victim` role links = `0` in Batches 3 & 5 (not extracted, not misclassified). Batch 6 uses `sender_entity_id: SYN_BANK_*`, producing `45` `victim` links.",

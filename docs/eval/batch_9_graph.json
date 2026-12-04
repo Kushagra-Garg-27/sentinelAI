@@ -17,7 +17,12 @@
       "matched": 17,
       "missed": 9,
       "extra": 0,
+      "present_in_evidence": 18,
+      "missed_present": 1,
+      "synthetic_id_spelled_out": 1,
       "recall": 0.6538,
+      "recall_present": 0.9444,
+      "recall_present_excl_spelled_synthetic": 1.0,
       "precision": 1.0
     },
     "upi": {
@@ -26,7 +31,12 @@
       "matched": 22,
       "missed": 2,
       "extra": 0,
+      "present_in_evidence": 22,
+      "missed_present": 0,
+      "synthetic_id_spelled_out": 0,
       "recall": 0.9167,
+      "recall_present": 1.0,
+      "recall_present_excl_spelled_synthetic": 1.0,
       "precision": 1.0
     },
     "bank_account": {
@@ -35,18 +45,56 @@
       "matched": 17,
       "missed": 3,
       "extra": 0,
+      "present_in_evidence": 17,
+      "missed_present": 0,
+      "synthetic_id_spelled_out": 0,
       "recall": 0.85,
+      "recall_present": 1.0,
+      "recall_present_excl_spelled_synthetic": 1.0,
       "precision": 1.0
     }
   },
   "miss_buckets": {
     "not_in_evidence": 13,
-    "separator/format variant": 1,
+    "synthetic_id_spelled_out": 1,
+    "separator/format variant": 0,
     "Devanagari or spelled-out digits": 0,
     "transaction key not read": 0,
     "country-code/prefix variant": 0,
     "case/handle variant": 0,
     "other": 0
+  },
+  "miss_buckets_by_type": {
+    "phone": {
+      "not_in_evidence": 8,
+      "synthetic_id_spelled_out": 1,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    },
+    "upi": {
+      "not_in_evidence": 2,
+      "synthetic_id_spelled_out": 0,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    },
+    "bank_account": {
+      "not_in_evidence": 3,
+      "synthetic_id_spelled_out": 0,
+      "separator/format variant": 0,
+      "Devanagari or spelled-out digits": 0,
+      "transaction key not read": 0,
+      "country-code/prefix variant": 0,
+      "case/handle variant": 0,
+      "other": 0
+    }
   },
   "miss_examples": {
     "not_in_evidence": [
@@ -121,7 +169,7 @@
         "field": "not present in evidence"
       }
     ],
-    "separator/format variant": [
+    "synthetic_id_spelled_out": [
       {
         "case_id": "SYN_CASE_000799",
         "entity_type": "phone",
@@ -130,6 +178,7 @@
         "field": "complaint_text"
       }
     ],
+    "separator/format variant": [],
     "Devanagari or spelled-out digits": [],
     "transaction key not read": [],
     "country-code/prefix variant": [],

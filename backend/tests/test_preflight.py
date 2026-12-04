@@ -130,6 +130,7 @@ async def test_preflight_failures_for_stale_alembic_and_missing_analyst(tmp_path
         database_url="postgresql+asyncpg://user:my_db_pw@127.0.0.1:59999/sentinelai",
         secret_key=None,
         upload_dir=str(tmp_path / "uploads"),
+        llm_enabled=True,
     )
 
     # DB passes on sqlite engine, but alembic_heads mismatch + 0 analysts + offline local_files_only=True

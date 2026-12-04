@@ -12,15 +12,18 @@ Usage:
 
 import argparse
 import asyncio
+import hashlib
 import json
 import math
 import os
 import platform
 import random
 import subprocess
+import tempfile
 import time
 import uuid
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -30,17 +33,26 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import selectinload
 from sqlalchemy.pool import StaticPool
 
+from sentinel.agents.fraud_intelligence import typology as fraud_typology_mod
+from sentinel.agents.threat_fusion import explainer as fusion_explainer_mod
 from sentinel.agents.threat_fusion.scorer import (
     explanation_names_top_signal,
     get_signal_contributions,
 )
+from sentinel.agents.voice_intelligence import signal_detector as voice_detector_mod
 from sentinel.config import get_settings
 from sentinel.database import Base
 from sentinel.models.case import Case
 from sentinel.models.case_entity_link import CaseEntityLink
 from sentinel.services.analysis_service import analyze_case
 from sentinel.services.dataset_loader import read_batch_cases
-from sentinel.services.llm import generate_completion, reset_ollama_status_cache
+from sentinel.services.llm import (
+    _last_llm_failure_reason,
+    generate_completion,
+    reset_ollama_status_cache,
+)
+
+ALL_LLM_MODULES = ("voice", "fraud", "fusion")
 
 ALL_BATCHES = list(range(1, 13))
 
@@ -200,7 +212,93 @@ def _has_both_transcripts(raw: dict[str, Any]) -> bool:
     return False
 
 
-async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _parse_llm_modules(raw_modules: str | None) -> tuple[str, ...]:
+    if not raw_modules or not raw_modules.strip():
+        return ALL_LLM_MODULES
+    parts = [p.strip().lower() for p in raw_modules.split(",") if p.strip()]
+    ordered = [m for m in ALL_LLM_MODULES if m in set(parts)]
+    invalid = [p for p in parts if p not in ALL_LLM_MODULES]
+    if invalid:
+        raise ValueError(f"Unsupported --llm-modules value(s): {invalid}; choose from {ALL_LLM_MODULES}")
+    if not ordered:
+        raise ValueError("At least one module must be specified in --llm-modules")
+    return tuple(ordered)
+
+
+@contextmanager
+def _scoped_llm_modules(enabled_modules: tuple[str, ...]):
+    """Temporarily stub generate_completion to None for disabled LLM modules."""
+    async def _disabled_generate(*_args: Any, **_kwargs: Any) -> None:
+        _last_llm_failure_reason.set("llm_offline")
+
+    saved: list[tuple[Any, Any]] = []
+    module_targets = {
+        "voice": voice_detector_mod,
+        "fraud": fraud_typology_mod,
+        "fusion": fusion_explainer_mod,
+    }
+    try:
+        for short_name, mod_obj in module_targets.items():
+            if short_name not in enabled_modules:
+                saved.append((mod_obj, mod_obj.generate_completion))
+                mod_obj.generate_completion = _disabled_generate  # type: ignore[assignment]
+        yield
+    finally:
+        for mod_obj, orig_fn in saved:
+            mod_obj.generate_completion = orig_fn  # type: ignore[assignment]
+
+
+def _checkpoint_file_path(
+    *,
+    mode: str,
+    model_tag: str,
+    llm_modules: tuple[str, ...],
+    batches: list[int],
+    sample: int | None,
+    seed: int,
+    transcript_field: str,
+) -> Path:
+    ckpt_dir = Path(tempfile.gettempdir()) / "sentinel_eval_checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    key_obj = {
+        "mode": mode,
+        "model": model_tag,
+        "llm_modules": list(llm_modules),
+        "batches": batches,
+        "sample": sample,
+        "seed": seed,
+        "transcript_field": transcript_field,
+    }
+    digest = hashlib.sha256(json.dumps(key_obj, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+    safe_model = model_tag.replace(":", "_").replace("/", "_")
+    return ckpt_dir / f"ckpt_{mode}_{safe_model}_{digest}.jsonl"
+
+
+def _load_checkpoint_records(ckpt_path: Path) -> dict[tuple[int, str], dict[str, Any]]:
+    loaded: dict[tuple[int, str], dict[str, Any]] = {}
+    if not ckpt_path.exists():
+        return loaded
+    for line in ckpt_path.read_text(encoding="utf-8").splitlines():
+        raw = line.strip()
+        if not raw:
+            continue
+        try:
+            rec = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(rec, dict) and "batch" in rec and "case_id" in rec:
+            loaded[(int(rec["batch"]), str(rec["case_id"]))] = rec
+    return loaded
+
+
+async def _run_batch(
+    batch_num: int,
+    items: list[dict[str, Any]],
+    *,
+    checkpoint_path: Path | None = None,
+    cached_records: dict[tuple[int, str], dict[str, Any]] | None = None,
+    progress_prefix: str = "",
+) -> list[dict[str, Any]]:
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -215,6 +313,10 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
     async with session_maker() as db:
         id_map: list[tuple[uuid.UUID, dict[str, Any]]] = []
         for item in items:
+            key = (batch_num, str(item["case_id"]))
+            if cached_records and key in cached_records:
+                id_map.append((uuid.uuid5(uuid.NAMESPACE_DNS, item["case_id"]), item))
+                continue
             cid = uuid.uuid5(uuid.NAMESPACE_DNS, item["case_id"])
             db.add(
                 Case(
@@ -230,6 +332,10 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
         await db.commit()
 
         for cid, item in id_map:
+            key = (batch_num, str(item["case_id"]))
+            if cached_records and key in cached_records:
+                records.append(cached_records[key])
+                continue
             t0 = time.perf_counter()
             case_obj = await analyze_case(cid, db)
             elapsed_s = time.perf_counter() - t0
@@ -298,45 +404,53 @@ async def _run_batch(batch_num: int, items: list[dict[str, Any]]) -> list[dict[s
                         "eval_duration_ms": llm_dict.get("eval_duration_ms"),
                     })
 
-            records.append(
-                {
-                    "batch": batch_num,
-                    "case_id": item["case_id"],
-                    "transcript_source": item.get("transcript_source", "none"),
-                    "has_both_transcripts": _has_both_transcripts(item.get("raw") or {}),
-                    "ground_truth": item.get("ground_truth") or {},
-                    "pred_typology": pred_typ,
-                    "pred_signal_types": sorted(pred_sigs),
-                    "risk_score": int(case_obj.risk_score or 0),
-                    "priority_tier": str(case_obj.priority_tier or "LOW"),
-                    "degraded": bool(meta.get("degraded")),
-                    "partial_analysis": bool(meta.get("partial_analysis")),
-                    "grounding_passed": bool(grounding.get("passed", False)),
-                    "signal_count": len(sigs),
-                    "names_a_signal": _explanation_names_signal(
-                        case_obj.explanation or "", sigs, entity_vals
-                    ),
-                    "has_contributing_signal": top_contrib is not None,
-                    "names_top_signal": (
-                        explanation_names_top_signal(case_obj.explanation or "", top_contrib)
-                        if top_contrib is not None
-                        else None
-                    ),
-                    "top_signal_not_named": bool(grounding.get("top_signal_not_named", False)),
-                    "elapsed_seconds": round(elapsed_s, 6),
-                    "module_timings_ms": {
-                        k: float(stage_timings.get(k, 0.0))
-                        for k in (
-                            "voice_intelligence",
-                            "entity_extraction",
-                            "fraud_intelligence",
-                            "graph_intelligence",
-                            "threat_fusion",
-                        )
-                    },
-                    "llm_calls": llm_calls,
-                }
-            )
+            rec = {
+                "batch": batch_num,
+                "case_id": item["case_id"],
+                "transcript_source": item.get("transcript_source", "none"),
+                "has_both_transcripts": _has_both_transcripts(item.get("raw") or {}),
+                "ground_truth": item.get("ground_truth") or {},
+                "pred_typology": pred_typ,
+                "pred_signal_types": sorted(pred_sigs),
+                "risk_score": int(case_obj.risk_score or 0),
+                "priority_tier": str(case_obj.priority_tier or "LOW"),
+                "degraded": bool(meta.get("degraded")),
+                "partial_analysis": bool(meta.get("partial_analysis")),
+                "grounding_passed": bool(grounding.get("passed", False)),
+                "signal_count": len(sigs),
+                "names_a_signal": _explanation_names_signal(
+                    case_obj.explanation or "", sigs, entity_vals
+                ),
+                "has_contributing_signal": top_contrib is not None,
+                "names_top_signal": (
+                    explanation_names_top_signal(case_obj.explanation or "", top_contrib)
+                    if top_contrib is not None
+                    else None
+                ),
+                "top_signal_not_named": bool(grounding.get("top_signal_not_named", False)),
+                "elapsed_seconds": round(elapsed_s, 6),
+                "module_timings_ms": {
+                    k: float(stage_timings.get(k, 0.0))
+                    for k in (
+                        "voice_intelligence",
+                        "entity_extraction",
+                        "fraud_intelligence",
+                        "graph_intelligence",
+                        "threat_fusion",
+                    )
+                },
+                "llm_calls": llm_calls,
+            }
+            records.append(rec)
+            if checkpoint_path is not None:
+                with checkpoint_path.open("a", encoding="utf-8") as ckpt_f:
+                    ckpt_f.write(json.dumps(rec) + "\n")
+                    ckpt_f.flush()
+            if progress_prefix:
+                print(
+                    f"{progress_prefix} b{batch_num}:{item['case_id']} {elapsed_s:.2f}s deg={rec['degraded']}",
+                    flush=True,
+                )
 
     await engine.dispose()
     return records
@@ -515,6 +629,26 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
         if c.get("tokens_per_second") is not None
     )
 
+    per_module_llm: dict[str, dict[str, Any]] = {}
+    for mod_name in ("voice_intelligence", "fraud_intelligence", "threat_fusion"):
+        m_calls = [c for c in all_llm_calls if c.get("module") == mod_name]
+        m_n = len(m_calls)
+        m_ftv = sum(1 for c in m_calls if c.get("first_try_valid"))
+        m_ret = sum(1 for c in m_calls if c.get("retried"))
+        m_fb = sum(1 for c in m_calls if c.get("fallback_used"))
+        m_tr = sum(1 for c in m_calls if c.get("truncated"))
+        per_module_llm[mod_name] = {
+            "calls_total": m_n,
+            "first_try_valid_count": m_ftv,
+            "first_try_valid_rate": round(m_ftv / m_n, 4) if m_n else 0.0,
+            "retry_count": m_ret,
+            "retry_rate": round(m_ret / m_n, 4) if m_n else 0.0,
+            "fallback_count": m_fb,
+            "fallback_rate": round(m_fb / m_n, 4) if m_n else 0.0,
+            "truncated_count": m_tr,
+            "truncated_rate": round(m_tr / m_n, 4) if m_n else 0.0,
+        }
+
     return {
         "mode": mode,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
@@ -568,6 +702,7 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "truncated_rate": round(truncated_n / llm_call_n, 4) if llm_call_n else 0.0,
             "tokens_per_second_median": round(_percentile(tps_vals, 0.50), 2) if tps_vals else 0.0,
             "tokens_per_second_mean": round(sum(tps_vals) / len(tps_vals), 2) if tps_vals else 0.0,
+            "per_module": per_module_llm,
         },
         "latency_seconds": {
             "p50": round(_percentile(latencies, 0.50), 4),
@@ -796,8 +931,8 @@ def _render_latency_markdown(report: dict[str, Any]) -> str:
         vs = row["voice_signals"]
         au = vs["authority_impersonation"]
         ur = vs["urgency_fear"]
-        au_pr = f"{au['precision']:.1%} / {au['recall']:.1%}" if au["precision"] is not None and au["recall"] is not None else "n/a"
-        ur_pr = f"{ur['precision']:.1%} / {ur['recall']:.1%}" if ur["precision"] is not None and ur["recall"] is not None else "n/a"
+        au_pr = f"{au['precision']:.1%} / {au['recall']:.1%} (TP={au['tp']},FP={au['fp']},FN={au['fn']})" if au["precision"] is not None and au["recall"] is not None else "n/a"
+        ur_pr = f"{ur['precision']:.1%} / {ur['recall']:.1%} (TP={ur['tp']},FP={ur['fp']},FN={ur['fn']})" if ur["precision"] is not None and ur["recall"] is not None else "n/a"
         typ_s = f"{typ['accuracy']:.2%} (n={typ['n']})" if typ["accuracy"] is not None else "n/a"
         if row["mode"] == "heuristic":
             tok_s = ftv_s = ret_s = fb_s = tr_s = res_s = "—"
@@ -863,6 +998,7 @@ async def run_evaluation(args: argparse.Namespace) -> None:
 
     # Live LLM mode benchmark (with matched heuristic baseline on identical sample)
     models = [m.strip() for m in (args.models or settings.llm_model_name).split(",") if m.strip()]
+    enabled_llm_modules = _parse_llm_modules(args.llm_modules)
     prev_model = settings.llm_model_name
     prev_disable_thinking = settings.llm_disable_thinking
     prev_enabled = settings.llm_enabled
@@ -883,27 +1019,68 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             settings.llm_model_name = model_tag
             settings.llm_disable_thinking = model_tag.strip().lower().startswith("qwen3")
             reset_ollama_status_cache()
-            # 1 discarded warm-up call per model
-            await generate_completion(
-                prompt='Respond with valid JSON: {"ok": true}',
-                require_json=True,
-                num_predict=16,
+
+            ckpt_path = _checkpoint_file_path(
+                mode="llm",
+                model_tag=model_tag,
+                llm_modules=enabled_llm_modules,
+                batches=batches,
+                sample=args.sample,
+                seed=args.seed,
+                transcript_field=args.transcript_field,
             )
+            if args.resume:
+                cached = _load_checkpoint_records(ckpt_path)
+                print(
+                    f"[{model_tag}] Checkpoint ({ckpt_path}): resuming with {len(cached)} cached case(s)",
+                    flush=True,
+                )
+            else:
+                if ckpt_path.exists():
+                    ckpt_path.unlink()
+                cached = {}
+                print(f"[{model_tag}] Checkpoint ({ckpt_path}): fresh run", flush=True)
+
+            total_needed = sum(len(v) for v in selected_by_batch.values())
+            if len(cached) < total_needed:
+                # 1 discarded warm-up call per model
+                await generate_completion(
+                    prompt='Respond with valid JSON: {"ok": true}',
+                    require_json=True,
+                    num_predict=16,
+                )
+
             m_records: list[dict[str, Any]] = []
-            for b in sorted(selected_by_batch.keys()):
-                recs = await _run_batch(b, selected_by_batch[b])
-                m_records.extend(recs)
-                print(f"[{model_tag}] Evaluated batch {b}: {len(recs)} cases")
+            with _scoped_llm_modules(enabled_llm_modules):
+                for b in sorted(selected_by_batch.keys()):
+                    recs = await _run_batch(
+                        b,
+                        selected_by_batch[b],
+                        checkpoint_path=ckpt_path,
+                        cached_records=cached,
+                        progress_prefix=f"[{model_tag}]",
+                    )
+                    m_records.extend(recs)
+                    print(f"[{model_tag}] Evaluated batch {b}: {len(recs)} cases", flush=True)
 
             m_metrics = _compute_metrics(m_records, gt_coverage, "llm")
-            m_metrics["label"] = model_tag
+            m_metrics["label"] = (
+                model_tag
+                if enabled_llm_modules == ALL_LLM_MODULES
+                else f"{model_tag} ({','.join(enabled_llm_modules)})"
+            )
             m_metrics["model"] = model_tag
+            m_metrics["llm_modules"] = list(enabled_llm_modules)
             lt = m_metrics["llm_telemetry"]
             lat = m_metrics["latency_seconds"]
             target_s = getattr(settings, "latency_target_seconds", 90)
             m_metrics["pass_latency_target"] = (
                 lat["p95"] <= target_s and lt["first_try_valid_rate"] >= 0.95
             )
+            m_metrics["pass_latency_targets"] = {
+                str(t): (lat["p95"] <= t and lt["first_try_valid_rate"] >= 0.95)
+                for t in (90, 120, 150)
+            }
             m_metrics["ollama_ps_after"] = await asyncio.to_thread(
                 _run_cmd_text, ["ollama", "ps"], 5, "unavailable"
             )
@@ -920,11 +1097,20 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         "sample_size": total_selected,
         "seed": args.seed,
         "batches": batches,
+        "llm_modules": list(enabled_llm_modules),
         "latency_target_seconds": getattr(settings, "latency_target_seconds", 90),
         "hardware": hw,
         "rows": rows,
     }
-    json_path = out_dir / f"pipeline_llm_n{total_selected}_{date_tag}.json"
+    mod_prefix = (
+        "pipeline_llm"
+        if enabled_llm_modules == ALL_LLM_MODULES
+        else f"calibration_{'_'.join(enabled_llm_modules)}"
+    )
+    json_path = out_dir / f"{mod_prefix}_n{total_selected}_{date_tag}.json"
+    if json_path.exists():
+        hms_tag = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        json_path = out_dir / f"{mod_prefix}_n{total_selected}_{hms_tag}.json"
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     if not args.skip_latency_md:
         lat_md = out_dir / "LATENCY.md"
@@ -937,6 +1123,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate SentinelAI pipeline against synthetic dataset.")
     parser.add_argument("--mode", choices=["heuristic", "llm"], default="heuristic")
     parser.add_argument("--models", default=None, help="Comma-separated Ollama model tags for --mode llm")
+    parser.add_argument(
+        "--llm-modules",
+        default=None,
+        help="Comma-separated subset of voice,fraud,fusion to run via LLM in --mode llm",
+    )
     parser.add_argument("--batches", default="all", help="'all' or comma-separated batch numbers")
     parser.add_argument("--sample", type=int, default=None, help="Optional sample size N")
     parser.add_argument("--seed", type=int, default=42)
@@ -948,6 +1139,7 @@ def main() -> None:
     )
     parser.add_argument("--out", default="docs/eval/")
     parser.add_argument("--skip-latency-md", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="Resume from per-case JSONL checkpoint")
     args = parser.parse_args()
     asyncio.run(run_evaluation(args))
 

@@ -19,6 +19,7 @@ import importlib.util
 import os
 import shutil
 import sys
+import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -464,8 +465,12 @@ async def run_preflight(
                 async with active_factory() as session:
                     seeded = await load_and_run_demo_scenario(session)
                     await session.commit()
-                high_count = sum(1 for item in seeded if item.get("priority_tier") == "HIGH")
-                clustered = sum(1 for item in seeded if item.get("cluster_id"))
+                    seeded_ids = [uuid.UUID(item["id"]) for item in seeded]
+                    db_cases = (
+                        await session.execute(select(Case).where(Case.id.in_(seeded_ids)))
+                    ).scalars().all()
+                high_count = sum(1 for c in db_cases if c.priority_tier == "HIGH")
+                clustered = sum(1 for c in db_cases if c.cluster_id is not None)
                 results.append(
                     PreflightCheck(
                         "demo_scenario",

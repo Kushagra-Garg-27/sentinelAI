@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from sentinel.config import Settings
+from sentinel.config import Settings, get_settings
 from sentinel.database import Base
 from sentinel.models import Analyst, Entity, WatchlistEntry
 from sentinel.scripts.preflight import format_preflight_report, run_preflight
@@ -38,6 +38,7 @@ async def test_preflight_default_vs_require_llm_and_seed_demo(tmp_path: Path, mo
     secret_sentinel = "super-secret-jwt-value-do-not-print"
     analyst_secret = "super-secret-analyst-password"
     monkeypatch.setenv("SECRET_KEY", secret_sentinel)
+    monkeypatch.setattr(get_settings(), "llm_enabled", False)
 
     async with factory() as session:
         analyst = Analyst(
@@ -91,6 +92,7 @@ async def test_preflight_default_vs_require_llm_and_seed_demo(tmp_path: Path, mo
     assert by_key["storage"].status == "PASS"
     assert by_key["watchlist"].status == "PASS"
     assert by_key["demo_scenario"].status == "PASS"
+    assert "seeded 5 demo cases (high_risk=3, clustered=3)" in by_key["demo_scenario"].detail
 
     report_default, exit_default = format_preflight_report(checks_default)
     assert exit_default == 0

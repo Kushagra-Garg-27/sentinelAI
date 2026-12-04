@@ -10,6 +10,7 @@ import logging
 from typing import Any
 
 import httpx
+from pydantic import BaseModel, Field
 
 from sentinel.agents.threat_fusion.scorer import get_signal_contributions
 from sentinel.config import get_settings
@@ -20,20 +21,25 @@ from sentinel.services.llm import (
 
 logger = logging.getLogger("sentinel.threat_fusion.explainer")
 
+_EMPTY_STATE_TEXT = "No contributing signals were found. No prior case connections found."
 
-EXPLAINER_SYSTEM_PROMPT = """You are SentinelAI Threat Fusion Intelligence Engine.
-Your duty is to generate an objective, evidence-grounded fraud intelligence assessment for law enforcement and bank fraud analysts.
-CRITICAL CONSTRAINTS:
-1. Ground every statement strictly in the provided structured signals and evidence excerpts.
-2. Cite specific signal types, confidence scores, and verbatim quotes where available.
-3. Explicitly justify the assigned Risk Score and Priority Tier.
-4. Note any gaps or conflicting signals (e.g. unverified audio, missing entity metadata).
-5. Recommend concrete next steps for human analysts (e.g. bank freezing, watchlist confirmation, CDR analysis).
-6. Do NOT hallucinate names, organizations, or facts not present in the provided signals.
-Output plain markdown text with clear headings:
-### Executive Summary
-### Key Evidence & Signal Attribution
-### Analyst Recommendations"""
+
+class FusionExplanationLLMResponse(BaseModel):
+    """Structured JSON schema passed to Ollama for Threat Fusion explanation."""
+
+    summary: str = Field(min_length=20)
+
+
+EXPLAINER_SYSTEM_PROMPT = """You are SentinelAI Threat Fusion Explainer.
+Output strictly valid JSON matching {"summary": "..."}.
+Inside "summary", write a concise forensic analyst summary in plain text:
+1. Plain text only (no markdown headings, no ###, no bold **, no bullets).
+2. Maximum 90 words total across 1 to 4 short lines.
+3. Line 1 MUST state what fraud behavior or risk indicator was detected and name the Top Contributing Signal verbatim in words.
+4. Do NOT state, quote, or mention any risk score or priority tier.
+5. Cite ONLY phone numbers, UPI IDs, bank accounts, amounts, and brief evidence explicitly listed in Allowed Entities, Transaction Summary, or Top Signals.
+6. If Top Contributing Signal is NONE, set "summary" to exact text:
+No contributing signals were found. No prior case connections found."""
 
 
 def generate_explanation_fallback(
@@ -181,6 +187,124 @@ def generate_explanation_fallback(
     return "\n".join(lines)
 
 
+def _signal_sort_key(signal: dict[str, Any]) -> tuple[float, float]:
+    contribs = get_signal_contributions([signal])
+    pts = float(contribs[0]["points"]) if contribs else 0.0
+    conf = float(signal.get("confidence", 0.0)) if isinstance(signal, dict) else 0.0
+    return (pts, conf)
+
+
+def _format_signal_summary(signal: dict[str, Any]) -> str:
+    contribs = get_signal_contributions([signal])
+    label = contribs[0]["label"] if contribs else str(signal.get("type") or "signal")
+    conf = float(signal.get("confidence", 0.0))
+    meta = signal.get("metadata") if isinstance(signal.get("metadata"), dict) else {}
+    parts = [f"{label} (type={signal.get('type')}, conf={conf:.2f})"]
+    if meta.get("typology_label"):
+        parts.append(f"typology={meta['typology_label']}")
+    entity_val = meta.get("entity_value") or meta.get("entity")
+    if entity_val:
+        parts.append(f"entity={entity_val}")
+    if meta.get("cluster_size"):
+        parts.append(f"cluster_size={meta['cluster_size']}")
+    linked = meta.get("linked_case_ids")
+    if isinstance(linked, list) and linked:
+        parts.append(f"linked_cases={len(linked)}")
+    excerpt = str(signal.get("excerpt") or "").strip()
+    if excerpt:
+        short_excerpt = excerpt[:120] + ("..." if len(excerpt) > 120 else "")
+        parts.append(f'evidence="{short_excerpt}"')
+    return "; ".join(parts)
+
+
+def _build_allowed_entities_list(
+    top_signals: list[dict[str, Any]],
+    transaction_data: dict[str, Any] | None,
+    case_context: dict[str, Any] | None,
+) -> list[str]:
+    seen: set[str] = set()
+    items: list[str] = []
+
+    def _add(label: str, val: Any) -> None:
+        if val is None:
+            return
+        sval = str(val).strip()
+        if not sval:
+            return
+        entry = f"{label} {sval}"
+        if entry.lower() not in seen:
+            seen.add(entry.lower())
+            items.append(entry)
+
+    if case_context and isinstance(case_context.get("entities"), list):
+        for ent in case_context["entities"]:
+            if isinstance(ent, dict):
+                _add(str(ent.get("type") or "entity"), ent.get("value"))
+            else:
+                _add(str(getattr(ent, "type", "entity")), getattr(ent, "value", None))
+
+    for sig in top_signals:
+        meta = sig.get("metadata") if isinstance(sig, dict) else None
+        if isinstance(meta, dict):
+            _add(str(meta.get("entity_type") or "entity"), meta.get("entity_value") or meta.get("entity"))
+
+    if isinstance(transaction_data, dict):
+        for key in ("upi_id", "beneficiary_upi", "payee_upi", "phone", "phone_number", "account_number", "bank_account"):
+            if transaction_data.get(key):
+                _add(key, transaction_data[key])
+    return items
+
+
+def _build_fusion_prompt(
+    signals: list[dict[str, Any]],
+    transaction_data: dict[str, Any] | None,
+    case_context: dict[str, Any] | None,
+) -> str:
+    contribs = get_signal_contributions(signals)
+    top_label = contribs[0]["label"] if contribs else "NONE"
+    ranked_signals = sorted(
+        [s for s in (signals or []) if isinstance(s, dict)],
+        key=_signal_sort_key,
+        reverse=True,
+    )[:5]
+
+    allowed_entities = _build_allowed_entities_list(ranked_signals, transaction_data, case_context)
+    entities_line = ", ".join(allowed_entities) if allowed_entities else "None"
+
+    tx_parts: list[str] = []
+    if isinstance(transaction_data, dict):
+        amt = transaction_data.get("amount")
+        if amt is not None:
+            tx_parts.append(f"amount=INR {amt}")
+    tx_line = ", ".join(tx_parts) if tx_parts else "None"
+
+    if ranked_signals:
+        sig_lines = "\n".join(
+            f"{idx}. {_format_signal_summary(sig)}"
+            for idx, sig in enumerate(ranked_signals, start=1)
+        )
+    else:
+        sig_lines = "None"
+
+    case_id = case_context.get("id", "N/A") if case_context else "N/A"
+    if top_label == "NONE":
+        directive = f'Top Contributing Signal is NONE. Output summary: "{_EMPTY_STATE_TEXT}"'
+    else:
+        directive = (
+            f'Summarize in 2 to 4 short plain-text lines (<=90 words total), no headings, '
+            f'starting Line 1 by describing what was detected and naming "{top_label}" verbatim without stating score or tier.'
+        )
+
+    return (
+        f"Case: {case_id}\n"
+        f"Top Contributing Signal: {top_label}\n"
+        f"Transaction Summary: {tx_line}\n"
+        f"Allowed Entities: {entities_line}\n"
+        f"Top Signals (max 5):\n{sig_lines}\n"
+        f"{directive}"
+    )
+
+
 async def generate_threat_explanation_with_source(
     signals: list[dict[str, Any]],
     risk_score: int,
@@ -195,28 +319,28 @@ async def generate_threat_explanation_with_source(
         tuple of (explanation_text, explanation_source) where source is
         "llm" or "deterministic_template".
     """
-    prompt = f"""Generate an intelligence assessment for Case {case_context.get('id', 'N/A') if case_context else 'N/A'}.
-
-EVALUATION SUMMARY:
-- Deterministic Risk Score: {risk_score}/100
-- Priority Tier: {priority_tier}
-- Transaction Details: {transaction_data or 'None provided'}
-
-ACCUMULATED STRUCTURED SIGNALS:
-{signals}
-
-Write the assessment adhering strictly to the provided signals. Do not invent any details not provided."""
+    prompt = _build_fusion_prompt(
+        signals=signals,
+        transaction_data=transaction_data,
+        case_context=case_context,
+    )
 
     try:
         clear_last_llm_failure_reason()
         completion = await generate_completion(
             prompt=prompt,
             system_prompt=EXPLAINER_SYSTEM_PROMPT,
-            require_json=False,
+            require_json=True,
+            schema_model=FusionExplanationLLMResponse,
             num_predict=getattr(get_settings(), "llm_num_predict_fusion", 400),
         )
-        if completion and isinstance(completion, str) and len(completion.strip()) > 50:
-            return completion.strip(), "llm"
+        extracted_text = (
+            str(completion.get("summary") or "").strip()
+            if isinstance(completion, dict)
+            else (completion.strip() if isinstance(completion, str) else "")
+        )
+        if len(extracted_text) >= 20:
+            return extracted_text, "llm"
     except (httpx.HTTPError, OSError, ValueError, RuntimeError) as exc:
         logger.warning("Error calling LLM for threat explanation: %s", exc)
 

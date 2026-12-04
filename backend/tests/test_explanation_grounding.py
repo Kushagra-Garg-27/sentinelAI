@@ -133,13 +133,17 @@ async def test_ungrounded_llm_explanation_triggers_template_fallback(
                         )
                     },
                 )
-            # Hallucinated phone + invented amount + wrong score (> 50 chars)
+            # Hallucinated phone + invented amount + wrong score
             return httpx.Response(
                 200,
                 json={
-                    "response": (
-                        "### Executive Summary\nRisk Score: 12/100 (Priority: LOW). "
-                        "Caller +91-9123456789 demanded ₹9,99,000 immediately."
+                    "response": json.dumps(
+                        {
+                            "summary": (
+                                "### Executive Summary\nRisk Score: 12/100 (Priority: LOW). "
+                                "Caller +91-9123456789 demanded ₹9,99,000 immediately."
+                            )
+                        }
                     )
                 },
             )

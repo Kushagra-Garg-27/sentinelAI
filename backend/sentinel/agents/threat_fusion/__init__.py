@@ -40,10 +40,26 @@ async def fuse_threat_intelligence_with_meta(
         transaction_data=transaction_dict,
     )
 
+    entities_for_grounding: list[Any] = list(extracted_entities or [])
+    if not entities_for_grounding and getattr(case, "entity_links", None):
+        entities_for_grounding = [
+            link.entity for link in case.entity_links if getattr(link, "entity", None) is not None
+        ]
+
+    serialized_entities = [
+        {
+            "type": ent.get("type") if isinstance(ent, dict) else getattr(ent, "type", "entity"),
+            "value": ent.get("value") if isinstance(ent, dict) else getattr(ent, "value", None),
+        }
+        for ent in entities_for_grounding
+        if (ent.get("value") if isinstance(ent, dict) else getattr(ent, "value", None))
+    ]
+
     # Step 2: Context-grounded plain-language explanation citing signals
     case_context = {
         "id": str(case.id),
         "status": case.status,
+        "entities": serialized_entities,
     }
     explanation, explanation_source = await generate_threat_explanation_with_source(
         signals=accumulated_signals,
@@ -52,12 +68,6 @@ async def fuse_threat_intelligence_with_meta(
         transaction_data=transaction_dict,
         case_context=case_context,
     )
-
-    entities_for_grounding: list[Any] = list(extracted_entities or [])
-    if not entities_for_grounding and getattr(case, "entity_links", None):
-        entities_for_grounding = [
-            link.entity for link in case.entity_links if getattr(link, "entity", None) is not None
-        ]
 
     structured_input = {
         "entities": entities_for_grounding,

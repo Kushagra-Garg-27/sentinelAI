@@ -128,7 +128,11 @@ async def test_llm_concurrency_semaphore_bounds_inflight_requests(
                     }
                 else:
                     payload = {
-                        "response": "### Executive Summary\nEvidence indicates a coordinated digital arrest fraud attempt requiring analyst review."
+                        "response": json.dumps(
+                            {
+                                "summary": "Digital Arrest detected involving coordinated impersonation requiring analyst review."
+                            }
+                        )
                     }
                 return httpx.Response(200, json=payload)
             finally:

@@ -230,3 +230,149 @@ async def test_heuristic_top_contributing_signal_named_over_200_dataset_cases(
     assert contrib_cases > 0
     assert top_named == contrib_cases
 
+
+@pytest.mark.asyncio
+async def test_explainer_llm_prompt_budget_top5_and_empty_state(monkeypatch: pytest.MonkeyPatch):
+    """Item 8.3: Fusion passes top 5 signals + allowed entities (no score/tier/blobs), num_predict=400, plain text."""
+    import json
+    from types import SimpleNamespace
+
+    import httpx
+
+    from sentinel.agents.threat_fusion import explainer as explainer_mod
+    from sentinel.agents.threat_fusion import fuse_threat_intelligence_with_meta
+    from sentinel.services import llm as llm_mod
+
+    llm_mod.reset_ollama_status_cache()
+    active_settings = SimpleNamespace(
+        ollama_base_url="http://mock-ollama:11434",
+        llm_model_name="qwen2.5:3b",
+        llm_enabled=True,
+        llm_seed=42,
+        llm_disable_thinking=False,
+        llm_timeout_seconds=10,
+        llm_keep_alive="30m",
+        llm_num_ctx=4096,
+        llm_max_concurrency=1,
+        llm_num_predict_fusion=400,
+    )
+    monkeypatch.setattr(llm_mod, "get_settings", lambda: active_settings)
+    monkeypatch.setattr(explainer_mod, "get_settings", lambda: active_settings)
+
+    captured_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "qwen2.5:3b"}]})
+        if request.url.path == "/api/generate":
+            body = json.loads(request.content.decode("utf-8"))
+            captured_payloads.append(body)
+            prompt_text = body.get("prompt", "")
+            if "Top Contributing Signal: NONE" in prompt_text:
+                return httpx.Response(
+                    200,
+                    json={
+                        "response": json.dumps(
+                            {
+                                "summary": "No contributing signals were found. No prior case connections found."
+                            }
+                        )
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(
+                        {
+                            "summary": (
+                                "Watchlist Hit detected linking mule@oksbi with repeated impersonation reports.\n"
+                                "Immediate analyst review recommended for INR 150,000 transaction."
+                            )
+                        }
+                    )
+                },
+            )
+        return httpx.Response(404)
+
+    original_async_client = httpx.AsyncClient
+
+    def _patched_client(**kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return original_async_client(**kwargs)
+
+    monkeypatch.setattr(llm_mod.httpx, "AsyncClient", _patched_client)
+
+    many_signals = [
+        {
+            "type": "watchlist_match",
+            "confidence": 1.0,
+            "metadata": {"entity": "mule@oksbi", "prior_cases_count": 3},
+        },
+        {
+            "type": "authority_impersonation",
+            "confidence": 0.9,
+            "excerpt": "Fake CBI warning",
+        },
+        {
+            "type": "urgency_fear",
+            "confidence": 0.85,
+            "excerpt": "Transfer right now",
+        },
+        {
+            "type": "typology",
+            "confidence": 0.8,
+            "metadata": {"typology_label": "digital_arrest"},
+        },
+        {
+            "type": "entity_link",
+            "confidence": 0.75,
+            "metadata": {"entity_value": "9810011223", "linked_case_ids": ["a", "b"], "cluster_size": 3},
+        },
+        {
+            "type": "typology",
+            "confidence": 0.1,
+            "metadata": {"typology_label": "other_fraud", "sentinel_marker": "LOWEST_SIGNAL_EXCLUDED"},
+        },
+    ]
+    case = Case(
+        id=uuid.uuid4(),
+        status="submitted",
+        complaint_text="UNIQUE_RAW_COMPLAINT_BLOB_DO_NOT_SEND",
+        transcript="UNIQUE_RAW_TRANSCRIPT_BLOB_DO_NOT_SEND",
+        transaction_data={"amount": 150000, "upi_id": "mule@oksbi"},
+    )
+    score, tier, expl, src, grounding = await fuse_threat_intelligence_with_meta(
+        case=case,
+        accumulated_signals=many_signals,
+        extracted_entities=[{"type": "upi", "value": "mule@oksbi"}],
+    )
+    assert src == "llm"
+    assert grounding["passed"] is True
+    assert grounding["top_signal_not_named"] is False
+    assert len(expl.split()) <= 90
+    assert len([ln for ln in expl.splitlines() if ln.strip()]) <= 4
+    assert "###" not in expl
+
+    sent = captured_payloads[0]
+    assert (sent.get("options") or {}).get("num_predict") == 400
+    assert "summary" in ((sent.get("format") or {}).get("properties") or {})
+    prompt = sent["prompt"]
+    assert "UNIQUE_RAW_COMPLAINT_BLOB_DO_NOT_SEND" not in prompt
+    assert "UNIQUE_RAW_TRANSCRIPT_BLOB_DO_NOT_SEND" not in prompt
+    assert f"{score}/100" not in prompt
+    assert f"Priority Tier: {tier}" not in prompt
+    assert "mule@oksbi" in prompt
+    assert "6." not in prompt  # At most 5 signals passed
+
+    # Zero-signal case emits empty-state sentence cleanly
+    empty_case = Case(id=uuid.uuid4(), status="submitted", complaint_text="Normal query.")
+    _s2, _t2, empty_expl, empty_src, empty_ground = await fuse_threat_intelligence_with_meta(
+        case=empty_case,
+        accumulated_signals=[],
+        extracted_entities=[],
+    )
+    assert empty_src == "llm"
+    assert empty_ground["passed"] is True
+    assert "no contributing signals" in empty_expl.lower()
+    assert "no prior case connections" in empty_expl.lower()
+

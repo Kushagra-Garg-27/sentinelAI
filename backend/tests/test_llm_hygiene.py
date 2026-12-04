@@ -254,7 +254,8 @@ async def test_done_reason_length_no_retry_degraded_and_records_llm_metrics(
             seen_num_predict.append((body.get("options") or {}).get("num_predict"))
             fmt = body.get("format")
             # Truncate Voice (no retry) and Fraud (no retry), succeed Fusion with valid telemetry
-            if isinstance(fmt, dict):
+            props = (fmt.get("properties") or {}) if isinstance(fmt, dict) else {}
+            if "signals" in props or "typology_label" in props:
                 return httpx.Response(
                     200,
                     json={
@@ -268,9 +269,12 @@ async def test_done_reason_length_no_retry_degraded_and_records_llm_metrics(
             return httpx.Response(
                 200,
                 json={
-                    "response": (
-                        "### Executive Summary\n"
-                        "Risk Score: 25/100 (LOW priority). Digital Arrest indicators present."
+                    "response": json.dumps(
+                        {
+                            "summary": (
+                                "Digital Arrest indicators present across caller evidence and entity records."
+                            )
+                        }
                     ),
                     "done_reason": "stop",
                     "eval_count": 50,

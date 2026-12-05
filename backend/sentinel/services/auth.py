@@ -30,7 +30,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
             plain_password.encode("utf-8"),
             hashed_password.encode("utf-8"),
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - bcrypt raises ValueError/TypeError across malformed hashes
         return False
 
 

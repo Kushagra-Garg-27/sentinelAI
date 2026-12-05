@@ -6,6 +6,7 @@ and unhandled server errors with X-Request-ID correlation while preserving stand
 """
 
 import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse

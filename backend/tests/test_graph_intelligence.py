@@ -6,23 +6,23 @@ cross-case entity linking, and Louvain community detection.
 """
 
 import uuid
+
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.agents.graph_intelligence.entity_extractor import (
     extract_entities_from_case,
+    normalize_account,
     normalize_phone,
     normalize_upi,
-    normalize_account,
 )
 from sentinel.agents.graph_intelligence.geo_enricher import enrich_entity_geography
 from sentinel.agents.graph_intelligence.graph_builder import (
-    link_case_entities,
     compute_clusters_and_cross_links,
+    link_case_entities,
 )
 from sentinel.models.case import Case
-from sentinel.models.entity import Entity
 from sentinel.models.case_entity_link import CaseEntityLink
 
 
@@ -108,7 +108,7 @@ async def test_cross_case_linking_and_clustering(db_session: AsyncSession):
     await link_case_entities(case2, db_session)
 
     # Run clustering on Case 2
-    cluster_id2, signals2, topology2 = await compute_clusters_and_cross_links(case2, db_session)
+    cluster_id2, signals2, _topology2 = await compute_clusters_and_cross_links(case2, db_session)
     assert cluster_id2 is not None
     assert len(signals2) > 0
     link_signal2 = next(s for s in signals2 if s["type"] == "entity_link")
@@ -127,7 +127,7 @@ async def test_cross_case_linking_and_clustering(db_session: AsyncSession):
     await link_case_entities(case3, db_session)
 
     # Run clustering on Case 3
-    cluster_id3, signals3, topology3 = await compute_clusters_and_cross_links(case3, db_session)
+    cluster_id3, _signals3, topology3 = await compute_clusters_and_cross_links(case3, db_session)
     assert cluster_id3 is not None
     # All 3 cases belong to the same community cluster
     assert cluster_id3 == cluster_id2

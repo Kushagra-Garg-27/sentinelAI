@@ -168,14 +168,13 @@ def calculate_risk_score(
             score += 40.0 * conf
             has_fraud_indicators = True
 
-        elif stype == "entity_link":
-            if conf > 0.0 and meta.get("linked_case_ids"):
-                cluster_size = meta.get("cluster_size", 0)
-                if cluster_size >= 3:
-                    score += 25.0  # Organized multi-case fraud ring
-                else:
-                    score += 15.0
-                has_fraud_indicators = True
+        elif stype == "entity_link" and conf > 0.0 and meta.get("linked_case_ids"):
+            cluster_size = meta.get("cluster_size", 0)
+            if cluster_size >= 3:
+                score += 25.0  # Organized multi-case fraud ring
+            else:
+                score += 15.0
+            has_fraud_indicators = True
 
     # Financial transaction factor
     if transaction_data and isinstance(transaction_data, dict):

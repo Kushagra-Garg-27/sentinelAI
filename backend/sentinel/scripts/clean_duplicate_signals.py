@@ -59,7 +59,7 @@ async def clean_via_sqlalchemy() -> bool:
             else:
                 logger.info("SQLAlchemy: All cases already have clean signals.")
         return True
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - fallback to direct SQLite cleanup if async DB fails
         logger.warning(f"SQLAlchemy cleanup encountered error: {exc}. Will attempt SQLite direct file.")
         return False
 
@@ -91,7 +91,7 @@ def clean_via_sqlite_direct() -> None:
                 continue
             try:
                 raw_sigs = json.loads(sigs_json) if isinstance(sigs_json, str) else sigs_json
-            except Exception:
+            except Exception:  # noqa: BLE001, S112 - skip malformed stored signal JSON during cleanup
                 continue
 
             if not isinstance(raw_sigs, list) or not raw_sigs:
@@ -122,7 +122,7 @@ def clean_via_sqlite_direct() -> None:
 
 async def main() -> None:
     # Run SQLAlchemy session clean
-    success = await clean_via_sqlalchemy()
+    await clean_via_sqlalchemy()
     # Always ensure direct SQLite file is also checked/sanitized
     clean_via_sqlite_direct()
 

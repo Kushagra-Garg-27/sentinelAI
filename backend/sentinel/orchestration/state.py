@@ -5,7 +5,7 @@ Defines the typed dictionary state manipulated by each agentic node
 in the multi-stage cybercrime intelligence workflow.
 """
 
-from typing import Any, Optional, TypedDict
+from typing import Any, TypedDict
 
 
 class SentinelState(TypedDict, total=False):
@@ -20,12 +20,12 @@ class SentinelState(TypedDict, total=False):
 
     # Identifiers & inputs
     case_id: str
-    complaint_text: Optional[str]
-    transcript: Optional[str]
+    complaint_text: str | None
+    transcript: str | None
     ocr_text: str | None
-    audio_file_ref: Optional[str]
-    screenshot_file_ref: Optional[str]
-    transaction_data: Optional[dict[str, Any] | list[Any]]
+    audio_file_ref: str | None
+    screenshot_file_ref: str | None
+    transaction_data: dict[str, Any] | list[Any] | None
 
     # Agent outputs & signals
     extracted_entities: list[dict[str, Any]]
@@ -37,13 +37,13 @@ class SentinelState(TypedDict, total=False):
 
     # Intelligence enrichments
     typology_info: dict[str, Any]
-    cluster_id: Optional[str]
+    cluster_id: str | None
     graph_topology: dict[str, Any]
 
     # Threat Fusion outputs
-    risk_score: Optional[int]
-    priority_tier: Optional[str]
-    explanation: Optional[str]
+    risk_score: int | None
+    priority_tier: str | None
+    explanation: str | None
 
     # Telemetry and stage tracking
     stage_timings_ms: dict[str, float]

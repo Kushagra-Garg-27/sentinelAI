@@ -4,13 +4,11 @@ Tests for Fraud Pattern Fingerprints and Cross-Case Similarity Engine.
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.agents.fraud_intelligence.fingerprint import (
     compute_vector_similarity,
     extract_behavioral_vector,
     extract_modus_operandi_tags,
-    generate_case_fingerprint,
 )
 from sentinel.models.case import Case
 

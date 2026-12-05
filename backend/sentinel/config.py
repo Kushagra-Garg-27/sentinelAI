@@ -5,10 +5,10 @@ All configuration is loaded from environment variables.
 See .env.example for documentation of each variable.
 """
 
-from functools import lru_cache
 import logging
-from pathlib import Path
 import secrets
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AliasChoices, Field, model_validator
@@ -127,7 +127,7 @@ class Settings(BaseSettings):
         return path
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     """Return cached application settings."""
     return Settings()

@@ -64,7 +64,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
             "dialect": dialect,
             "detail": "connected",
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - report any DB driver/connection failure in health check
         components["database"] = {
             "status": "down",
             "dialect": dialect,

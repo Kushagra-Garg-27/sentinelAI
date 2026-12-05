@@ -7,14 +7,13 @@ imports all models so autogenerate can detect them.
 
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
-
-from sentinel.config import get_settings
-from sentinel.database import Base
 
 # Import all models so they are registered on Base.metadata
 import sentinel.models  # noqa: F401
+from alembic import context
+from sentinel.config import get_settings
+from sentinel.database import Base
 
 # Alembic Config object
 config = context.config

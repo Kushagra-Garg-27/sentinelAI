@@ -7,6 +7,7 @@ Assigns a unique X-Request-ID to every incoming request and logs request duratio
 import logging
 import time
 import uuid
+
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response
@@ -42,7 +43,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 duration_ms,
                 exc,
             )
-            raise exc
+            raise
 
         duration_ms = (time.perf_counter() - start_time) * 1000.0
         response.headers["X-Request-ID"] = request_id

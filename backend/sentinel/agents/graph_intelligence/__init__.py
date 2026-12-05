@@ -11,8 +11,8 @@ Responsibilities:
 - Annotate entities with geographic attributes (telecom circle, bank state).
 """
 
-from typing import Any
 import uuid
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 

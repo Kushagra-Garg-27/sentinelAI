@@ -3,6 +3,7 @@ End-to-end Case Analysis Pipeline automated tests.
 """
 
 import json
+
 import pytest
 from httpx import AsyncClient
 

@@ -7,7 +7,7 @@ and testing when PostgreSQL is not running.
 """
 
 import logging
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -26,7 +26,6 @@ settings = get_settings()
 
 class Base(DeclarativeBase):
     """Base class for all SQLAlchemy models."""
-    pass
 
 
 def _create_engine_for_url(db_url: str) -> AsyncEngine:
@@ -121,6 +120,7 @@ async def _seed_default_analysts() -> None:
     SEED_ANALYST_EMAIL and SEED_ANALYST_PASSWORD are configured.
     """
     from sqlalchemy import select
+
     from sentinel.models.analyst import Analyst
     from sentinel.services.auth import hash_password
 

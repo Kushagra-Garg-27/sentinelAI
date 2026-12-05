@@ -17,9 +17,7 @@ Usage:
 
 import argparse
 import asyncio
-import json
 import logging
-import sys
 
 import sentinel.database
 from sentinel.services.dataset_loader import (

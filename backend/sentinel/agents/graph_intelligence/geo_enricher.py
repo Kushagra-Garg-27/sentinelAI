@@ -65,11 +65,10 @@ def enrich_entity_geography(entity_type: str, entity_value: str) -> dict[str, An
         else:
             geo_data["bank_network"] = f"UPI PSP ({handle})"
 
-    elif entity_type == "bank_account":
-        if entity_value.startswith("IFSC:"):
-            ifsc = entity_value.replace("IFSC:", "")
-            bank_code = ifsc[:4]
-            geo_data["ifsc"] = ifsc
-            geo_data["bank_code"] = bank_code
+    elif entity_type == "bank_account" and entity_value.startswith("IFSC:"):
+        ifsc = entity_value.replace("IFSC:", "")
+        bank_code = ifsc[:4]
+        geo_data["ifsc"] = ifsc
+        geo_data["bank_code"] = bank_code
 
     return geo_data

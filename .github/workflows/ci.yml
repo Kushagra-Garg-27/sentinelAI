@@ -52,6 +52,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install ".[dev]"
 
+      - name: Run Backend Lint (ruff)
+        working-directory: ./backend
+        run: ruff check .
+
       - name: Run Alembic Migrations
         working-directory: ./backend
         run: |

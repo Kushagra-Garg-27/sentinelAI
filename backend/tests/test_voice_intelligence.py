@@ -3,6 +3,7 @@ Voice Intelligence module automated tests.
 """
 
 import pytest
+
 from sentinel.agents.voice_intelligence.signal_detector import detect_voice_signals
 from sentinel.agents.voice_intelligence.transcriber import transcribe_audio
 

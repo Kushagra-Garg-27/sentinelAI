@@ -6,7 +6,6 @@ Provides GET /stats for analyst KPI metrics, risk distributions, and typology br
 
 from collections import Counter
 from typing import Any
-import uuid
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select

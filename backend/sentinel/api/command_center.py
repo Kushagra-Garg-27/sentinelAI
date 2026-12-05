@@ -5,13 +5,12 @@ Returns the global syndicate network, priority cases, activity feed,
 delta-since-last-visit stats, entity hotspots, and triage pipeline in one call.
 """
 
-import uuid
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select, case as sql_case
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 

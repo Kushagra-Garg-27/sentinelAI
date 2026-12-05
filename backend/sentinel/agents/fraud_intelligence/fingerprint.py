@@ -14,7 +14,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.models.case import Case
 
-
 AXIS_DEFINITIONS = [
     {
         "key": "coercion_intensity",
@@ -56,7 +55,6 @@ def extract_behavioral_vector(case: Case) -> dict[str, int]:
     """
     text = ((case.complaint_text or "") + " " + (case.transcript or "")).lower()
     signals = list(case.signals or [])
-    sig_types = {s.get("type") for s in signals if isinstance(s, dict)}
 
     # Base axes
     coercion = 20

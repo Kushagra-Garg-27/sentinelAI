@@ -3,6 +3,7 @@ Authentication Pydantic schemas.
 """
 
 import uuid
+
 from pydantic import BaseModel
 
 

@@ -288,7 +288,7 @@ async def submit_case_decision(
                         f"Re-scoring connected case #{str(conn_id)[:8]} due to confirmed watchlist update."
                     )
                     await analyze_case(conn_id, db)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - isolate non-critical rescore failure during confirm commit
                     logger.warning(
                         f"Failed to re-score connected case #{str(conn_id)[:8]}: {e}"
                     )

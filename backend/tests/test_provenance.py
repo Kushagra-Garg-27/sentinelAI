@@ -4,7 +4,6 @@ Tests for Evidence Provenance Timeline and Score Buildup Service & API.
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinel.models.case import Case
 from sentinel.services.provenance_service import generate_provenance_timeline

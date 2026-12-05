@@ -50,7 +50,7 @@ async def voice_analysis_node(
             voice_status["llm_trace"] = voice_trace
         if new_transcript and not case.transcript:
             case.transcript = new_transcript
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - isolate Voice node failure for partial analysis degradation
         logger.error("[LangGraph] Voice node error: %s", exc)
         new_transcript, voice_signals = None, []
         voice_status = {"status": "failed", "reason": f"voice_error: {type(exc).__name__}", "partial_analysis": True}
@@ -110,7 +110,7 @@ async def entity_extraction_node(
             {"id": str(e.id), "type": e.type, "value": e.value, "on_watchlist": e.on_watchlist}
             for e in entities
         ]
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - isolate Entity extraction node failure for partial analysis degradation
         logger.error("[LangGraph] Entity extraction node error: %s", exc)
         mod_status = {"status": "failed", "reason": f"entity_error: {type(exc).__name__}", "partial_analysis": True}
         errors.append(f"entity_extraction: {exc}")
@@ -172,7 +172,7 @@ async def fraud_analysis_node(
         fraud_trace = get_last_llm_call_trace()
         if fraud_trace is not None:
             mod_status["llm_trace"] = fraud_trace
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - isolate Fraud node failure for partial analysis degradation
         logger.error("[LangGraph] Fraud node error: %s", exc)
         typology_info, fraud_signals = {}, []
         mod_status = {"status": "failed", "reason": f"fraud_error: {type(exc).__name__}", "partial_analysis": True}
@@ -222,7 +222,7 @@ async def graph_analysis_node(
         )
         if cluster_id:
             case.cluster_id = cluster_id
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - isolate Graph node failure for partial analysis degradation
         logger.error("[LangGraph] Graph node error: %s", exc)
         cluster_id, graph_signals, graph_topology = None, [], {}
         mod_status = {"status": "failed", "reason": f"graph_error: {type(exc).__name__}", "partial_analysis": True}
@@ -309,7 +309,7 @@ async def threat_fusion_node(
         fusion_trace = get_last_llm_call_trace()
         if fusion_trace is not None:
             mod_status["llm_trace"] = fusion_trace
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - isolate Threat Fusion node failure for partial analysis degradation
         logger.error("[LangGraph] Threat fusion node error: %s", exc)
         risk_score, priority_tier, explanation = 50, "MEDIUM", f"Analysis partial: {exc}"
         explanation_source = "deterministic_template"

@@ -5,9 +5,9 @@ Resolves case-tailored playbooks, manages analyst action checklist state,
 and formats pre-filled statutory freeze notices.
 """
 
+import copy
 from datetime import datetime, timezone
 from typing import Any
-import copy
 
 from sqlalchemy.ext.asyncio import AsyncSession
 

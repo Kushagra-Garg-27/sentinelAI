@@ -158,7 +158,7 @@ def normalize_phone(raw: str) -> str:
     if raw_str.upper().startswith("SYN_PHONE_"):
         return raw_str.upper()
     digits = re.sub(r"\D", "", raw_str)
-    if len(digits) > 10 and (digits.startswith("91") or digits.startswith("0")):
+    if len(digits) > 10 and digits.startswith(("91", "0")):
         return digits[-10:]
     return digits[-10:] if len(digits) >= 10 else digits
 

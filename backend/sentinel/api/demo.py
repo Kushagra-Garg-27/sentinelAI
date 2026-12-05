@@ -7,8 +7,6 @@ Provides a single-click / automated endpoint to seed realistic scenarios:
 Automatically runs 4-stage intelligence pipeline on all seeded cases.
 """
 
-import json
-import uuid
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -18,7 +16,6 @@ from sentinel.api.auth import get_current_analyst
 from sentinel.config import get_settings
 from sentinel.database import get_db
 from sentinel.models.analyst import Analyst
-from sentinel.models.case import Case
 from sentinel.services.analysis_service import analyze_case
 from sentinel.services.case_service import ingest_case
 from sentinel.services.dataset_loader import get_available_batches, import_batch_cases

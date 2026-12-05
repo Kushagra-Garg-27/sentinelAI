@@ -12,22 +12,17 @@ Provides utilities to:
 
 import json
 import logging
-import os
-from pathlib import Path
 import time
-from typing import Any
 import uuid
+from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sentinel.agents.graph_intelligence.entity_extractor import extract_entities_from_case
 from sentinel.agents.graph_intelligence.graph_builder import link_case_entities
 from sentinel.models.case import Case
-from sentinel.models.case_entity_link import CaseEntityLink
-from sentinel.models.entity import Entity
 from sentinel.services.analysis_service import analyze_case
-from sentinel.services.case_service import get_case_by_id
 
 logger = logging.getLogger("sentinel.dataset_loader")
 
@@ -208,7 +203,7 @@ def get_available_batches(dataset_dir: Path | str | None = None) -> list[dict[st
                 try:
                     with open(meta_file, "r", encoding="utf-8") as f:
                         meta_data = json.load(f)
-                except Exception:
+                except Exception:  # noqa: BLE001, S110 - ignore optional batch metadata JSON parse errors
                     pass
 
             batches.append({

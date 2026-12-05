@@ -119,7 +119,7 @@ async def ingest_or_merge_case(
             logger.info(f"Saved audio evidence for case {case_id}: {audio_filename}")
         except HTTPException:
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - unlink partial audio and return 500 on storage failure
             target_audio_path.unlink(missing_ok=True)
             logger.error(f"Failed to save audio file: {exc}")
             raise HTTPException(
@@ -156,7 +156,7 @@ async def ingest_or_merge_case(
             )
         except HTTPException:
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - unlink partial files and return 500 on storage failure
             _unlink_silent(audio_path_str)
             target_img_path.unlink(missing_ok=True)
             logger.error(f"Failed to save screenshot file: {exc}")
@@ -336,7 +336,8 @@ async def ingest_case(
     return case
 
 
-from sqlalchemy import case as sa_case, desc, select
+from sqlalchemy import case as sa_case
+
 from sentinel.models.analyst_action import AnalystAction
 
 

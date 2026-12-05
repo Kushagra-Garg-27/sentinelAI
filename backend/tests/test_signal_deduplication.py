@@ -2,7 +2,7 @@
 Unit tests for specialist agent signal deduplication utilities.
 """
 
-from sentinel.utils.signals import deduplicate_signals, get_signal_dedup_key
+from sentinel.utils.signals import deduplicate_signals
 
 
 def test_deduplicate_signals_identical_duplicates():

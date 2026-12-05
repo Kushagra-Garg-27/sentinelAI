@@ -45,7 +45,9 @@
 | Backend `pytest -q` (PostgreSQL `sentinelai_test`, hermetic Ollama) | `169 passed, 1 skipped` (`114.01s`, `LLM_ENABLED` unset) |
 | `alembic stamp base && alembic upgrade head && alembic check` (PostgreSQL 16 `sentinelai_test`) | Passed (`No new upgrade operations detected.`) |
 | Backend `ruff check .` (from `backend/`, matching CI) | `All checks passed!` (`0` errors) |
-| Frontend `npm run lint` (`oxlint`) | **BLOCKED on host** by Windows Application Control policy (`oxlint.win32-x64-msvc.node` blocked); enforced in GitHub Actions Ubuntu CI |
+| Frontend `npm run lint` (`oxlint`) | Passed (`0` errors, `24` warnings in `58ms` across `34` files) |
+| Frontend `npm run build` (`vite build`) | Passed (`761ms`) |
+| Playwright `frontend/e2e/verify_modal_conformance.py` | Passed (`E2E_UI_CONFORMANCE_PASS`) |
 | Live LLM Demo Walkthrough (`frontend/e2e/demo_walkthrough.py`, `qwen3:4b`) | Passed (`confirm=0.28s`, `0` console errors, `0` page errors; `8` screenshots + `docs/demo/README.md`) |
 
 ---

@@ -69,7 +69,7 @@ Introspected directly from `Settings.model_fields` (`backend/sentinel/config.py`
 
 - **Live Whisper Audio Transcription (`9.7` DEFERRED)**: Local HuggingFace cache (`Systran/faster-whisper-small`) lacks `model.bin` (`2,665,470` bytes metadata only), so live `faster-whisper` transcription against real/synthetic audio was not executed in Step 9 (only mocked ASR unit tests ran).
 - **Tier Thresholds (`75 / 45`)**: Calibration sweep `n=60` ([`docs/eval/calibration_n60_comparison.md`](eval/calibration_n60_comparison.md)) reached `fraud=31`, `legitimate=14`, below the `>=150` per-label requirement. `HIGH >= 75` / `MEDIUM >= 45` remains unchanged until the overnight `--stratify label --per-label 150` run completes (~4.6 h on CPU laptop).
-- **Frontend Lint on Windows Host**: `npm run lint` (`oxlint`) is blocked by Windows Application Control policy on `oxlint.win32-x64-msvc.node`; Ubuntu GitHub Actions CI runs `npm run lint` cleanly as its authority.
+- **Frontend Lint Warnings (`oxlint`)**: `npm run lint` passes with `0` errors and `24` non-blocking warnings across `34` files (`Finished in 58ms`).
 - **CPU-Only Laptop Timing Variance**: On host CPU (`AMD Ryzen 5 5625U`), two `qwen3:4b` `n=60` cases (`SYN_CASE_000069`, `SYN_CASE_000222`) hit host sleep-gap wall-clock stalls (`14,274 s` and `22,580 s`) and are filtered as `timing_anomaly`. On `n=30`, `qwen3:4b` `max = 117.93 s` sits near the `120 s` SLA (`p95 = 93.75 s`).
 - **Synthetic Data Scope**: All evaluation and demo runs use synthetic fixtures only (`sentinelai_dataset/` and `demo_scenario.json`); no real PII or live law-enforcement streams are integrated.
 
@@ -91,8 +91,9 @@ $env:TEST_DATABASE_URL='postgresql+asyncpg://postgres:postgres@localhost:5432/se
 # Backend lint (matches CI) -> All checks passed! (0 errors)
 .\venv\Scripts\ruff.exe check .
 
-# Frontend build & Playwright conformance / live demo walkthrough
+# Frontend lint, build & Playwright conformance / live demo walkthrough
 cd ../frontend
+npm run lint
 npm run build
 cd ..
 py -3.12 frontend/e2e/verify_modal_conformance.py

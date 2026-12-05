@@ -41,15 +41,16 @@
 
 ```powershell
 # Terminal 1 — Postgres (containerized) + Migrations + Preflight + Backend
+# Note: use .\venv\Scripts\python.exe -m ... to avoid older global `python` and Windows App Control .exe shim blocks
 docker compose up -d postgres
 cd backend
-.\venv\Scripts\activate
-alembic upgrade head
-python -m sentinel.scripts.preflight --seed-demo
-uvicorn sentinel.main:app --host 127.0.0.1 --port 8000
+.\venv\Scripts\python.exe -m alembic upgrade head
+.\venv\Scripts\python.exe -m sentinel.scripts.preflight --seed-demo
+.\venv\Scripts\python.exe -m uvicorn sentinel.main:app --host 127.0.0.1 --port 8000
 
 # Terminal 2 — Frontend
 cd frontend
+npm ci
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 

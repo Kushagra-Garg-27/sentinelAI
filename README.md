@@ -99,15 +99,16 @@ ollama serve
 ```bash
 cd backend
 
-# Create & activate virtual environment
-python -m venv venv
+# Create & activate virtual environment (requires Python 3.11 or 3.12)
 # On Windows:
-venv\Scripts\activate
+py -3.12 -m venv venv
+.\venv\Scripts\activate
 # On Linux/macOS:
-source venv/bin/activate
+# python3.12 -m venv venv
+# source venv/bin/activate
 
-# Install dependencies (include [whisper] for audio ASR, [dev] for test/lint tools)
-pip install -e ".[dev,whisper]"
+# Install dependencies using module invocation (avoids Windows App Control .exe shim blocks)
+python -m pip install -e ".[dev,whisper]"
 
 # Copy environment template and configure required variables:
 # - ENV=dev (or test | prod)
@@ -116,12 +117,12 @@ pip install -e ".[dev,whisper]"
 # - ENABLE_DEMO_ENDPOINTS (defaults to true in dev, false in test/prod)
 cp .env.example .env
 
-# Apply database migrations and verify readiness
-alembic upgrade head
+# Apply database migrations and verify readiness (on Windows PowerShell, you can also invoke .\venv\Scripts\python.exe -m ...)
+python -m alembic upgrade head
 python -m sentinel.scripts.preflight --seed-demo
 
 # Run FastAPI server
-uvicorn sentinel.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn sentinel.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 API Documentation: `http://127.0.0.1:8000/docs`
 
@@ -129,8 +130,8 @@ API Documentation: `http://127.0.0.1:8000/docs`
 ```bash
 cd frontend
 
-# Install dependencies
-npm install
+# Install exact locked dependencies
+npm ci
 
 # Start Vite dev server
 npm run dev -- --host 127.0.0.1 --port 5173

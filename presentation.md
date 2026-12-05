@@ -11,7 +11,7 @@
 | **Domain** | Cybercrime Intelligence, Financial Fraud Triage & Syndicate Disruption |
 | **Target Audience** | Law Enforcement Agencies, State Cyber Cells, Financial Fraud Intelligence Units, Hackathon/Academic Evaluators |
 | **Duration** | 5 – 7 Minutes (6 Slides) + Live Demo & Q&A |
-| **Key Technologies** | LangGraph StateGraph, FastAPI, React + Vite, Whisper ASR, Ollama (`qwen2.5:3b`), NetworkX Louvain Graphing |
+| **Key Technologies** | LangGraph StateGraph, FastAPI, React + Vite, Whisper ASR, Ollama (`qwen3:4b`), NetworkX Louvain Graphing |
 | **Deployment Mode** | On-Premise / Air-Gapped / Offline-First Local Architecture |
 
 ---
@@ -25,22 +25,22 @@
 - **Left Column: The Modus Operandi**:
   - **Coercive Impersonation**: Scammers pose as CBI, ED, Mumbai Cyber Police, or Supreme Court officials via Skype/WhatsApp video calls.
   - **Fake Legal Instruments**: Fabricated arrest warrants, PMLA seizure notices, and bogus RBI escrow certificates.
-  - **Hostage Confinement**: Victims held in continuous 24–72hr video isolation under threat of immediate physical arrest.
-  - **Layered Mule Laundering**: Extorted funds routed across multi-state mule accounts within 15–30 minutes.
+  - **Hostage Confinement**: Scammers hold victims in extended video isolation under threat of immediate physical arrest.
+  - **Layered Mule Laundering**: Extorted funds are routed rapidly across multi-state mule accounts.
 - **Right Column: The Operational Chokepoints**:
   - **Jurisdictional Silos**: A complaint in Delhi and one in Bengaluru share the same mule account, but investigators cannot see the link.
-  - **The 48-Hour Golden Window**: Mules cash out while manual spreadsheet and CDR cross-referencing takes days.
+  - **Delayed Manual Tracing**: Mules cash out while manual spreadsheet and CDR cross-referencing lags behind.
   - **Evidence Cacophony**: Disparate data — Hindi audio recordings, panicky text transcripts, and bank UTR numbers.
-  - **Overworked Analysts**: Hundreds of complaints arrive daily with no automated prioritization or syndicate linkage.
+  - **High Analyst Workload**: Investigators triage incoming multi-modal reports manually without automated prioritization or cross-case linkage.
 - **Bottom Callout**:
-  - *"Over ₹1,750+ Crores lost to digital arrest and trading frauds. Syndicates operate at the speed of algorithms; law enforcement has been forced to investigate at the speed of spreadsheets."*
+  - *"Digital arrest and trading scams cause severe financial losses across India. Syndicates move rapidly across accounts while investigators rely on fragmented manual spreadsheets."*
 
 ### Speaker Script (Presenter Notes)
 > *"Good morning, esteemed panel and evaluators. Today we are presenting **SentinelAI** — an operational decision-support intelligence platform engineered specifically for Indian law enforcement, state cyber cells, and financial fraud response units.*
 > 
-> *Across India, organized digital scams — particularly 'Digital Arrest' operations and high-velocity mule account rings — are causing devastating harm. Victims are held in coercive psychological isolation over video calls by criminals impersonating CBI, ED, or police officers, while extorted funds are layered through mule accounts within 15 to 30 minutes.*
+> *Across India, organized digital scams — particularly 'Digital Arrest' operations and multi-tier mule account rings — cause severe harm. Victims are held in coercive psychological isolation over video calls by criminals impersonating CBI, ED, or police officers, while extorted funds are layered rapidly across mule accounts.*
 > 
-> *The fundamental crisis on the ground is evidence fragmentation. When an FIR is registered in Delhi and another in Bengaluru sharing the same mule UPI or burner phone, neither investigator knows it. Manual cross-referencing takes days, while syndicates cash out in hours. SentinelAI bridges this critical gap."*
+> *The fundamental crisis on the ground is evidence fragmentation. When an FIR is registered in Delhi and another in Bengaluru sharing the same mule UPI or burner phone, neither investigator knows it. Manual cross-referencing lags behind while syndicates move funds quickly. SentinelAI bridges this critical gap."*
 
 ---
 
@@ -79,7 +79,7 @@
 ### Speaker Script (Presenter Notes)
 > *"Here is the complete architectural blueprint of SentinelAI. Ingestion starts with raw multimodal inputs: audio call recordings, victim complaint FIR texts, transaction UTR numbers, and screenshot evidence.*
 > 
-> *Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.*
+> *Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph pipeline across Voice Intelligence, Fraud Intelligence, and Graph Intelligence.*
 > 
 > *Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in `57.9 s` median (`93.7 s` p95) on a CPU-only laptop with local `qwen3:4b` on synthetic data (and under `0.04 s` in deterministic fallback)."*
 
@@ -122,27 +122,27 @@
   - **Planted Syndicate Rings**: High-fidelity simulation of multi-tier mule chains (e.g., Operation CyberGrid) to safely validate detection and Louvain clustering without ethical or legal liabilities.
   - **Automated Validation**: 170 automated backend tests (168 passed, 2 skipped SQLite; 169 passed, 1 skipped PostgreSQL) benchmarking accuracy and system resilience.
 - **Right Card: Production Blueprint for Live Real-World Data**:
-  - **Local On-Premise Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise with zero transmission to third-party public cloud APIs.
-  - **PII Tokenization & Encryption**: Automated redaction of Aadhaar/PAN; AES-256 for data at rest and TLS 1.3 for data in transit.
-  - **Role-Based Access Control (RBAC) & MFA**: Strict analyst vs supervisor privilege separation; JWT authentication with salted bcrypt password hashing.
+  - **Local On-Premise Deployment**: Local Ollama engine (`qwen3:4b`) running on-premise without transmitting evidence to external public cloud APIs.
+  - **PII Tokenization & Encryption**: Target production blueprint adds PII redaction (Aadhaar/PAN), AES-256 at rest, and TLS 1.3 in transit (current MVP uses synthetic data only).
+  - **Role-Based Access Control (RBAC)**: Current MVP implements single-role analyst JWT auth with salted bcrypt password hashing; multi-tier RBAC & MFA are future production controls.
   - **Audit Logging**: Request correlation IDs and analyst action logs supporting investigative review.
-  - **Hardened Application Defense**: Parameterized SQLAlchemy ORM queries (zero SQL injection) and prompt boundary isolation (jailbreak defense).
+  - **Hardened Application Defense**: Parameterized SQLAlchemy ORM queries (mitigating SQL injection risk) and prompt boundary isolation.
 
 ### Speaker Script (Presenter Notes)
 > *"Let us address data privacy and platform security — a paramount consideration in law enforcement technology.
 > 
 > Currently, during our prototype and evaluation phase, SentinelAI operates strictly on high-fidelity Synthetic Datasets. This deliberate design decision avoids exposing real citizen PII or confidential FIR records while allowing us to simulate complex multi-hop crime rings.
 > 
-> However, if and when SentinelAI is deployed onto authorized law enforcement environments, our architecture targets enterprise security:
-> First, on-premise local deployment with local Ollama inference, avoiding external cloud API transmission.
-> Second, automated PII tokenization and AES-256 encryption.
-> Third, strict Role-Based Access Control (RBAC) with cryptographic JWT authentication and bcrypt password hashing.
-> Fourth, tamper-evident audit logging with request correlation IDs.
-> And fifth, complete defense against SQL injection via parameterized SQLAlchemy ORM and prompt injection defenses."*
+> However, if and when SentinelAI is deployed onto authorized law enforcement environments, our target production blueprint covers enterprise security:
+> First, on-premise local deployment with local Ollama (`qwen3:4b`) inference, avoiding external cloud API transmission.
+> Second, target PII tokenization and AES-256 / TLS 1.3 encryption (current MVP uses synthetic data only).
+> Third, expanding single-role analyst JWT auth with cryptographic bcrypt password hashing to full RBAC/MFA in production.
+> Fourth, request correlation IDs and analyst action logs supporting investigative review.
+> And fifth, parameterized SQLAlchemy ORM queries that mitigate SQL injection risk alongside prompt boundary defenses."*
 
 ---
 
-## Slide 5: Competitive Differentiators — Why SentinelAI Wins
+## Slide 5: Architectural Comparison & Positioning
 
 ### Slide Visual Layout (Comparison Table)
 | Capability | Traditional Police Portals | Commercial Enterprise AML | Raw Cloud LLMs | 🛡️ SentinelAI |
@@ -151,11 +151,11 @@
 | **Air-Gapped Sovereign Deployment** | ⚠️ Partial | ❌ Multi-tenant SaaS | ❌ External Cloud API | ✅ Local / On-Premise |
 | **Syndicate Community Graphing** | ❌ Manual search | ⚠️ Basic 1-hop links | ❌ None | ✅ Louvain Clustering Algorithms |
 | **Explainable Math Risk Score** | ❌ Static rules | ⚠️ Black-box risk score | ❌ Hallucinatory ratings | ✅ Auditable Mathematical Formula |
-| **Automated Watchlist Feedback** | ❌ Slow manual updates | ⚠️ Batch overnight sync | ❌ Not supported | ✅ Immediate Dynamic Re-scoring |
+| **Automated Watchlist Feedback** | ❌ Slow manual updates | ⚠️ Batch overnight sync | ❌ Not supported | ✅ Immediate Deterministic Peer Re-scoring |
 | **Indian Cybercrime Context (Hinglish/UPI)** | ⚠️ Limited | ❌ Foreign banking focus | ⚠️ Generic | ✅ Purpose-Built for India |
 
 ### Speaker Script (Presenter Notes)
-> *"Why does SentinelAI win over existing alternatives?
+> *"How does SentinelAI's design compare with existing approaches?
 > 
 > Traditional police portals are largely passive complaint repositories — they record cases but cannot connect the dots automatically. Commercial enterprise AML tools are built for Wall Street corporate compliance, not coercive cyber extortion, Hinglish audio, and Indian UPI layering. And generic cloud LLMs violate national data sovereignty while hallucinating unreliable risk scores.
 > 
@@ -195,7 +195,7 @@
 
 | Likely Evaluator Question | Recommended Response Strategy |
 |---|---|
-| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot legally or ethically be sent to third-party public cloud servers. Sovereign data protection laws mandate on-premise, air-gapped capability. Our local `qwen3:4b` model combined with deterministic heuristics delivers 57.9 s median (93.7 s p95) local analysis on a CPU-only laptop on synthetic data (<0.04 s in deterministic fallback) with zero data leakage."* |
+| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot be sent to external public cloud servers. Local data protection mandates on-premise, air-gapped capability. Our local `qwen3:4b` model (`120 s` p95 SLA) combined with deterministic heuristics delivers 57.9 s median (93.7 s p95) local analysis on a CPU-only laptop on synthetic data (<0.04 s in deterministic fallback) without external cloud API transmission."* |
 | **"How do you prevent the AI from making wrongful arrests?"** | *"SentinelAI has zero autonomous enforcement authority. It is strictly a decision-support platform. All scores are backed by transparent mathematical formulas and direct quotes, requiring an authorized human analyst to verify and sign off before any action is taken."* |
 | **"Why did you use synthetic data instead of real police FIRs?"** | *"Working with real citizen FIRs during prototype development would violate Indian privacy regulations (DPDP Act) and risk compromising live investigations. Our synthetic data pipeline realistically mirrors Indian digital arrest scenarios, linguistic nuances, and multi-tier mule rings with planted ground truth, enabling rigorous testing without ethical hazard."* |
 | **"How does the Louvain algorithm detect syndicates?"** | *"Louvain community detection analyzes modularity in our entity graph. Even if two victims never spoke to each other, if their transaction paths or contacts converge into intermediate mule accounts within 2 or 3 hops, Louvain identifies them as belonging to the same dense cluster."* |

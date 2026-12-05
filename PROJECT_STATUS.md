@@ -31,6 +31,7 @@
   - `whisper_model_size`: `small` (`whisper_device`: `cpu`, `whisper_compute_type`: `int8`, `whisper_local_files_only`: `False`)
   - `graph_louvain_seed`: `42`
   - `enable_demo_endpoints`: `True` in `ENV=dev`, `False` in `ENV=test|prod`
+- **Dependency Reproducibility (`backend/constraints.txt`)**: Open lower bounds in `backend/pyproject.toml` allowed clean installs on `2026-12-05` to pull `SQLAlchemy 2.1.10` (plus 14 minor/patch drifts vs the original `2.1.9` host venv), whose newly downloaded unsigned `_collections_cy.cp312-win_amd64.pyd` triggered Windows Application Control DLL blocking on the clean Windows clone. `backend/constraints.txt` pins the verified 95-package stack (`SQLAlchemy==2.1.9`, `fastapi==0.165.0`, etc.) across CI and `backend/Dockerfile`.
 - **Test Hermeticity (`backend/tests/conftest.py`)**: Test session forces `OLLAMA_BASE_URL=http://127.0.0.1:9` (`autouse` session fixture) so live host Ollama never affects unit/integration test timing or results.
 - **Alembic Migrations (`backend/alembic/versions/`)**: `001_initial_schema.py`, `002_add_pipeline_metadata.py`, `003_add_case_entity_link_role.py`, `004_duplicate_detection_columns.py`.
 
@@ -40,13 +41,13 @@
 
 | Check | Result |
 |---|---|
-| Backend `pytest --collect-only -q` | `170 tests collected` |
-| Backend `pytest -q` (SQLite, `ENV=test`, hermetic Ollama) | `168 passed, 2 skipped` (`71.90s`, `LLM_ENABLED` unset; `53.06s`, `LLM_ENABLED=false`) |
-| Backend `pytest -q` (PostgreSQL `sentinelai_test`, hermetic Ollama) | `169 passed, 1 skipped` (`114.01s`, `LLM_ENABLED` unset) |
-| `alembic stamp base && alembic upgrade head && alembic check` (PostgreSQL 16 `sentinelai_test`) | Passed (`No new upgrade operations detected.`) |
+| **GitHub Actions (`SentinelAI CI #21`, commit `6788096`)** | **Success** (`3m 24s` total): `Backend Migrations & Tests` **Passed** (`3m 21s`), `Frontend Lint & Build` **Passed** (`21s`). *(Individual raw job logs inaccessible from host without GitHub auth.)* |
+| Clean-clone Linux Docker verification (`sentinel-backend:latest`, `git archive HEAD` + `-c constraints.txt`) | `ruff check .`: `All checks passed!`; `pytest --collect-only -q`: `170 tests collected`; SQLite (`LLM_ENABLED` unset): `168 passed, 2 skipped` (`50.43s`); SQLite (`LLM_ENABLED=false`): `168 passed, 2 skipped` (`46.74s`); Postgres `alembic upgrade head && check`: `No new upgrade operations detected.`; Postgres (`sentinelai_test`): `169 passed, 1 skipped` (`79.09s`). |
+| Host Backend `pytest -q` (SQLite, `ENV=test`, hermetic Ollama) | `169 passed, 1 skipped` (`77.88s`, `LLM_ENABLED` unset; `170` collected; includes live `faster-whisper-small` TTS test) |
+| Host Backend `pytest -q` (PostgreSQL `sentinelai_test`, hermetic Ollama) | `170 passed` (`117.59s`, `0` skipped; after `alembic upgrade head && check`) |
+| Docker Compose validation & backend build (`docker compose config --quiet` / `build backend`) | Config valid (`0` warnings, obsolete `version:` removed); `sentinel-backend:latest` built cleanly (`1.77GB`). *(No `docker compose up/down` runtime deployment tested.)* |
 | Backend `ruff check .` (from `backend/`, matching CI) | `All checks passed!` (`0` errors) |
-| Frontend `npm run lint` (`oxlint`) | Passed (`0` errors, `24` warnings in `58ms` across `34` files) |
-| Frontend `npm run build` (`vite build`) | Passed (`761ms`) |
+| Frontend `npm run lint` (`oxlint`) & `npm run build` | `lint`: `0` errors, `24` warnings (`58ms` orig / `0.62s` clone); `build`: `761ms` orig / `1.75s` clone |
 | Playwright `frontend/e2e/verify_modal_conformance.py` | Passed (`E2E_UI_CONFORMANCE_PASS`) |
 | Live LLM Demo Walkthrough (`frontend/e2e/demo_walkthrough.py`, `qwen3:4b`) | Passed (`confirm=0.28s`, `0` console errors, `0` page errors; `8` screenshots + `docs/demo/README.md`) |
 
@@ -57,7 +58,7 @@
 Evaluated exclusively on **synthetic** cases (`sentinelai_dataset/` + `demo_scenario.json`):
 
 - **Full Pipeline Benchmark (`n=30`, `seed=42`, batches `3,5,6,9,11`)** ([`docs/eval/LATENCY.md`](docs/eval/LATENCY.md), [`docs/eval/pipeline_llm_n30_20261204_1721.json`](docs/eval/pipeline_llm_n30_20261204_1721.json)):
-  - **`qwen3:4b` (Selected Default)**: `p50=57.85s`, `p95=93.75s`, `max=117.93s` (**PASS** at `120s`/`150s`), `100.00%` (`90/90`) 1st-try valid, `0.00%` truncated, `100.00%` (`30/30`) grounding pass, `0.00%` (`0/30`) degraded, `top_signal_not_named=0`, typology `80.00%` (`n=30`).
+  - **Historical Step 8 `90s` rule vs. Step 9+ `120s` SLA**: `LATENCY.md` preserves the historical Step 8 `90s` table verbatim; Step 9.1 set `qwen3:4b` with `LATENCY_TARGET_SECONDS=120`, under which `qwen3:4b` (`p95=93.75s`, `100.00%` 1st-try valid, `100.00%` grounding pass, `80.00%` typology accuracy) passes.
   - **`qwen2.5:3b` (Baseline Alternative)**: `p50=34.68s`, `p95=46.75s`, `max=56.87s`, `98.89%` (`89/90`) 1st-try valid, `0.00%` truncated, `96.67%` (`29/30`) grounding pass, `3.33%` (`1/30`) degraded, `top_signal_not_named=4`, typology `60.00%` (`n=30`).
 - **Voice + Fraud Calibration Sweep (`--llm-modules voice,fraud`, `n=60`, `seed=42`, batches `all`)** ([`docs/eval/calibration_voice_fraud_n60_20261205.json`](docs/eval/calibration_voice_fraud_n60_20261205.json), [`docs/eval/calibration_n60_comparison.md`](docs/eval/calibration_n60_comparison.md)):
   - **NOT decision-grade** (`fraud_n=31`, `legit_n=14`; minimum required `>=150` per label group). Two sleep-gap timing anomalies in `qwen3:4b` (`SYN_CASE_000069`: 14,274 s; `SYN_CASE_000222`: 22,580 s) are flagged and excluded from clean latency (`p50=49.40s`, `p95=86.93s`, `max=132.10s`).
@@ -69,5 +70,5 @@ Evaluated exclusively on **synthetic** cases (`sentinelai_dataset/` + `demo_scen
 ## 5. Pending Calibration & Deferred Items
 
 - **Pending Tier Threshold Calibration**: Run overnight `--stratify label --per-label 150` (`300` cases = `150` fraud + `150` legitimate; estimated `~4h 38m` at clean mean `55.64 s/case` on `qwen3:4b`) before any change to `75 / 45` thresholds.
-- **Deferred Live Whisper (`small`) Check**: HuggingFace cache (`Systran/faster-whisper-small`) contains metadata only (`2,665,470` bytes, no `model.bin`).
+- **Whisper ASR Compatibility & Scope**: Fixed PyAV `19.0.2` (`metadata_errors` kwarg removed) compatibility in `transcriber.py` (`_decode_audio_pyav_compat`) and `test_whisper_transcriber.py`; host English TTS WAV end-to-end test (`test_cached_whisper_tts_audio_upload_end_to_end`) passed (`4 passed, 0 skipped` in `9.12s`). Hindi/Hinglish real-audio benchmark (`backend/tests/fixtures/user_audio/`) remains deferred and `.gitignore`d (`0` tracked files).
 - **Operational & Release Docs**: [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md), [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md), [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md), [`docs/demo/README.md`](docs/demo/README.md).

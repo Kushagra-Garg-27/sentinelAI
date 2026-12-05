@@ -19,6 +19,7 @@ venv/
 .coverage
 htmlcov/
 *.cover
+backend/tests/fixtures/user_audio/
 
 # Databases
 *.db

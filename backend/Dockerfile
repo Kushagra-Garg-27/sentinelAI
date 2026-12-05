@@ -9,9 +9,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml .
+COPY pyproject.toml constraints.txt .
 COPY sentinel ./sentinel
-RUN pip install --no-cache-dir --prefix=/install ".[whisper]"
+RUN pip install --no-cache-dir -c constraints.txt --prefix=/install ".[whisper]"
 
 # Final runtime image
 FROM python:3.12-slim AS runtime

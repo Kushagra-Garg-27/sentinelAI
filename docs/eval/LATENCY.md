@@ -3,6 +3,8 @@
 Generated: `2026-12-04 17:21:13Z` | Sample Size: `30` (`seed=42`, batches `3,5,6,9,11`)
 
 > **Scope Note**: Results apply to this machine only (`sentinelai_dataset/` synthetic cases).
+>
+> **Historical vs. Release Target Note**: The table below preserves the **historical Step 8 evaluation** run under the earlier `p95 <= 90 s` gate (`Result` column reflects the `90 s` threshold active on `2026-12-04`). In **Step 9 (`9.1`)**, the project selected **`qwen3:4b`** as the release default and updated **`LATENCY_TARGET_SECONDS=120`** (`p95 <= 120 s`), under which `qwen3:4b` (`p95 = 93.7495 s`, `100.00%` 1st-try valid) **PASSES**.
 
 ## Hardware & Runtime Environment
 
@@ -13,7 +15,7 @@ Generated: `2026-12-04 17:21:13Z` | Sample Size: `30` (`seed=42`, batches `3,5,6
 | GPU / Display | AMD Radeon (TM) Graphics |
 | OS | Windows 11 |
 | Ollama Version | `ollama version is 0.40.21` |
-| Target Pass Rule | `p95 <= 90s` AND `first_try_valid >= 95.00%` |
+| Historical Step 8 Target Rule | `p95 <= 90s` AND `first_try_valid >= 95.00%` *(superseded in Step 9.1 by `LATENCY_TARGET_SECONDS=120` for selected model `qwen3:4b`)* |
 
 ## Model Latency, Reliability & Quality Comparison
 

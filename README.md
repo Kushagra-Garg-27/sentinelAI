@@ -107,8 +107,8 @@ py -3.12 -m venv venv
 # python3.12 -m venv venv
 # source venv/bin/activate
 
-# Install dependencies using module invocation (avoids Windows App Control .exe shim blocks)
-python -m pip install -e ".[dev,whisper]"
+# Install tested dependency constraints (include [whisper] for audio ASR, [dev] for test/lint tools)
+python -m pip install -c constraints.txt -e ".[dev,whisper]"
 
 # Copy environment template and configure required variables:
 # - ENV=dev (or test | prod)

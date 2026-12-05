@@ -67,32 +67,40 @@ Introspected directly from `Settings.model_fields` (`backend/sentinel/config.py`
 
 ## 4. Known Limitations, Deferred & Unverified Items
 
-- **Live Whisper Audio Transcription (`9.7` DEFERRED)**: Local HuggingFace cache (`Systran/faster-whisper-small`) lacks `model.bin` (`2,665,470` bytes metadata only), so live `faster-whisper` transcription against real/synthetic audio was not executed in Step 9 (only mocked ASR unit tests ran).
+- **Live Whisper Audio Scope**: Fixed PyAV `19.0.2` (`metadata_errors` kwarg removal) compatibility in [`transcriber.py`](../backend/sentinel/agents/voice_intelligence/transcriber.py) and [`test_whisper_transcriber.py`](../backend/tests/test_whisper_transcriber.py). With `Systran/faster-whisper-small` `model.bin` cached on host, `test_whisper_transcriber.py` passed (`4 passed, 0 skipped` in `9.12s`, English Windows TTS WAV end-to-end); Hindi/Hinglish real-audio benchmarking remains deferred (`backend/tests/fixtures/user_audio/` is `.gitignore`d with `0` tracked files).
 - **Tier Thresholds (`75 / 45`)**: Calibration sweep `n=60` ([`docs/eval/calibration_n60_comparison.md`](eval/calibration_n60_comparison.md)) reached `fraud=31`, `legitimate=14`, below the `>=150` per-label requirement. `HIGH >= 75` / `MEDIUM >= 45` remains unchanged until the overnight `--stratify label --per-label 150` run completes (~4.6 h on CPU laptop).
-- **Frontend Lint Warnings (`oxlint`)**: `npm run lint` passes with `0` errors and `24` non-blocking warnings across `34` files (`Finished in 58ms`).
+- **Dependency Reproducibility & Windows App Control**: Fresh Windows venv installs resolve unpinned dependencies (`SQLAlchemy 2.1.10` vs original `2.1.9`) whose freshly downloaded unsigned `.pyd`/`.exe` binaries can trigger Windows Application Control blocks; [`backend/constraints.txt`](../backend/constraints.txt) pins the verified 95-package stack (`-c constraints.txt`) for reproducible Docker/CI Linux builds.
+- **Docker Runtime Stack (`docker compose up`)**: `docker compose config --quiet` (0 warnings) and `docker compose build backend` (`sentinel-backend:latest`, `1.77GB`) passed, and ephemeral container tests ran cleanly; full multi-service `docker compose up` deployment was not exercised to avoid colliding with host services.
+- **Frontend Lint Warnings (`oxlint`)**: `npm run lint` passes with `0` errors and `24` non-blocking warnings across `34` files.
 - **CPU-Only Laptop Timing Variance**: On host CPU (`AMD Ryzen 5 5625U`), two `qwen3:4b` `n=60` cases (`SYN_CASE_000069`, `SYN_CASE_000222`) hit host sleep-gap wall-clock stalls (`14,274 s` and `22,580 s`) and are filtered as `timing_anomaly`. On `n=30`, `qwen3:4b` `max = 117.93 s` sits near the `120 s` SLA (`p95 = 93.75 s`).
 - **Synthetic Data Scope**: All evaluation and demo runs use synthetic fixtures only (`sentinelai_dataset/` and `demo_scenario.json`); no real PII or live law-enforcement streams are integrated.
 
 ---
 
-## 5. Verification Commands & Latest Results
+## 5. Verification Summary & Commands
+
+- **GitHub Actions (`SentinelAI CI #21`, commit `6788096`)**: **Success** (`3m 24s` total) — `Backend Migrations & Tests`: Passed (`3m 21s`); `Frontend Lint & Build`: Passed (`21s`). *(Individual job logs inaccessible from unauthenticated host CLI.)*
+- **Clean-Clone Linux Container Verification (`sentinel-backend:latest`, `git archive HEAD` + `-c constraints.txt`, pre-Whisper fix)**: `ruff check .` passed (`0` errors); `pytest --collect-only -q` (`170` tests); SQLite `168 passed, 2 skipped` (`50.43s` unset, `46.74s` `LLM_ENABLED=false`); Postgres `alembic upgrade head && alembic check` clean; Postgres `169 passed, 1 skipped` (`79.09s` on `sentinelai_test`).
+- **Final Host Verification (`c:\Projects\Sentinel`, post-Whisper fix)**: SQLite `169 passed, 1 skipped` (`77.88s`), PostgreSQL `170 passed` (`117.59s`), `test_whisper_transcriber.py` `4 passed, 0 skipped` (`9.12s`), `ruff check .` (`0` errors), `npm run lint` (`0` errors, `24` warnings), `npm run build` (`861ms`), `verify_modal_conformance.py` (`E2E_UI_CONFORMANCE_PASS`), `docker compose config --quiet` (`0` warnings).
 
 ```powershell
-# Backend test suite (SQLite hermetic Ollama, ENV=test) -> 168 passed, 2 skipped (71.90s unset; 53.06s LLM_ENABLED=false; 170 collected)
+# Backend test suite (SQLite hermetic Ollama, ENV=test) -> 169 passed, 1 skipped (77.88s, 170 collected)
 cd backend
 $env:ENV='test'
 .\venv\Scripts\python.exe -m pytest -q
 
-# Backend test suite + Alembic clean migration check (PostgreSQL 16) -> 169 passed, 1 skipped (114.01s); alembic check clean
+# Backend test suite + Alembic clean migration check (PostgreSQL 16) -> 170 passed (117.59s); alembic check clean
 $env:TEST_DATABASE_URL='postgresql+asyncpg://postgres:postgres@localhost:5432/sentinelai_test'
 .\venv\Scripts\python.exe -m pytest -q
 .\venv\Scripts\python.exe -m alembic check
 
-# Backend lint (matches CI) -> All checks passed! (0 errors)
-.\venv\Scripts\ruff.exe check .
+# Backend lint & Docker Compose validation -> All checks passed! (0 errors)
+.\venv\Scripts\python.exe -m ruff check .
+cd ..
+docker compose config --quiet
 
 # Frontend lint, build & Playwright conformance / live demo walkthrough
-cd ../frontend
+cd frontend
 npm run lint
 npm run build
 cd ..

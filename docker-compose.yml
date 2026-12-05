@@ -40,6 +40,8 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/sentinelai
       OLLAMA_BASE_URL: http://ollama:11434
+      LLM_MODEL_NAME: "${LLM_MODEL_NAME:-qwen3:4b}"
+      LATENCY_TARGET_SECONDS: "${LATENCY_TARGET_SECONDS:-120}"
       SECRET_KEY: sentinel-docker-secret-key-change-in-production
       DEBUG: "false"
       FRONTEND_ORIGIN: http://localhost:5173

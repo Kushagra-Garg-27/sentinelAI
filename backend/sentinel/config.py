@@ -76,7 +76,7 @@ class Settings(BaseSettings):
     # ── Ollama / LLM ──────────────────────────────────────
     llm_enabled: bool = True
     ollama_base_url: str = "http://localhost:11434"
-    llm_model_name: str = "qwen2.5:3b"
+    llm_model_name: str = "qwen3:4b"
     llm_seed: int = 42
     llm_disable_thinking: bool | None = None
     llm_timeout_seconds: int = 180
@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     llm_num_predict_typology: int = 200
     llm_num_predict_fusion: int = 400
     llm_max_concurrency: int = 1
-    latency_target_seconds: int = 90
+    latency_target_seconds: int = 120
     recovery_batch_limit: int = 50
 
     # ── Whisper (ASR) ─────────────────────────────────────

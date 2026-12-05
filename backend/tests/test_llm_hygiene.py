@@ -30,6 +30,14 @@ def test_settings_llm_hygiene_defaults():
     assert not hasattr(s, "llm_request_timeout")
 
 
+def test_settings_decision_defaults():
+    """Authorized Step 9 decision defaults: llm_model_name='qwen3:4b', latency_target_seconds=120."""
+    s = Settings(_env_file=None, environment="dev")
+    assert s.llm_model_name == "qwen3:4b"
+    assert s.latency_target_seconds == 120
+    assert s.llm_disable_thinking is True
+
+
 @pytest.mark.asyncio
 async def test_ollama_payload_includes_keep_alive_and_num_ctx(
     monkeypatch: pytest.MonkeyPatch,

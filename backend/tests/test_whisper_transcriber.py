@@ -193,10 +193,10 @@ async def test_cached_whisper_tts_audio_upload_end_to_end(
     monkeypatch.setattr(settings, "whisper_local_files_only", True)
     transcriber_mod.reset_whisper_model()
 
-    from sentinel.scripts.benchmark_whisper import _synthesize_wav_windows
+    from sentinel.scripts.benchmark_whisper import _synthesize_wav
 
     wav_path = tmp_path / "tts_sample.wav"
-    _synthesize_wav_windows(
+    _synthesize_wav(
         "CBI officer demanding urgent digital arrest transfer to scammer@ybl",
         wav_path,
     )

@@ -62,9 +62,33 @@ def get_whisper_model() -> Any:
         return None
 
 
+def _decode_audio_pyav_compat(path_str: str) -> Any:
+    """Decode audio to 16 kHz mono float32 ndarray without PyAV's deprecated metadata_errors kwarg."""
+    import av
+    import numpy as np
+
+    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=16000)
+    chunks: list[Any] = []
+    with av.open(path_str, mode="r") as container:
+        for frame in container.decode(audio=0):
+            for resampled in resampler.resample(frame):
+                chunks.append(resampled.to_ndarray().reshape(-1))
+        for resampled in resampler.resample(None):
+            chunks.append(resampled.to_ndarray().reshape(-1))
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
+
+
 def _transcribe_sync(model: Any, path_str: str, language: str | None) -> str:
     """Run synchronous faster-whisper transcription and join segment text in worker thread."""
-    result = model.transcribe(path_str, language=language)
+    try:
+        result = model.transcribe(path_str, language=language)
+    except TypeError as exc:
+        if "metadata_errors" not in str(exc):
+            raise
+        audio_arr = _decode_audio_pyav_compat(path_str)
+        result = model.transcribe(audio_arr, language=language)
     if isinstance(result, dict):
         return str(result.get("text") or "").strip()
     segments = result[0] if isinstance(result, tuple) and len(result) >= 1 else result

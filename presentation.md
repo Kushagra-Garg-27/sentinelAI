@@ -57,7 +57,7 @@
      ┌────────────────────────────────┼────────────────────────────────┐
      ▼                                ▼                                ▼
   [ Voice Intelligence ]   [ Fraud Intelligence ]           [ Graph Intelligence ]
-  - Multilingual Whisper   - 7 Fixed Typologies             - Phone, UPI, Bank Entity Linking
+  - Multilingual Whisper   - 8 Fixed Typologies             - Phone, UPI, Bank Entity Linking
   - Coercion Cue Mining    - O(1) Watchlist Correlation     - Louvain Syndicate Clustering
   - Source Quote Grounding - Rule & Semantic Fallback       - Geospatial Interstate Mapping
      │                                │                                │
@@ -73,7 +73,7 @@
                       - Triage Queue | vis-network Syndicate Graph | 1-Click Watchlist Action
   ```
 - **Key Metrics**:
-  - Processing Latency: `< 4.5 seconds` end-to-end
+  - Processing Latency: `~35 s` p50 (`46.8 s` p95 on `qwen2.5:3b` CPU; `< 0.04 s` deterministic fallback)
   - Framework: FastAPI asynchronous backend + LangGraph StateGraph pipeline + React Vite dashboard
 
 ### Speaker Script (Presenter Notes)
@@ -81,7 +81,7 @@
 > 
 > *Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.*
 > 
-> *Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in under 4.5 seconds."*
+> *Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in ~35 seconds median with local `qwen2.5:3b` CPU inference (and under 0.05 seconds in deterministic fallback)."*
 
 ---
 
@@ -93,7 +93,7 @@
    - **Forensic Linguistics**: Identifies coercive cues — `authority_impersonation` (e.g., claiming to be CBI/Customs) and `urgency_fear` (e.g., "immediate arrest warrant").
    - **Grounding**: Extracts verbatim source quotes for investigator review.
 2. **Agent 2: Fraud Intelligence (`sentinel.agents.fraud_intelligence`)**:
-   - **Taxonomy**: Strict 7-class taxonomy (`digital_arrest`, `customs_courier_scam`, `investment_sebi_fraud`, `sextortion`, `lottery_scam`, `job_fraud`, `legitimate`).
+   - **Taxonomy**: Strict 8-class taxonomy (`digital_arrest`, `customs_courier_scam`, `investment_sebi_fraud`, `sextortion`, `lottery_scam`, `job_fraud`, `legitimate`, `other_fraud`).
    - **Watchlist Lookup**: Instant $O(1)$ lookup against active database watchlists of blacklisted UPIs and phone numbers.
 3. **Agent 3: Graph & Geospatial Intelligence (`sentinel.agents.graph_intelligence`)**:
    - **Entity Resolution**: Unifies disparate mentions of phone numbers, bank accounts, and UPI handles across all historical cases.
@@ -101,14 +101,14 @@
    - **Geospatial Vectors**: Traces origin and recipient states across India.
 4. **Agent 4: Threat Fusion Engine (`sentinel.agents.threat_fusion`)**:
    - **Formula**: $\text{Risk} = (W_v \times S_v) + (W_f \times S_f) + (W_g \times S_g) + \text{Watchlist Boost}$.
-   - **Tiers**: CRITICAL (80–100), HIGH (60–79), MEDIUM (40–59), LOW (0–39).
+   - **Tiers**: HIGH (75–100), MEDIUM (45–74), LOW (0–44).
    - **Briefing**: Generates actionable intelligence briefings with recommended containment steps.
 
 ### Speaker Script (Presenter Notes)
 > *"Let's examine our four specialized intelligence agents:
 > 
 > 1. **Voice Intelligence** transcribes Hindi and Hinglish audio evidence using Whisper ASR, mining specific coercion markers like authority impersonation and urgency/fear with verbatim timestamped quotes.
-> 2. **Fraud Intelligence** classifies the scam into our strict 7-class taxonomy and runs instant O(1) matching against the active Fraud Watchlist.
+> 2. **Fraud Intelligence** classifies the scam into our strict 8-class taxonomy and runs instant O(1) matching against the active Fraud Watchlist.
 > 3. **Graph & Geospatial Intelligence** performs cross-case entity resolution and applies NetworkX Louvain community detection to expose hidden multi-hop mule syndicate rings across state borders.
 > 4. The **Threat Fusion Engine** applies transparent arithmetic (0 to 100 risk score) and synthesizes plain-language intelligence briefings with recommended containment actions."*
 
@@ -120,7 +120,7 @@
 - **Left Card: Current State — Synthetic Data Sandbox**:
   - **Zero Real PII Exposure**: Developed and evaluated strictly on realistic synthetic complaint narratives, simulated audio, and mock bank UTRs. No real citizen Aadhaar, phone numbers, or confidential FIRs were collected or exposed.
   - **Planted Syndicate Rings**: High-fidelity simulation of multi-tier mule chains (e.g., Operation CyberGrid) to safely validate detection and Louvain clustering without ethical or legal liabilities.
-  - **Automated Validation**: 46 automated integration tests benchmarking accuracy and system resilience.
+  - **Automated Validation**: 161 automated backend tests (SQLite; 157 PostgreSQL) benchmarking accuracy and system resilience.
 - **Right Card: Production Blueprint for Live Real-World Data**:
   - **Local On-Premise Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise with zero transmission to third-party public cloud APIs.
   - **PII Tokenization & Encryption**: Automated redaction of Aadhaar/PAN; AES-256 for data at rest and TLS 1.3 for data in transit.
@@ -195,7 +195,7 @@
 
 | Likely Evaluator Question | Recommended Response Strategy |
 |---|---|
-| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot legally or ethically be sent to third-party public cloud servers. Sovereign data protection laws mandate on-premise, air-gapped capability. Our local `qwen2.5:3b` model combined with deterministic heuristics delivers sub-5s speed with zero data leakage."* |
+| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot legally or ethically be sent to third-party public cloud servers. Sovereign data protection laws mandate on-premise, air-gapped capability. Our local `qwen2.5:3b` model combined with deterministic heuristics delivers ~35s median local CPU analysis (<0.05s in deterministic fallback) with zero data leakage."* |
 | **"How do you prevent the AI from making wrongful arrests?"** | *"SentinelAI has zero autonomous enforcement authority. It is strictly a decision-support platform. All scores are backed by transparent mathematical formulas and direct quotes, requiring an authorized human analyst to verify and sign off before any action is taken."* |
 | **"Why did you use synthetic data instead of real police FIRs?"** | *"Working with real citizen FIRs during prototype development would violate Indian privacy regulations (DPDP Act) and risk compromising live investigations. Our synthetic data pipeline realistically mirrors Indian digital arrest scenarios, linguistic nuances, and multi-tier mule rings with planted ground truth, enabling rigorous testing without ethical hazard."* |
 | **"How does the Louvain algorithm detect syndicates?"** | *"Louvain community detection analyzes modularity in our entity graph. Even if two victims never spoke to each other, if their transaction paths or contacts converge into intermediate mule accounts within 2 or 3 hops, Louvain identifies them as belonging to the same dense cluster."* |

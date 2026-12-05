@@ -629,7 +629,7 @@
           </div>
           <div class="pipeline-node card-accent-amber">
             <div class="node-header">Fraud Intelligence</div>
-            <div class="node-sub">7 Fixed Typologies • O(1) Watchlist Matching</div>
+            <div class="node-sub">8 Fixed Typologies • O(1) Watchlist Matching</div>
           </div>
           <div class="pipeline-node card-accent-purple">
             <div class="node-header">Graph Intelligence</div>
@@ -709,7 +709,7 @@
           </div>
           <div class="card-body">
             <ul>
-              <li><strong>Mathematical Scoring:</strong> Weighted linear formula with priority tier allocation: CRITICAL, HIGH, MEDIUM, LOW.</li>
+              <li><strong>Mathematical Scoring:</strong> Weighted linear formula with priority tier allocation: HIGH (75–100), MEDIUM (45–74), LOW (0–44).</li>
               <li><strong>Grounded Briefing:</strong> Synthesizes plain-language intelligence reports citing exact signals, quotes, and connected cases.</li>
               <li><strong>Action Guidance:</strong> Recommends immediate containment steps (e.g. 1930 freeze, bank escrow lock).</li>
             </ul>
@@ -737,7 +737,7 @@
             <ul>
               <li><strong>Zero Real PII Exposure:</strong> No real victim FIRs, real citizen Aadhaar, or actual suspect phone numbers were exposed or collected.</li>
               <li><strong>Planted Syndicate Rings:</strong> Accurately simulates multi-hop mule networks (e.g. Operation CyberGrid) to validate detection algorithms without privacy risks.</li>
-              <li><strong>Deterministic Stress-Testing:</strong> Rigorously tests classification, graph clustering, and scoring across 46 automated integration tests.</li>
+              <li><strong>Deterministic Stress-Testing:</strong> Rigorously tests classification, graph clustering, and scoring across 161 automated backend tests (SQLite; 157 PostgreSQL).</li>
             </ul>
           </div>
         </div>
@@ -927,12 +927,12 @@ The fundamental crisis on the ground is evidence fragmentation. When an FIR is r
 
 Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.
 
-Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in under 4.5 seconds.`,
+Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in ~35 seconds median with local qwen2.5:3b CPU inference (and under 0.05 seconds in deterministic fallback).`,
 
       3: `Let's examine our four specialized intelligence agents:
 
 1. Voice Intelligence transcribes Hindi and Hinglish audio evidence using Whisper ASR, mining specific coercion markers like authority impersonation and urgency/fear with verbatim timestamped quotes.
-2. Fraud Intelligence classifies the scam into our strict 7-class taxonomy and runs instant O(1) matching against the active Fraud Watchlist.
+2. Fraud Intelligence classifies the scam into our strict 8-class taxonomy and runs instant O(1) matching against the active Fraud Watchlist.
 3. Graph & Geospatial Intelligence performs cross-case entity resolution and applies NetworkX Louvain community detection to expose hidden multi-hop mule syndicate rings across state borders.
 4. The Threat Fusion Engine applies transparent arithmetic (0 to 100 risk score) and synthesizes plain-language intelligence briefings with recommended containment actions.`,
 

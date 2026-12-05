@@ -218,3 +218,46 @@ async def test_cached_whisper_tts_audio_upload_end_to_end(
         assert (analyzed.json().get("transcript") or "").strip()
     finally:
         transcriber_mod.reset_whisper_model()
+
+
+def test_transcribe_sync_pyav_metadata_errors_fallback_uses_decoded_ndarray(tmp_path: Path):
+    """When faster-whisper hits PyAV 19 metadata_errors TypeError, fallback decodes float32 ndarray."""
+    import numpy as np
+
+    wav_path = tmp_path / "tone.wav"
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(b"\x00\x01" * 1600)
+
+    seen_inputs: list[tuple[type, object, object]] = []
+
+    class PyAVCompatModel:
+        def transcribe(self, audio_input, language=None):
+            seen_inputs.append((type(audio_input), audio_input, language))
+            if isinstance(audio_input, str):
+                raise TypeError("open() got an unexpected keyword argument 'metadata_errors'")
+            return ([SimpleNamespace(text="Decoded via PyAV fallback")], None)
+
+    out = transcriber_mod._transcribe_sync(PyAVCompatModel(), str(wav_path), None)
+    assert out == "Decoded via PyAV fallback"
+    assert len(seen_inputs) == 2
+    assert seen_inputs[0][0] is str
+    assert isinstance(seen_inputs[1][1], np.ndarray)
+    assert seen_inputs[1][1].dtype == np.float32
+    assert seen_inputs[1][1].ndim == 1
+    assert len(seen_inputs[1][1]) == 1600
+
+
+def test_transcribe_sync_reraises_unrelated_typeerror(tmp_path: Path):
+    """Unrelated TypeError (not mentioning metadata_errors) must propagate cleanly."""
+    wav_path = tmp_path / "tone.wav"
+    wav_path.write_bytes(b"RIFF0000WAVEfmt ")
+
+    class BrokenModel:
+        def transcribe(self, audio_input, language=None):
+            raise TypeError("unexpected keyword argument 'language'")
+
+    with pytest.raises(TypeError, match="language"):
+        transcriber_mod._transcribe_sync(BrokenModel(), str(wav_path), "hi")

@@ -24,6 +24,7 @@ export function useCases() {
 
   const pollTimeoutRef = useRef(null);
   const elapsedIntervalRef = useRef(null);
+  const refreshPollRef = useRef(null);
   const mountedRef = useRef(true);
 
   const clearPollTimers = useCallback(() => {
@@ -34,6 +35,10 @@ export function useCases() {
     if (elapsedIntervalRef.current) {
       clearInterval(elapsedIntervalRef.current);
       elapsedIntervalRef.current = null;
+    }
+    if (refreshPollRef.current) {
+      clearTimeout(refreshPollRef.current);
+      refreshPollRef.current = null;
     }
   }, []);
 
@@ -58,6 +63,44 @@ export function useCases() {
     }
   }, []);
 
+  const pollPeerRefreshes = useCallback((pendingIds) => {
+    if (!Array.isArray(pendingIds) || pendingIds.length === 0) return;
+    if (refreshPollRef.current) {
+      clearTimeout(refreshPollRef.current);
+      refreshPollRef.current = null;
+    }
+    let remaining = [...pendingIds];
+    let attempts = 0;
+
+    const tick = async () => {
+      if (!mountedRef.current || remaining.length === 0 || attempts >= 60) {
+        return;
+      }
+      attempts += 1;
+      const results = await Promise.all(
+        remaining.map((id) => getCase(id).then((r) => r.data).catch(() => null))
+      );
+      if (!mountedRef.current) return;
+      const byId = new Map();
+      for (const item of results) {
+        if (item?.id) byId.set(item.id, item);
+      }
+      if (byId.size > 0) {
+        setCases((prev) => prev.map((c) => byId.get(c.id) || c));
+        setSelectedCase((prev) => (prev && byId.get(prev.id) ? byId.get(prev.id) : prev));
+      }
+      remaining = remaining.filter((id) => {
+        const latest = byId.get(id);
+        return !latest || Boolean(latest.pipeline_metadata?.explanation_refresh_pending);
+      });
+      if (remaining.length > 0 && mountedRef.current) {
+        refreshPollRef.current = setTimeout(tick, POLL_INTERVAL_MS);
+      }
+    };
+
+    refreshPollRef.current = setTimeout(tick, POLL_INTERVAL_MS);
+  }, []);
+
   const selectCaseById = useCallback(async (caseId) => {
     if (!caseId) {
       setSelectedCase(null);
@@ -72,12 +115,15 @@ export function useCases() {
       ]);
       setSelectedCase(caseResp.data);
       setCaseGraph(graphResp?.data || null);
+      if (caseResp.data?.pipeline_metadata?.explanation_refresh_pending) {
+        pollPeerRefreshes([caseId]);
+      }
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to fetch case details');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [pollPeerRefreshes]);
 
   const runAnalysis = useCallback(
     (caseId) => {
@@ -178,6 +224,24 @@ export function useCases() {
       if (selectedCase?.id === caseId) {
         setSelectedCase(updated);
       }
+      if (Array.isArray(updated?.rescored_case_ids) && updated.rescored_case_ids.length > 0) {
+        const peerResults = await Promise.all(
+          updated.rescored_case_ids.map((id) => getCase(id).then((r) => r.data).catch(() => null))
+        );
+        const byId = new Map();
+        for (const item of peerResults) {
+          if (item?.id) byId.set(item.id, item);
+        }
+        if (byId.size > 0 && mountedRef.current) {
+          setCases((prev) => prev.map((c) => byId.get(c.id) || c));
+        }
+      }
+      if (
+        Array.isArray(updated?.explanation_refresh_pending_case_ids) &&
+        updated.explanation_refresh_pending_case_ids.length > 0
+      ) {
+        pollPeerRefreshes(updated.explanation_refresh_pending_case_ids);
+      }
       return updated;
     } catch (err) {
       setError(err.response?.data?.detail || 'Decision submission failed');
@@ -185,7 +249,7 @@ export function useCases() {
     } finally {
       setActionLoading(false);
     }
-  }, [selectedCase]);
+  }, [selectedCase, pollPeerRefreshes]);
 
   const seedDemo = useCallback(async () => {
     setLoading(true);

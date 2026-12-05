@@ -365,6 +365,11 @@ export function CaseDetailModal({
               <div className="evidence-explanation-card">
                 <div className="explanation-card-header">
                   <h3>Threat Fusion Assessment</h3>
+                  {caseData?.pipeline_metadata?.explanation_refresh_pending && (
+                    <span className="processing-row-badge" data-testid="modal-explanation-refresh-indicator">
+                      Explanation refreshing…
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="btn btn-xs btn-outline score-breakdown-toggle"

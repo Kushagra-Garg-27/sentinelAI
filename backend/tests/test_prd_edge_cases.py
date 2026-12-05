@@ -366,3 +366,177 @@ async def test_duplicate_audio_with_new_screenshot_merges_and_reanalyzes_once(
     assert len(merge_log) == 1
     assert "audio_sha256" in merge_log[0]["matched_by"]
     assert "screenshot_file_ref" in merge_log[0]["merged_fields"]
+
+
+@pytest.mark.asyncio
+async def test_confirm_decision_fast_path_deterministic_rescore_and_background_refresh(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Item 9.2 (a)-(c): Confirm uses zero in-request LLM calls (<2s), updates peers deterministically, refreshes via background LLM."""
+    import asyncio
+    import json
+    import time
+
+    import httpx
+
+    from sentinel.config import get_settings
+    from sentinel.services import llm as llm_mod
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "llm_enabled", False)
+
+    # Seed two connected ring cases in heuristic mode
+    shared_tx = json.dumps({"upi_id": "fast.ring@okaxis", "amount": 150000})
+    r1 = await client.post(
+        "/cases",
+        headers=auth_headers,
+        data={"complaint_text": "Fake CBI arrest threat via fast.ring@okaxis.", "transaction_data": shared_tx},
+    )
+    r2 = await client.post(
+        "/cases",
+        headers=auth_headers,
+        data={"complaint_text": "Another victim threatened with arrest using fast.ring@okaxis.", "transaction_data": shared_tx},
+    )
+    id1, id2 = r1.json()["id"], r2.json()["id"]
+    await client.post(f"/cases/{id1}/analyze", headers=auth_headers)
+    peer_before = (await client.post(f"/cases/{id2}/analyze", headers=auth_headers)).json()
+
+    # Enable LLM now: any IN-REQUEST generate_completion call must fail immediately if invoked!
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    llm_called_in_request = False
+
+    async def fail_if_called_in_request(*_args, **_kwargs):
+        nonlocal llm_called_in_request
+        llm_called_in_request = True
+        raise AssertionError("LLM must NOT be called synchronously inside POST /cases/{id}/decision")
+
+    # Prevent real background task from calling network before we inspect request timing,
+    # while capturing scheduled peer IDs and testing background refresh right after.
+    scheduled_refresh_ids: list[uuid.UUID] = []
+    real_sched = analysis_service.schedule_background_explanation_refresh
+
+    def capture_sched(case_ids, session_factory=None):
+        scheduled_refresh_ids.extend(case_ids)
+
+    monkeypatch.setattr(llm_mod, "generate_completion", fail_if_called_in_request)
+    monkeypatch.setattr(cases_api, "schedule_background_explanation_refresh", capture_sched)
+
+    t0 = time.perf_counter()
+    dec_res = await client.post(
+        f"/cases/{id1}/decision",
+        headers=auth_headers,
+        json={"action": "confirm"},
+    )
+    elapsed_s = time.perf_counter() - t0
+
+    assert dec_res.status_code == 200
+    assert elapsed_s < 2.0, f"Confirm took {elapsed_s:.2f}s (must be <2s)"
+    assert llm_called_in_request is False
+    dec_body = dec_res.json()
+    assert dec_body["status"] == "confirmed"
+    assert id2 in dec_body["rescored_case_ids"]
+    assert id2 in dec_body["explanation_refresh_pending_case_ids"]
+    assert dec_body["rescore_failed_case_ids"] == []
+    assert [uuid.UUID(id2)] == scheduled_refresh_ids
+
+    # Watchlist visible immediately & peer score >= prior with watchlist_match + pending flag
+    wl_res = await client.get("/watchlist", headers=auth_headers)
+    assert any(e["value"] == "fast.ring@okaxis" for e in wl_res.json()["entries"])
+
+    peer_after = (await client.get(f"/cases/{id2}", headers=auth_headers)).json()
+    assert int(peer_after["risk_score"]) >= int(peer_before["risk_score"])
+    assert any(s.get("type") == "watchlist_match" for s in peer_after["signals"])
+    assert peer_after["pipeline_metadata"]["explanation_source"] == "deterministic_template"
+    assert peer_after["pipeline_metadata"]["explanation_refresh_pending"] is True
+
+    # Now test (c): background explanation refresh updates explanation_source='llm' & clears pending flag
+    llm_mod.reset_ollama_status_cache()
+    monkeypatch.undo()
+    monkeypatch.setattr(settings, "llm_enabled", True)
+
+    def bg_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": settings.llm_model_name}]})
+        if request.url.path == "/api/generate":
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(
+                        {
+                            "summary": (
+                                "Watchlist Hit detected linking fast.ring@okaxis across coordinated extortion cases."
+                            )
+                        }
+                    ),
+                    "done_reason": "stop",
+                    "eval_count": 25,
+                },
+            )
+        return httpx.Response(404)
+
+    real_client = httpx.AsyncClient
+
+    def patched_client(**kwargs):
+        kwargs["transport"] = httpx.MockTransport(bg_handler)
+        return real_client(**kwargs)
+
+    monkeypatch.setattr(llm_mod.httpx, "AsyncClient", patched_client)
+    task = real_sched([uuid.UUID(id2)], session_factory=TestingSessionLocal)
+    assert task is not None
+    await asyncio.wait_for(task, timeout=10.0)
+
+    peer_refreshed = (await client.get(f"/cases/{id2}", headers=auth_headers)).json()
+    assert peer_refreshed["pipeline_metadata"]["explanation_source"].startswith("llm")
+    assert peer_refreshed["pipeline_metadata"]["explanation_refresh_pending"] is False
+    assert "fast.ring@okaxis" in (peer_refreshed["explanation"] or "")
+
+
+@pytest.mark.asyncio
+async def test_confirm_decision_commits_when_peer_rescore_fails(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Item 9.2 (d): Peer re-score exception never rolls back committed decision and records rescore_failed_case_ids."""
+    import json
+
+    from sentinel.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "llm_enabled", False)
+    shared_tx = json.dumps({"upi_id": "peerfail@oksbi", "amount": 50000})
+    r1 = await client.post(
+        "/cases",
+        headers=auth_headers,
+        data={"complaint_text": "Victim sent funds to peerfail@oksbi.", "transaction_data": shared_tx},
+    )
+    r2 = await client.post(
+        "/cases",
+        headers=auth_headers,
+        data={"complaint_text": "Peer case also mentions peerfail@oksbi.", "transaction_data": shared_tx},
+    )
+    id1, id2 = r1.json()["id"], r2.json()["id"]
+    await client.post(f"/cases/{id1}/analyze", headers=auth_headers)
+    await client.post(f"/cases/{id2}/analyze", headers=auth_headers)
+
+    async def boom_rescore(_cid, _db):
+        raise RuntimeError("Simulated peer failure")
+
+    monkeypatch.setattr(cases_api, "rescore_peer_case_deterministic", boom_rescore)
+    res = await client.post(
+        f"/cases/{id1}/decision",
+        headers=auth_headers,
+        json={"action": "confirm"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "confirmed"
+    assert id2 in body["rescore_failed_case_ids"]
+    assert body["rescored_case_ids"] == []
+    # Confirmed decision and watchlist still committed
+    wl_res = await client.get("/watchlist", headers=auth_headers)
+    assert any(e["value"] == "peerfail@oksbi" for e in wl_res.json()["entries"])

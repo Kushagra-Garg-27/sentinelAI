@@ -90,3 +90,10 @@ class CaseListResponse(BaseModel):
 class CaseDecisionRequest(BaseModel):
     """Analyst confirm or reject action."""
     action: str = Field(pattern="^(confirm|reject)$")
+
+
+class CaseDecisionResponse(CasePublic):
+    """Decision response including synchronous peer re-score and background refresh IDs."""
+    rescored_case_ids: list[uuid.UUID] = Field(default_factory=list)
+    explanation_refresh_pending_case_ids: list[uuid.UUID] = Field(default_factory=list)
+    rescore_failed_case_ids: list[uuid.UUID] = Field(default_factory=list)

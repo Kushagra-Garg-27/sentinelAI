@@ -254,6 +254,11 @@ export function QueuePage() {
                             Analyzing... {analyzingElapsed}s
                           </span>
                         )}
+                        {c.pipeline_metadata?.explanation_refresh_pending && (
+                          <span className="processing-row-badge" data-testid="explanation-refresh-indicator">
+                            Explanation refreshing…
+                          </span>
+                        )}
                         {(c.degraded ||
                           c.partial_analysis ||
                           c.pipeline_metadata?.degraded ||

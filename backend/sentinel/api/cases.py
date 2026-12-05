@@ -26,6 +26,7 @@ from sentinel.models.watchlist_entry import WatchlistEntry
 from sentinel.schemas.case import (
     AnalystActionPublic,
     CaseDecisionRequest,
+    CaseDecisionResponse,
     CaseDetail,
     CaseListResponse,
     CasePublic,
@@ -34,7 +35,9 @@ from sentinel.schemas.case import (
 from sentinel.services.analysis_service import (
     _in_flight_case_ids,
     analyze_case,
+    rescore_peer_case_deterministic,
     schedule_background_analysis,
+    schedule_background_explanation_refresh,
 )
 from sentinel.services.case_service import get_case_by_id, ingest_or_merge_case, list_cases
 
@@ -194,17 +197,19 @@ async def _write_watchlist_entries(
     return watchlisted_entity_ids
 
 
-@router.post("/{case_id}/decision", response_model=CasePublic)
+@router.post("/{case_id}/decision", response_model=CaseDecisionResponse)
 async def submit_case_decision(
     case_id: uuid.UUID,
     decision: CaseDecisionRequest,
     current_analyst: Analyst = Depends(get_current_analyst),
     db: AsyncSession = Depends(get_db),
-) -> CasePublic:
+) -> CaseDecisionResponse:
     """
     Confirm or reject an alert atomically under row-level locking.
     Returns HTTP 409 Conflict if already confirmed or rejected.
-    If confirmed, all linked entities are added/reinforced on the fraud watchlist.
+    If confirmed, all linked entities are added/reinforced on the fraud watchlist in Transaction 1,
+    the lock is released immediately, connected peers are deterministically re-scored without LLM calls,
+    and LLM explanation refreshes are scheduled in the background.
     """
     stmt = (
         select(Case)
@@ -269,7 +274,11 @@ async def submit_case_decision(
         await db.rollback()
         raise
 
-    # Trigger re-scoring of connected cases in the graph (PRD Section 25, FR-014)
+    rescored_case_ids: list[uuid.UUID] = []
+    pending_refresh_ids: list[uuid.UUID] = []
+    rescore_failed_case_ids: list[uuid.UUID] = []
+
+    # Trigger deterministic re-scoring of connected cases in the graph (PRD Section 25, FR-014)
     if decision.action == "confirm" and watchlisted_entity_ids:
         connected_case_stmt = (
             select(CaseEntityLink.case_id)
@@ -279,24 +288,49 @@ async def submit_case_decision(
             )
             .distinct()
         )
-        connected_case_ids = (await db.execute(connected_case_stmt)).scalars().all()
+        connected_case_ids = list((await db.execute(connected_case_stmt)).scalars().all())
         for conn_id in connected_case_ids:
-            conn_case = await get_case_by_id(db, conn_id)
-            if conn_case and conn_case.status not in ["closed", "rejected"]:
-                try:
+            try:
+                conn_case = await get_case_by_id(db, conn_id)
+                if conn_case and conn_case.status not in ["closed", "rejected"]:
                     logger.info(
-                        f"Re-scoring connected case #{str(conn_id)[:8]} due to confirmed watchlist update."
+                        "Deterministically re-scoring connected case #%s after watchlist update.",
+                        str(conn_id)[:8],
                     )
-                    await analyze_case(conn_id, db)
-                except Exception as e:  # noqa: BLE001 - isolate non-critical rescore failure during confirm commit
-                    logger.warning(
-                        f"Failed to re-score connected case #{str(conn_id)[:8]}: {e}"
-                    )
+                    _, needs_refresh = await rescore_peer_case_deterministic(conn_id, db)
+                    rescored_case_ids.append(conn_id)
+                    if needs_refresh:
+                        pending_refresh_ids.append(conn_id)
+            except Exception as exc:  # noqa: BLE001 - isolate peer re-score failure from committed decision
+                await db.rollback()
+                rescore_failed_case_ids.append(conn_id)
+                logger.warning(
+                    "Failed to re-score connected case #%s: %s",
+                    str(conn_id)[:8],
+                    type(exc).__name__,
+                )
 
-        await db.commit()
+        if pending_refresh_ids:
+            async_bind = getattr(db, "bind", None)
+            session_factory = (
+                async_sessionmaker(async_bind, class_=AsyncSession, expire_on_commit=False)
+                if isinstance(async_bind, AsyncEngine)
+                else None
+            )
+            schedule_background_explanation_refresh(
+                pending_refresh_ids,
+                session_factory=session_factory,
+            )
+
         await db.refresh(case)
 
-    return CasePublic.model_validate(case)
+    base = CasePublic.model_validate(case).model_dump()
+    return CaseDecisionResponse(
+        **base,
+        rescored_case_ids=rescored_case_ids,
+        explanation_refresh_pending_case_ids=pending_refresh_ids,
+        rescore_failed_case_ids=rescore_failed_case_ids,
+    )
 
 
 @router.post("/{case_id}/analyze", response_model=CaseDetail)

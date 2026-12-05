@@ -17,7 +17,7 @@
 - [ ] Backend image builds with `pip install ".[whisper]"` (`faster-whisper` installed).
 - [ ] Container runtime includes `tesseract-ocr` (`eng`, `hin`) and `ffmpeg`.
 - [ ] `HF_HOME=/models/hf` (`hf_cache` volume) writable for Whisper weights; `WHISPER_LOCAL_FILES_ONLY` matches network policy.
-- [ ] Ollama serving `LLM_MODEL_NAME` (`qwen2.5:3b` default) if running live LLM mode; otherwise confirm heuristic fallback expectations with `python -m sentinel.scripts.preflight`.
+- [x] Ollama serving `LLM_MODEL_NAME` (`qwen3:4b` default, `LATENCY_TARGET_SECONDS=120`) if running live LLM mode; otherwise confirm heuristic fallback expectations with `python -m sentinel.scripts.preflight`.
 
 ## 4. Automated Preflight & Test Gates
 - [ ] `python -m sentinel.scripts.preflight --seed-demo` exits `0` (add `--require-llm` for live LLM gate).
@@ -28,7 +28,7 @@
 
 ## 5. Pending Product Decisions & Deferred Benchmarks
 - [ ] Priority tier calibration (`HIGH >= 75` / `MEDIUM >= 45` / `LOW < 45`) remains held pending >=150 cases per label group ([`docs/eval/calibration_voice_fraud_n60_20261205.json`](eval/calibration_voice_fraud_n60_20261205.json) reached `n=31` fraud / `n=14` legitimate — not decision-grade).
-- [x] Live Ollama `n=30` benchmark completed ([`docs/eval/LATENCY.md`](eval/LATENCY.md)): `qwen2.5:3b` passes `90s`/`120s`/`150s` (`p95=46.75s`, `98.89%` 1st-try valid, `0%` truncated, `5/5` demo cases `degraded=false`); `qwen3:4b` hits `100%` 1st-try valid / `80.00%` typology acc (`p95=93.75s`, passes `120s`/`150s`) — final model & latency SLA selection awaits user sign-off.
+- [x] Live Ollama `n=30` benchmark completed ([`docs/eval/LATENCY.md`](eval/LATENCY.md)) and model/SLA decision signed off: `qwen3:4b` (`LATENCY_TARGET_SECONDS=120`) selected (`p50=57.85s`, `p95=93.75s`, `100.00%` 1st-try valid, `100.00%` grounding pass, `80.00%` typology acc, `0%` truncated, `5/5` demo cases `degraded=false`); [`docs/eval/calibration_n60_comparison.md`](eval/calibration_n60_comparison.md) and [`docs/eval/fp_audit.md`](eval/fp_audit.md) document `n=60` calibration and FP audit.
 - [ ] Live Whisper Hinglish/Hindi ASR check deferred (`Systran/faster-whisper-small` HF cache lacks `model.bin` locally; `backend/tests/fixtures/user_audio/` absent).
 
 ## 6. Language & Governance Audit

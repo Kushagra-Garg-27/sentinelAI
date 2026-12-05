@@ -73,7 +73,7 @@
                       - Triage Queue | vis-network Syndicate Graph | 1-Click Watchlist Action
   ```
 - **Key Metrics**:
-  - Processing Latency: `~35 s` p50 (`46.8 s` p95 on `qwen2.5:3b` CPU; `< 0.04 s` deterministic fallback)
+  - Processing Latency: `57.9 s` p50 (`93.7 s` p95 on `qwen3:4b`, CPU-only laptop, synthetic data; `< 0.04 s` deterministic fallback)
   - Framework: FastAPI asynchronous backend + LangGraph StateGraph pipeline + React Vite dashboard
 
 ### Speaker Script (Presenter Notes)
@@ -81,7 +81,7 @@
 > 
 > *Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.*
 > 
-> *Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in ~35 seconds median with local `qwen2.5:3b` CPU inference (and under 0.05 seconds in deterministic fallback)."*
+> *Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in `57.9 s` median (`93.7 s` p95) on a CPU-only laptop with local `qwen3:4b` on synthetic data (and under `0.04 s` in deterministic fallback)."*
 
 ---
 
@@ -120,7 +120,7 @@
 - **Left Card: Current State — Synthetic Data Sandbox**:
   - **Zero Real PII Exposure**: Developed and evaluated strictly on realistic synthetic complaint narratives, simulated audio, and mock bank UTRs. No real citizen Aadhaar, phone numbers, or confidential FIRs were collected or exposed.
   - **Planted Syndicate Rings**: High-fidelity simulation of multi-tier mule chains (e.g., Operation CyberGrid) to safely validate detection and Louvain clustering without ethical or legal liabilities.
-  - **Automated Validation**: 161 automated backend tests (SQLite; 162 PostgreSQL) benchmarking accuracy and system resilience.
+  - **Automated Validation**: 170 automated backend tests (168 passed, 2 skipped SQLite; 169 passed, 1 skipped PostgreSQL) benchmarking accuracy and system resilience.
 - **Right Card: Production Blueprint for Live Real-World Data**:
   - **Local On-Premise Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise with zero transmission to third-party public cloud APIs.
   - **PII Tokenization & Encryption**: Automated redaction of Aadhaar/PAN; AES-256 for data at rest and TLS 1.3 for data in transit.
@@ -195,7 +195,7 @@
 
 | Likely Evaluator Question | Recommended Response Strategy |
 |---|---|
-| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot legally or ethically be sent to third-party public cloud servers. Sovereign data protection laws mandate on-premise, air-gapped capability. Our local `qwen2.5:3b` model combined with deterministic heuristics delivers ~35s median local CPU analysis (<0.05s in deterministic fallback) with zero data leakage."* |
+| **"Why not use OpenAI or Gemini APIs for higher accuracy?"** | *"Sensitive law enforcement FIRs, phone numbers, and citizen voice recordings cannot legally or ethically be sent to third-party public cloud servers. Sovereign data protection laws mandate on-premise, air-gapped capability. Our local `qwen3:4b` model combined with deterministic heuristics delivers 57.9 s median (93.7 s p95) local analysis on a CPU-only laptop on synthetic data (<0.04 s in deterministic fallback) with zero data leakage."* |
 | **"How do you prevent the AI from making wrongful arrests?"** | *"SentinelAI has zero autonomous enforcement authority. It is strictly a decision-support platform. All scores are backed by transparent mathematical formulas and direct quotes, requiring an authorized human analyst to verify and sign off before any action is taken."* |
 | **"Why did you use synthetic data instead of real police FIRs?"** | *"Working with real citizen FIRs during prototype development would violate Indian privacy regulations (DPDP Act) and risk compromising live investigations. Our synthetic data pipeline realistically mirrors Indian digital arrest scenarios, linguistic nuances, and multi-tier mule rings with planted ground truth, enabling rigorous testing without ethical hazard."* |
 | **"How does the Louvain algorithm detect syndicates?"** | *"Louvain community detection analyzes modularity in our entity graph. Even if two victims never spoke to each other, if their transaction paths or contacts converge into intermediate mule accounts within 2 or 3 hops, Louvain identifies them as belonging to the same dense cluster."* |

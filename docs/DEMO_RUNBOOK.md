@@ -11,7 +11,7 @@
    - `DATABASE_URL_SYNC=postgresql+psycopg2://postgres:postgres@localhost:5432/sentinelai`
    - `SECRET_KEY` (required in `ENV=test|prod`; leave blank in `ENV=dev` only if ephemeral restart keys are acceptable)
    - `SEED_ANALYST_EMAIL` and `SEED_ANALYST_PASSWORD` (used in `dev`/`test` startup to seed the single `analyst` user if `analysts` is empty)
-   - `LLM_MODEL_NAME=qwen2.5:3b` (default)
+   - `LLM_MODEL_NAME=qwen3:4b` (default, with `LATENCY_TARGET_SECONDS=120`)
    - `WHISPER_MODEL_SIZE=small` (`WHISPER_DEVICE=cpu`, `WHISPER_COMPUTE_TYPE=int8`, `WHISPER_LOCAL_FILES_ONLY=false`)
 2. Ensure Docker Desktop (or local PostgreSQL 16 + Python 3.12 + Node 20+) is running.
 
@@ -23,7 +23,7 @@
    ```powershell
    docker compose up -d postgres backend frontend
    ```
-   *(For live LLM explanations/classification, also start Ollama and ensure `qwen2.5:3b` is pulled in `ollama_data`: `docker compose up -d ollama && docker compose exec ollama ollama pull qwen2.5:3b`.)*
+   *(For live LLM explanations/classification, also start Ollama and ensure `qwen3:4b` is pulled in `ollama_data`: `docker compose up -d ollama && docker compose exec ollama ollama pull qwen3:4b`.)*
 2. Apply schema migrations:
    ```powershell
    docker compose exec backend alembic upgrade head
@@ -33,7 +33,7 @@
    ```powershell
    docker compose exec backend python -m sentinel.scripts.preflight --seed-demo
    ```
-   Add `--require-llm` to enforce live Ollama inference (`5/5` demo cases complete with `degraded=false` and live LLM explanations under `qwen2.5:3b` or `qwen3:4b`).
+   Add `--require-llm` to enforce live Ollama inference (`5/5` demo cases complete with `degraded=false` and live LLM explanations under `qwen3:4b`).
 
 ---
 
@@ -66,7 +66,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
    - Show the **Threat Fusion Scorecard** (`risk_score` `0–100`, `HIGH >= 75 | MEDIUM >= 45 | LOW < 45`, auditable per-signal weights from `scorer.py`, and grounded explanation citing the top contributing signal).
    - Open the **Entity Graph Panel** (`GET /cases/:id/graph`) highlighting linked cases sharing the same suspect phone/UPI/bank account inside the Louvain cluster, plus signal **Provenance** (`GET /cases/:id/provenance`) and investigative **Playbook** (`GET /cases/:id/playbook`).
 3. **Analyst Decision & Watchlist Feedback Loop — Journey 2**:
-   - Click **Confirm Fraud** -> **Yes, Confirm Fraud** (`POST /cases/:id/decision`) to atomically record `analyst_actions` and enroll extracted suspect entities into `watchlist_entries`. Connected cases in the same cluster re-score synchronously during confirmation (allow up to ~90s under live CPU Ollama on 3-case rings).
+   - Click **Confirm Fraud** -> **Yes, Confirm Fraud** (`POST /cases/:id/decision`) to atomically record `analyst_actions` and enroll extracted suspect entities into `watchlist_entries`. Connected peer cases in the same cluster re-score deterministically from stored signals during confirmation (`< 1s` UI response), while background tasks refresh peer LLM explanations (`explanation_refresh_pending`).
    - Navigate to **Watchlist (`/watchlist`)** to confirm enrollment traceability (`confirmed_by_case_id`).
    - Open **Intake (`/intake`)** and submit a new complaint/evidence payload referencing the same watchlisted entity (`POST /cases`), demonstrating `+40` Watchlist Hit boosting and `409 Conflict` duplicate rejection if the exact same `primary_utr` or audio SHA-256 is re-uploaded.
 

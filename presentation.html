@@ -737,7 +737,7 @@
             <ul>
               <li><strong>Zero Real PII Exposure:</strong> No real victim FIRs, real citizen Aadhaar, or actual suspect phone numbers were exposed or collected.</li>
               <li><strong>Planted Syndicate Rings:</strong> Accurately simulates multi-hop mule networks (e.g. Operation CyberGrid) to validate detection algorithms without privacy risks.</li>
-              <li><strong>Deterministic Stress-Testing:</strong> Rigorously tests classification, graph clustering, and scoring across 161 automated backend tests (SQLite; 162 PostgreSQL).</li>
+              <li><strong>Deterministic Stress-Testing:</strong> Rigorously tests classification, graph clustering, and scoring across 170 automated backend tests (168 passed, 2 skipped SQLite; 169 passed, 1 skipped PostgreSQL).</li>
             </ul>
           </div>
         </div>
@@ -927,7 +927,7 @@ The fundamental crisis on the ground is evidence fragmentation. When an FIR is r
 
 Our normalization layer cleans phone numbers into E.164 format, validates UPI handles, and checks bank IFSC codes. This normalized state is then passed to our LangGraph state machine, which executes three specialist agents in parallel: Voice Intelligence, Fraud Intelligence, and Graph Intelligence.
 
-Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in ~35 seconds median with local qwen2.5:3b CPU inference (and under 0.05 seconds in deterministic fallback).`,
+Their independent telemetry converges into our Threat Fusion Engine, which applies an auditable mathematical scoring formula to generate prioritized alerts on the analyst's dashboard in 57.9 s median (93.7 s p95) with local qwen3:4b on a CPU-only laptop on synthetic data (and under 0.04 seconds in deterministic fallback).`,
 
       3: `Let's examine our four specialized intelligence agents:
 

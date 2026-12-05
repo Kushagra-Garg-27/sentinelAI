@@ -52,7 +52,7 @@ The current architecture is:
   - Fraud Intelligence
   - Graph Intelligence, including geospatial enrichment
   - Threat Fusion
-- Ollama local LLM (`LLM_MODEL_NAME`, default `qwen2.5:3b`; historically scoped as `Qwen3-8B`), self-hosted, shared by three prompt templates with deterministic heuristic fallback:
+- Ollama local LLM (`LLM_MODEL_NAME`, default `qwen3:4b`; historically scoped as `Qwen3-8B`), self-hosted, shared by three prompt templates with deterministic heuristic fallback:
   - Voice signal detection
   - Fraud typology classification
   - Threat Fusion explanation
@@ -151,7 +151,7 @@ Primary purpose: analyze submitted call/audio evidence for Digital Arrest scam s
 
 **Technology:**
 - `faster-whisper` for ASR.
-- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) with deterministic heuristic fallback for signal detection.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen3:4b`) with deterministic heuristic fallback for signal detection.
 
 **Important boundary:**
 
@@ -174,7 +174,7 @@ Primary purpose: classify fraud typology and connect current evidence with known
   - supporting evidence references
 
 **Technology:**
-- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to the approved typology taxonomy, with deterministic heuristic fallback.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen3:4b`) constrained to the approved typology taxonomy, with deterministic heuristic fallback.
 - PostgreSQL lookup for watchlist matching.
 
 **Important boundary:**
@@ -233,7 +233,7 @@ Primary purpose: combine structured outputs from Voice, Fraud, and Graph Intelli
 
 **Technology:**
 - Transparent, inspectable weighted-combination formula (`scorer.py`, tiers `HIGH >= 75`, `MEDIUM 45–74`, `LOW < 45`) for the risk score.
-- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) with deterministic template fallback and grounding guard (`explanation_names_top_signal`) for explanation generation.
+- Prompted local Ollama call (`LLM_MODEL_NAME`, default `qwen3:4b`) with deterministic template fallback and grounding guard (`finalize_threat_explanation` / `explanation_names_top_signal`, guaranteeing FR-016 compliance by construction via `llm+top_signal_appended`) for explanation generation.
 
 **Critical rule:**
 
@@ -246,7 +246,7 @@ Auditable risk formula
       ↓
 Risk score (0–100)
       ↓
-Ollama LLM (qwen2.5:3b default)
+Ollama LLM (qwen3:4b default)
       ↓
 Evidence-grounded explanation
 ```
@@ -255,9 +255,9 @@ The LLM receives the structured evidence/signals required for explanation and mu
 
 ---
 
-## 5. Local LLM Rules (`LLM_MODEL_NAME`, default `qwen2.5:3b`)
+## 5. Local LLM Rules (`LLM_MODEL_NAME`, default `qwen3:4b`)
 
-The configured local Ollama model (default `qwen2.5:3b`, configurable via `LLM_MODEL_NAME`; early drafts proposed 8B sizing) is the shared local model for the current architecture.
+The configured local Ollama model (default `qwen3:4b`, `LATENCY_TARGET_SECONDS=120`, configurable via `LLM_MODEL_NAME`; early drafts proposed 8B sizing and Step 8 evaluated `qwen2.5:3b`) is the shared local model for the current architecture.
 
 It is used through three controlled prompt templates:
 1. Voice signal detection.
@@ -279,7 +279,7 @@ It is used through three controlled prompt templates:
 **Hardware/deployment rule:**
 
 Hardware and hosting remain configurable — do not hardcode assumptions about a specific machine.
-- Use a quantized local deployment suitable for consumer CPU/GPU inference (`qwen2.5:3b` default, `LLM_MAX_CONCURRENCY=1`).
+- Use a quantized local deployment suitable for consumer CPU/GPU inference (`qwen3:4b` default, `LLM_MAX_CONCURRENCY=1`, `LATENCY_TARGET_SECONDS=120`).
 - Ollama is the configured model-serving layer for local inference, with automatic deterministic heuristic fallback when offline.
 - Do not assume GPU availability.
 - Account for CPU inference latency when benchmarking live LLM mode.
@@ -539,7 +539,7 @@ Do not create additional agents unless there is a responsibility that cannot rea
 
 **AI/ML:**
 - `faster-whisper` (`small`, `cpu`, `int8`, CTranslate2) for ASR.
-- Local Ollama model (`LLM_MODEL_NAME`, default `qwen2.5:3b`) — prompted, not fine-tuned, for Voice signal detection, Fraud typology, and Fusion explanation, with deterministic heuristic fallback when offline.
+- Local Ollama model (`LLM_MODEL_NAME`, default `qwen3:4b`) — prompted, not fine-tuned, for Voice signal detection, Fraud typology, and Fusion explanation, with deterministic heuristic fallback when offline.
 - No trained/fine-tuned classifier is part of the current architecture; this was explicitly resolved in favor of prompted LLM calls with heuristic fallback (`SentinelAI_architecture.md` Section 5.2).
 - scikit-learn only where justified, and never for a fraud/typology classifier — that role belongs to the prompted local LLM / heuristic module.
 
@@ -917,7 +917,7 @@ When an AI coding assistant modifies SentinelAI:
 - Preserve working functionality.
 - Keep changes modular.
 - Follow the defined module boundaries.
-- Use the configured local Ollama LLM (`LLM_MODEL_NAME`, default `qwen2.5:3b`) according to its assigned roles.
+- Use the configured local Ollama LLM (`LLM_MODEL_NAME`, default `qwen3:4b`) according to its assigned roles.
 - Preserve human-in-the-loop behavior.
 - Keep outputs evidence-grounded.
 - Test modified functionality.

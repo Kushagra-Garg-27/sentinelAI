@@ -88,9 +88,9 @@ flowchart TB
 - **Why an agent?** Largely isn't one, in the autonomous-reasoning sense — a deterministic two-stage pipeline (ASR → LLM/heuristic signal extractor), grouped with the other modules as "agents" for architectural consistency rather than independent decision-making.
 - **Inputs:** `Case.audio_file_ref`.
 - **Outputs:** `transcript`; `signals: [{type: authority_impersonation | urgency_fear, confidence, excerpt}]`.
-- **Technology:** `faster-whisper` (`small`, `cpu`, `int8`, multilingual Hindi-English mode) for transcription; a prompted Ollama call (configurable via `LLM_MODEL_NAME`, default `qwen2.5:3b`) for signal detection, with deterministic regex heuristic fallback when Ollama is offline.
+- **Technology:** `faster-whisper` (`small`, `cpu`, `int8`, multilingual Hindi-English mode) for transcription; a prompted Ollama call (configurable via `LLM_MODEL_NAME`, default `qwen3:4b`) for signal detection, with deterministic regex heuristic fallback when Ollama is offline.
 
-> **RESOLVED:** ships as a prompted local LLM call (default `qwen2.5:3b` via Ollama, originally proposed as `Qwen3-8B`) with deterministic heuristic fallback, not a trained classifier — no labeled training data exists or is planned. The model is prompted to quote the exact excerpt it flagged, feeding structured signals downstream. See Section 13 for the shared model choice.
+> **RESOLVED:** ships as a prompted local LLM call (default `qwen3:4b` via Ollama, originally proposed as `Qwen3-8B`) with deterministic heuristic fallback, not a trained classifier — no labeled training data exists or is planned. The model is prompted to quote the exact excerpt it flagged, feeding structured signals downstream. See Section 13 for the shared model choice.
 
 ### 5.3 Fraud Intelligence
 - **Why does this exist?** Connects a case's audio/text signals to the platform's broader knowledge: known typologies and previously-confirmed fraud identifiers.
@@ -98,7 +98,7 @@ flowchart TB
 - **Why an agent?** Partially. Watchlist matching is deterministic. Typology classification handles ambiguous narratives via prompted classification with deterministic heuristic fallback.
 - **Inputs:** normalized `Case` + entities extracted from evidence.
 - **Outputs:** `typology` signal (`typology_label`, confidence) constrained to the fixed taxonomy, plus `watchlist_match` signals if matched.
-- **Technology:** a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to a fixed taxonomy (with heuristic fallback); SQL lookup against `watchlist_entries` for exact normalized matches.
+- **Technology:** a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen3:4b`) constrained to a fixed taxonomy (with heuristic fallback); SQL lookup against `watchlist_entries` for exact normalized matches.
 
 ### 5.4 Graph Intelligence (includes geo enrichment)
 - **Why does this exist?** Cross-case entity linking is the platform's core differentiator.
@@ -114,7 +114,7 @@ flowchart TB
 - **Why AI?** Threat score calculation itself is 100% deterministic (`scorer.py`); the LLM synthesizes structured signals into an officer-facing narrative explanation.
 - **Inputs:** structured evidence objects from Voice, Fraud, and Graph plus `transaction_data`.
 - **Outputs:** `risk_score (0–100)`, `priority_tier` (`HIGH >= 75 | MEDIUM >= 45 | LOW < 45`), `explanation` (citing specific input signals, protected by a grounding guard against `get_signal_contributions()`).
-- **Technology:** deterministic weighted scoring (`calculate_risk_score`) feeding a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen2.5:3b`) constrained to the structured signals with template fallback when offline.
+- **Technology:** deterministic weighted scoring (`calculate_risk_score`) feeding a prompted Ollama call (`LLM_MODEL_NAME`, default `qwen3:4b`, `LLM_NUM_PREDICT_FUSION=400`) constrained to the top 5 structured signals with template fallback when offline.
 
 > **Why a formula instead of a trained model for the score itself?** An auditable deterministic formula is directly verifiable from extracted signal records. The LLM only drafts explanation prose around already-computed inputs and never alters the score.
 
@@ -314,7 +314,7 @@ CREATE TABLE analyst_actions (
 | GET | `/cases/:id/fingerprint` | Behavioral risk fingerprint across evidence dimensions | Analyst |
 | GET | `/cases/:id/provenance` | Per-signal and module provenance inspection | Analyst |
 | GET/POST | `/cases/:id/playbook`, `/cases/:id/playbook/toggle-step`, `/playbooks` | Guided investigator playbooks & checklist state | Analyst |
-| POST | `/cases/:id/decision` | Confirm or reject an alert (`analyst_actions` + watchlist commit) | Analyst |
+| POST | `/cases/:id/decision` | Confirm or reject an alert (`analyst_actions` + watchlist commit; deterministic peer re-score + async LLM explanation refresh) | Analyst |
 | GET | `/watchlist` | List current watchlist entries | Analyst |
 | POST | `/watchlist` | Manually add a watchlist entry | Analyst |
 | DELETE | `/watchlist/:entity_id` | Remove a watchlist entry | Analyst |
@@ -327,7 +327,7 @@ Every module emits structured signal objects appended to `Case.signals`. Nothing
 
 - **Voice & Fraud Signals**: Emit typed signal objects (`authority_impersonation`, `urgency_fear`, `typology`, `watchlist_match`) with source excerpts or matched entity references.
 - **Deterministic Risk Score**: `scorer.py` (`calculate_risk_score`) computes a reproducible `0–100` score and tier (`HIGH >= 75`, `MEDIUM >= 45`, `LOW < 45`) directly from structured signals and transaction amount (`get_signal_contributions`).
-- **Grounded Narrative & Guard**: Fusion's LLM call receives structured evidence summaries and `top_signal` context; a grounding guard (`explanation_names_top_signal`) checks that the highest-contributing signal or entity appears in the explanation and appends a deterministic factual summary if omitted.
+- **Grounded Narrative & Guard**: Fusion's LLM call receives structured evidence summaries and `top_signal` context; a grounding guard (`finalize_threat_explanation` / `explanation_names_top_signal`) checks that the highest-contributing signal or entity appears in the explanation and deterministically appends a factual summary sentence (`llm+top_signal_appended`) if omitted, guaranteeing FR-016 compliance by construction.
 
 ## 10. Security & Privacy
 
@@ -342,7 +342,7 @@ Every module emits structured signal objects appended to `Case.signals`. Nothing
 
 Docker Compose (`docker-compose.yml`) defines four services:
 - `postgres`: PostgreSQL 16 container (`postgres_data` persistent volume).
-- `ollama`: Local Ollama serving container (`ollama_data` persistent volume) for `LLM_MODEL_NAME` (default `qwen2.5:3b`).
+- `ollama`: Local Ollama serving container (`ollama_data` persistent volume) for `LLM_MODEL_NAME` (default `qwen3:4b`).
 - `backend`: FastAPI container (`python:3.12-slim` with `.[whisper]`, `tesseract-ocr`, `tesseract-ocr-hin`, `ffmpeg`), mounting `uploads_data:/app/uploads` and `hf_cache:/models/hf`.
 - `frontend`: React SPA served statically by Nginx (`./frontend/Dockerfile`).
 
@@ -366,7 +366,7 @@ Docker Compose (`docker-compose.yml`) defines four services:
 | `faster-whisper` (CTranslate2) | Multilingual ASR | Open-source, Hindi-English code-switch support, `int8` CPU efficiency; no paid API dependency | Implemented (`small`, `cpu`, `int8`) |
 | Tesseract OCR (`eng` + `hin`) | Screenshot text extraction | Open-source, avoids a paid API for a narrow extraction task | Implemented |
 | NetworkX + Louvain | Entity linking & cluster detection | Sufficient at demo scale; avoids a second, separately-synced datastore | Implemented |
-| Ollama local LLM (`qwen2.5:3b` default) | Voice signal detection, Fraud typology, Fusion explanation | Open-weight, offline-capable, runs on consumer CPU/RAM (`LLM_MODEL_NAME`, originally scoped as `Qwen3-8B`) with deterministic heuristic fallback | Implemented |
+| Ollama local LLM (`qwen3:4b` default) | Voice signal detection, Fraud typology, Fusion explanation | Open-weight, offline-capable, runs on consumer CPU/RAM (`LLM_MODEL_NAME`, originally scoped as `Qwen3-8B`) with deterministic heuristic fallback | Implemented |
 | LangGraph | Orchestrates module execution order and state | Fits a multi-step pipeline mixing deterministic and LLM-based nodes | Implemented |
 | FastAPI | Backend framework | Async support for I/O-bound ASR/LLM calls and PostgreSQL persistence | Implemented |
 | React + Vite | Frontend SPA | Interactive triage workspace, entity graph, and provenance views | Implemented |
@@ -382,11 +382,11 @@ Docker Compose (`docker-compose.yml`) defines four services:
 - Plaintext entity storage is acceptable only because current data is synthetic (Section 10).
 
 **RESOLVED**
-- Default local LLM configured via `LLM_MODEL_NAME=qwen2.5:3b` via Ollama (historical early specs referenced `Qwen3-8B`), paired with deterministic heuristic fallback when offline (Sections 5.2, 5.3, 5.5, 13).
+- Default local LLM configured via `LLM_MODEL_NAME=qwen3:4b` via Ollama with `LATENCY_TARGET_SECONDS=120` (benchmark decision over `qwen2.5:3b` in [`docs/eval/LATENCY.md`](docs/eval/LATENCY.md); historical early specs referenced `Qwen3-8B`), paired with deterministic heuristic fallback when offline (Sections 5.2, 5.3, 5.5, 13).
 - Risk scoring uses deterministic weighted contributions (`HIGH >= 75`, `MEDIUM >= 45`, `LOW < 45`) in `scorer.py`.
 - Cross-case graph linking extracts entities exclusively from case evidence (`complaint_text`, `transcript`, `ocr_text`, `transaction_data`), never synthetic ground-truth metadata.
 
 **PENDING PRODUCT DECISIONS & DEFERRED ITEMS**
-- **Tier threshold review (`75` / `45`) and legitimate-case cluster suppression**: Pending live Ollama LLM-mode evaluation — heuristic-mode baseline sweeps in [`docs/eval/EVALUATION.md`](docs/eval/EVALUATION.md) and [`docs/eval/ring_linkability.md`](docs/eval/ring_linkability.md) are uninformative for threshold retuning or cluster suppression because heuristic fraud/legit recall is low.
-- **Live LLM-mode & real-audio benchmarks**: Deferred until Ollama model weights and real audio fixtures are hosted locally.
+- **Tier threshold review (`75` / `45`) and legitimate-case cluster suppression**: Held at `75 / 45` pending a `>=150` per-label stratified calibration run (`--stratify label --per-label 150`; see [`docs/eval/calibration_n60_comparison.md`](docs/eval/calibration_n60_comparison.md) and [`docs/eval/fp_audit.md`](docs/eval/fp_audit.md)).
+- **Live Whisper real-audio benchmark**: Deferred until HF `Systran/faster-whisper-small` `model.bin` cache and `backend/tests/fixtures/user_audio/` fixtures are available locally.
 - Whether document/ID authenticity forensics or counterfeit-currency detection become separate future modules (Section 12) — out of scope for this architecture.

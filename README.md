@@ -1,7 +1,7 @@
 # 🛡️ SentinelAI — Cybercrime Intelligence & Decision-Support System
 
 > **Decision-Support Platform for Indian Cybercrime Triage & Syndicate Disruption**  
-> Multimodal Ingestion • LangGraph Orchestration • Offline/Local Ollama Inference (`qwen2.5:3b`) • Louvain Community Syndicate Graphing
+> Multimodal Ingestion • LangGraph Orchestration • Offline/Local Ollama Inference (`qwen3:4b`) • Louvain Community Syndicate Graphing
 
 ---
 
@@ -12,7 +12,7 @@
 Rather than claiming brittle "autonomous AI decision-making", SentinelAI implements a **Human-in-the-Loop Intelligence Pipeline**:
 1. **Multi-Modal Evidence Intake**: Ingests victim narratives, audio recordings (Whisper ASR), transaction data (UPI, Bank, IFSC, UTR), and screenshot evidence.
 2. **LangGraph StateGraph Multi-Agent Engine**: Executes sequential pipeline nodes for Voice Intelligence, Fraud Typology Classification, Graph + Geospatial Correlation, and Threat Fusion.
-3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen2.5:3b` optimized for AVX2 CPU and 16GB RAM) with transparent deterministic heuristic fallback when offline, plus `faster-whisper` (`small`, `cpu`, `int8`) for bilingual audio transcription.
+3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen3:4b` default with `120s` p95 SLA, optimized for local CPU/16GB RAM) with transparent deterministic heuristic fallback when offline, plus `faster-whisper` (`small`, `cpu`, `int8`) for bilingual audio transcription.
 4. **Interactive Analyst Dashboard**: Built in React with real-time risk gauges, interactive syndicate graph visualizations (vis-network), and a dynamic Fraud Watchlist registry.
 
 ---
@@ -88,8 +88,8 @@ Rather than claiming brittle "autonomous AI decision-making", SentinelAI impleme
 
 ### 1. Local LLM Setup (Ollama)
 ```bash
-# Pull the recommended model for CPU / 16GB RAM:
-ollama pull qwen2.5:3b
+# Pull the default model for local CPU / 16GB RAM inference:
+ollama pull qwen3:4b
 
 # Start the Ollama server (default: http://localhost:11434):
 ollama serve
@@ -153,11 +153,15 @@ cd backend
 ENV=test python -m pytest -q
 ```
 
-Evaluation artifacts on the synthetic dataset (`sentinelai_dataset/`) live in:
+Evaluation and demo artifacts (synthetic dataset `sentinelai_dataset/` and `demo_scenario.json`):
+- [docs/eval/LATENCY.md](docs/eval/LATENCY.md) — Live Ollama latency & quality benchmark (`qwen2.5:3b` vs `qwen3:4b`, `n=30`)
+- [docs/eval/calibration_n60_comparison.md](docs/eval/calibration_n60_comparison.md) — Same-sample `n=60` Voice+Fraud calibration comparison
+- [docs/eval/fp_audit.md](docs/eval/fp_audit.md) — False-positive audit (`qwen3:4b`) & overnight stratified calibration ETA
 - [docs/eval/EVALUATION.md](docs/eval/EVALUATION.md) — Heuristic-mode pipeline baseline & scope disclaimers
 - [docs/eval/graph_diagnosis.md](docs/eval/graph_diagnosis.md) — Per-batch entity recall/precision & miss buckets
 - [docs/eval/ring_linkability.md](docs/eval/ring_linkability.md) — Ring-linkability decomposition & control analysis
-- [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) & [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) — Demo preflight & operational checklist
+- [docs/demo/README.md](docs/demo/README.md) — Automated live `qwen3:4b` Playwright walkthrough report & screens
+- [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md), [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md), & [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)
 
 ---
 

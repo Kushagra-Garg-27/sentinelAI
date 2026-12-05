@@ -97,7 +97,7 @@ stateDiagram-v2
 |---|---|
 | Entry point | Analyst opens an alert from the dashboard queue |
 | User action | Analyst reviews the risk score, explanation, and (if present) the entity graph, then selects Confirm or Reject |
-| System response | On Confirm: entities are added to/reinforced on the fraud watchlist, and any other case sharing those entities is immediately re-scored. On Reject: the case closes with no watchlist change |
+| System response | On Confirm: analyst action and watchlist entries commit in a single DB transaction, connected peer cases are immediately re-scored deterministically from stored signals, and peer LLM explanations refresh asynchronously (`explanation_refresh_pending`). On Reject: the case closes with no watchlist change |
 | Next state | Case moves to Closed |
 | Success state | Case is closed with a recorded outcome; if confirmed, at least one entity is now on the watchlist |
 | Empty state | If the case has no connected entities, the entity-graph panel shows "no linked cases" instead of an empty chart |
@@ -313,10 +313,10 @@ stateDiagram-v2
 - **Architecture (updated):** a single-process modular monolith — one backend process, four LangGraph pipeline nodes (`voice_intelligence`, `fraud_intelligence`, `graph_intelligence`, `threat_fusion`), no network calls between them. See `SentinelAI_architecture.md` Section 4.
 - **Agent orchestration:** LangGraph `StateGraph`.
 - **Speech-to-text:** `faster-whisper` (`small`, `cpu`, `int8`, multilingual Hindi-English mode) for FR-004/FR-007.
-- **NLP / typology classification (updated):** a prompted local LLM call via Ollama (`LLM_MODEL_NAME`, default `qwen2.5:3b`, originally scoped as 8B) with deterministic heuristic fallback when offline, for FR-005, FR-006, FR-008 — not a trained classifier. No labeled training data exists or is planned.
+- **NLP / typology classification (updated):** a prompted local LLM call via Ollama (`LLM_MODEL_NAME`, default `qwen3:4b`, originally scoped as 8B) with deterministic heuristic fallback when offline, for FR-005, FR-006, FR-008 — not a trained classifier. No labeled training data exists or is planned.
 - **Graph & entity linking:** Regex + Unicode/word-run normalization (`>= 9` spelled English digit words, Unicode decimals) for `phone`/`bank_account`, NetworkX + Louvain community detection for FR-010 through FR-012.
-- **Explainability (updated):** SHAP is not used — explainability comes from structured signal objects (`Case.signals`) and deterministic `scorer.py` weights, plus prompting the local Ollama model to cite the specific top contributing signal (`explanation_names_top_signal` grounding guard), feeding FR-016. See `SentinelAI_architecture.md` Section 9.
-- **Model serving:** Ollama local serving process (`ollama` container or host service) running `LLM_MODEL_NAME` (default `qwen2.5:3b`); when offline, deterministic heuristic/template fallback preserves core API availability.
+- **Explainability (updated):** SHAP is not used — explainability comes from structured signal objects (`Case.signals`) and deterministic `scorer.py` weights, plus prompting the local Ollama model to cite the specific top contributing signal backed by deterministic post-check enforcement (`finalize_threat_explanation` / `explanation_names_top_signal`, flagging `llm+top_signal_appended` if appended), guaranteeing FR-016. See `SentinelAI_architecture.md` Section 9.
+- **Model serving:** Ollama local serving process (`ollama` container or host service) running `LLM_MODEL_NAME` (default `qwen3:4b`); when offline, deterministic heuristic/template fallback preserves core API availability.
 - **Backend:** FastAPI (Python 3.12).
 - **Frontend:** React + Vite SPA.
 - **Storage:** PostgreSQL 16 (with SQLite fallback permitted only in `ENV=dev/test`).
@@ -324,9 +324,9 @@ stateDiagram-v2
 > **Authentication (implemented):** Single-role (`analyst`) JWT bearer authentication via `POST /auth/login` (`get_current_analyst`). Ephemeral `SECRET_KEY` fallback is allowed only in `ENV=dev`; `ENV=test|prod` requires explicit `SECRET_KEY`.
 
 ## 17. Non-Functional Requirements
-- The system SHOULD produce a risk-scored, explained alert within a demo-reasonable time of evidence submission.
+- The system SHOULD produce a risk-scored, explained alert within a demo-reasonable time (`LATENCY_TARGET_SECONDS=120` p95 SLA on CPU laptop with `qwen3:4b`, see [`docs/eval/LATENCY.md`](docs/eval/LATENCY.md)) of evidence submission.
 
-> **Open Question (latency benchmark pending live Ollama host):** Per-case LLM latency depends on available CPU/GPU headroom for up to three LLM calls per case (Voice, Fraud, Fusion) under `LLM_MAX_CONCURRENCY=1`; single-host live LLM latency benchmarking remains deferred until Ollama weights are hosted locally.
+> **Resolved (`qwen3:4b`, `120s` p95 SLA):** On the CPU benchmark host (`n=30`, synthetic data), `qwen3:4b` under `LLM_MAX_CONCURRENCY=1` and `LLM_DISABLE_THINKING=true` measured `57.85 s` p50 and `93.75 s` p95 with `100.00%` first-try valid JSON and `100.00%` grounding pass (`docs/eval/LATENCY.md`).
 - The system MUST remain functional with a synthetic dataset large enough to demonstrate multi-case fraud rings (`backend/sentinel/data/demo_scenario.json` plus `sentinelai_dataset/`).
 - Production-scale availability, multi-tenancy, and horizontal scaling are explicitly deferred (Non-Goal, Section 5).
 
@@ -359,7 +359,7 @@ stateDiagram-v2
 
 ## 21. Dependencies
 - Synthetic dataset (`sentinelai_dataset/`) and demo seed fixture (`backend/sentinel/data/demo_scenario.json`).
-- `faster-whisper`, Ollama (`LLM_MODEL_NAME`, default `qwen2.5:3b`), NetworkX, `python-louvain`, LangGraph, FastAPI, React, PostgreSQL — all open-source/open-weight, no licensing or paid API dependency.
+- `faster-whisper`, Ollama (`LLM_MODEL_NAME`, default `qwen3:4b`), NetworkX, `python-louvain`, LangGraph, FastAPI, React, PostgreSQL — all open-source/open-weight, no licensing or paid API dependency.
 - No external government or telecom API dependency is required for MVP scope.
 
 ## 22. Risks & Mitigations
@@ -371,7 +371,7 @@ stateDiagram-v2
 | Overclaiming system capability to evaluators or stakeholders | Standardize on decision-support language throughout all UI copy and documentation (no live-interception or autonomous-action claims) |
 | Adversarial scam scripts evolve to evade keyword/pattern signals | Acknowledge as an ongoing limitation, not solved by MVP; logged as a Future Consideration |
 | Watchlist grows unmanaged with no removal process | Analyst role (Section 14) provides manual correction (`DELETE /watchlist/:entity_id`) |
-| Local LLM inference doesn't meet latency needs on available demo hardware | Use `qwen2.5:3b` default, `LLM_MAX_CONCURRENCY=1`, and automatic heuristic fallback when Ollama is offline |
+| Local LLM inference doesn't meet latency needs on available demo hardware | Use `qwen3:4b` (`LATENCY_TARGET_SECONDS=120`), `LLM_MAX_CONCURRENCY=1`, and automatic heuristic fallback when Ollama is offline |
 
 ## 23. Rollout Strategy
 For the hackathon context, "rollout" means demo-readiness rather than production deployment.
@@ -393,9 +393,9 @@ See the live operational verification list in [`docs/LAUNCH_CHECKLIST.md`](docs/
 1. Should a Closed case be reopenable if new evidence later contradicts the recorded outcome? (Section 9, Journey 2)
 2. What accuracy tolerance is acceptable for Hindi-English code-switched audio on real user-recorded samples? (Conditional real-audio Whisper check remains deferred until clips are supplied.)
 3. What is the confirmed scam typology taxonomy beyond the implemented fixed set? (FR-008)
-4. **Pending product decision (`docs/eval/EVALUATION.md`, `docs/eval/ring_linkability.md`):** Implemented tier thresholds (`HIGH >= 75` / `MEDIUM 45–74` / `LOW < 45`) and legitimate-case cluster suppression remain held pending live Ollama LLM-mode evaluation on a GPU/LLM host, because heuristic-mode recall is a deterministic floor rather than LLM performance.
+4. **Held product decision (`docs/eval/calibration_n60_comparison.md`, `docs/eval/fp_audit.md`):** Implemented tier thresholds (`HIGH >= 75` / `MEDIUM 45–74` / `LOW < 45`) remain held pending an overnight `>=150` per-label stratified calibration run (`--stratify label --per-label 150`). Legitimate-in-cluster suppression was dropped after heuristic evaluation proved uninformative.
 5. **Resolved (`POST /auth/login`):** Single-role (`analyst`) JWT bearer authentication is implemented.
-6. **Pending live-LLM host benchmark:** End-to-end latency target under Ollama (`qwen2.5:3b`) remains deferred until Ollama weights are hosted locally.
+6. **Resolved (`docs/eval/LATENCY.md`):** Default local model set to `qwen3:4b` with `LATENCY_TARGET_SECONDS=120` after `n=30` comparison against `qwen2.5:3b` (`p50=57.85s`, `p95=93.75s`, `100%` grounding pass, `80.00%` typology accuracy on CPU laptop).
 7. **Resolved (`004` migration):** Duplicate evidence detection rejects exact duplicate `primary_utr` or `audio_sha256` with HTTP `409 Conflict`.
 8. What data retention period applies to case evidence, and is DPDP Act alignment required beyond synthetic-data MVP scope? (Section 19)
 9. Streamlined single Analyst access model adopted for MVP with full watchlist management authority (Section 14).

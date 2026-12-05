@@ -257,10 +257,12 @@ def _checkpoint_file_path(
     sample: int | None,
     seed: int,
     transcript_field: str,
+    stratify: str = "none",
+    per_label: int | None = None,
 ) -> Path:
     ckpt_dir = Path(tempfile.gettempdir()) / "sentinel_eval_checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-    key_obj = {
+    key_obj: dict[str, Any] = {
         "mode": mode,
         "model": model_tag,
         "llm_modules": list(llm_modules),
@@ -269,6 +271,9 @@ def _checkpoint_file_path(
         "seed": seed,
         "transcript_field": transcript_field,
     }
+    if stratify != "none":
+        key_obj["stratify"] = stratify
+        key_obj["per_label"] = per_label
     digest = hashlib.sha256(json.dumps(key_obj, sort_keys=True).encode("utf-8")).hexdigest()[:12]
     safe_model = model_tag.replace(":", "_").replace("/", "_")
     return ckpt_dir / f"ckpt_{mode}_{safe_model}_{digest}.jsonl"
@@ -439,6 +444,16 @@ async def _run_batch(
                         "threat_fusion",
                     )
                 },
+                "signals": [
+                    {
+                        "type": s.get("type"),
+                        "confidence": s.get("confidence"),
+                        "excerpt": str(s.get("excerpt") or "")[:200],
+                        "metadata": s.get("metadata") or {},
+                    }
+                    for s in sigs
+                    if isinstance(s, dict)
+                ],
                 "llm_calls": llm_calls,
             }
             records.append(rec)
@@ -601,7 +616,19 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
     with_contribs = [r for r in records if r.get("has_contributing_signal")]
     names_top_count = sum(1 for r in with_contribs if r.get("names_top_signal"))
     top_not_named_count = sum(1 for r in records if r.get("top_signal_not_named"))
-    latencies = sorted(r["elapsed_seconds"] for r in records)
+    raw_latencies = sorted(r["elapsed_seconds"] for r in records)
+    med_all = _percentile(raw_latencies, 0.50)
+    anomaly_threshold = round(5.0 * med_all, 6) if med_all > 0 else 0.0
+    timing_anomaly_ids: list[str] = []
+    clean_latencies: list[float] = []
+    for r in records:
+        is_anom = bool(anomaly_threshold > 0 and r["elapsed_seconds"] > anomaly_threshold)
+        r["timing_anomaly"] = is_anom
+        if is_anom:
+            timing_anomaly_ids.append(str(r["case_id"]))
+        else:
+            clean_latencies.append(float(r["elapsed_seconds"]))
+    latencies = sorted(clean_latencies) if clean_latencies else raw_latencies
     module_names = (
         "voice_intelligence",
         "entity_extraction",
@@ -709,6 +736,9 @@ def _compute_metrics(records: list[dict[str, Any]], gt_coverage: dict[str, int],
             "p95": round(_percentile(latencies, 0.95), 4),
             "max": round(max(latencies), 4) if latencies else 0.0,
             "total": round(sum(latencies), 2),
+            "timing_anomaly_threshold_seconds": anomaly_threshold,
+            "timing_anomaly_count": len(timing_anomaly_ids),
+            "timing_anomaly_case_ids": timing_anomaly_ids,
         },
         "module_p50_ms": module_p50_ms,
     }
@@ -895,6 +925,46 @@ def _select_stratified_sample(
     return selected_by_batch
 
 
+def _select_label_stratified_sample(
+    all_by_batch: dict[int, list[dict[str, Any]]],
+    batches: list[int],
+    per_label: int,
+    seed: int,
+) -> tuple[dict[int, list[dict[str, Any]]], dict[str, int]]:
+    """Deterministically sample up to per_label fraud and legitimate cases; exclude unlabelled."""
+    fraud_pool: list[tuple[int, dict[str, Any]]] = []
+    legit_pool: list[tuple[int, dict[str, Any]]] = []
+    unlabelled_cnt = 0
+    for b in sorted(batches):
+        for item in all_by_batch[b]:
+            is_fraud = (item.get("ground_truth") or {}).get("is_fraud")
+            if is_fraud is True:
+                fraud_pool.append((b, item))
+            elif is_fraud is False:
+                legit_pool.append((b, item))
+            else:
+                unlabelled_cnt += 1
+
+    rng = random.Random(seed)
+    rng.shuffle(fraud_pool)
+    rng.shuffle(legit_pool)
+    chosen_fraud = fraud_pool[: min(per_label, len(fraud_pool))]
+    chosen_legit = legit_pool[: min(per_label, len(legit_pool))]
+
+    selected_by_batch: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for b, item in chosen_fraud + chosen_legit:
+        selected_by_batch[b].append(item)
+
+    counts = {
+        "available_fraud": len(fraud_pool),
+        "available_legitimate": len(legit_pool),
+        "excluded_unlabelled": unlabelled_cnt,
+        "sampled_fraud": len(chosen_fraud),
+        "sampled_legitimate": len(chosen_legit),
+    }
+    return selected_by_batch, counts
+
+
 def _render_latency_markdown(report: dict[str, Any]) -> str:
     """Render docs/eval/LATENCY.md strictly from measured run JSON (tables + hardware header)."""
     hw = report["hardware"]
@@ -963,7 +1033,22 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         for b in batches
     }
 
-    if args.sample is not None:
+    stratify_counts: dict[str, int] | None = None
+    if args.stratify == "label":
+        target_per_label = args.per_label if args.per_label is not None else 150
+        selected_by_batch, stratify_counts = _select_label_stratified_sample(
+            all_by_batch, batches, target_per_label, args.seed
+        )
+        print(
+            "Label-stratified sampling: "
+            f"available_fraud={stratify_counts['available_fraud']}, "
+            f"available_legitimate={stratify_counts['available_legitimate']}, "
+            f"excluded_unlabelled={stratify_counts['excluded_unlabelled']} -> "
+            f"sampled fraud={stratify_counts['sampled_fraud']}, "
+            f"legitimate={stratify_counts['sampled_legitimate']}",
+            flush=True,
+        )
+    elif args.sample is not None:
         selected_by_batch = _select_stratified_sample(all_by_batch, batches, args.sample, args.seed)
     else:
         selected_by_batch = all_by_batch
@@ -1028,6 +1113,8 @@ async def run_evaluation(args: argparse.Namespace) -> None:
                 sample=args.sample,
                 seed=args.seed,
                 transcript_field=args.transcript_field,
+                stratify=args.stratify,
+                per_label=args.per_label,
             )
             if args.resume:
                 cached = _load_checkpoint_records(ckpt_path)
@@ -1097,6 +1184,8 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         "sample_size": total_selected,
         "seed": args.seed,
         "batches": batches,
+        "stratify": args.stratify,
+        "stratify_counts": stratify_counts,
         "llm_modules": list(enabled_llm_modules),
         "latency_target_seconds": getattr(settings, "latency_target_seconds", 90),
         "hardware": hw,
@@ -1107,10 +1196,11 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         if enabled_llm_modules == ALL_LLM_MODULES
         else f"calibration_{'_'.join(enabled_llm_modules)}"
     )
-    json_path = out_dir / f"{mod_prefix}_n{total_selected}_{date_tag}.json"
+    strat_suffix = f"_strat{args.stratify}" if args.stratify != "none" else ""
+    json_path = out_dir / f"{mod_prefix}{strat_suffix}_n{total_selected}_{date_tag}.json"
     if json_path.exists():
         hms_tag = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        json_path = out_dir / f"{mod_prefix}_n{total_selected}_{hms_tag}.json"
+        json_path = out_dir / f"{mod_prefix}{strat_suffix}_n{total_selected}_{hms_tag}.json"
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     if not args.skip_latency_md:
         lat_md = out_dir / "LATENCY.md"
@@ -1130,6 +1220,18 @@ def main() -> None:
     )
     parser.add_argument("--batches", default="all", help="'all' or comma-separated batch numbers")
     parser.add_argument("--sample", type=int, default=None, help="Optional sample size N")
+    parser.add_argument(
+        "--stratify",
+        choices=["none", "label"],
+        default="none",
+        help="Sampling stratification mode ('label' samples equally from fraud/legitimate)",
+    )
+    parser.add_argument(
+        "--per-label",
+        type=int,
+        default=None,
+        help="Target sample count per label when --stratify label is used",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--transcript-field",

@@ -901,7 +901,9 @@
         "p50": 0.0591,
         "p95": 0.1221,
         "max": 0.2692,
-        "total": 4.12
+        "total": 4.12,
+        "timing_anomaly_count": 0,
+        "timing_anomaly_case_ids": []
       },
       "module_p50_ms": {
         "voice_intelligence": 3.12,
@@ -1782,7 +1784,10 @@
         "p50": 24.8308,
         "p95": 40.3047,
         "max": 59.52,
-        "total": 1619.13
+        "total": 1619.13,
+        "timing_anomaly_threshold_seconds": 124.153972,
+        "timing_anomaly_count": 0,
+        "timing_anomaly_case_ids": []
       },
       "module_p50_ms": {
         "voice_intelligence": 12040.99,
@@ -2673,10 +2678,16 @@
         }
       },
       "latency_seconds": {
-        "p50": 49.7828,
-        "p95": 102.5307,
-        "max": 22580.3328,
-        "total": 40081.35
+        "p50": 49.4026,
+        "p95": 86.9308,
+        "max": 132.0998,
+        "total": 3227.01,
+        "timing_anomaly_threshold_seconds": 248.914173,
+        "timing_anomaly_count": 2,
+        "timing_anomaly_case_ids": [
+          "SYN_CASE_000069",
+          "SYN_CASE_000222"
+        ]
       },
       "module_p50_ms": {
         "voice_intelligence": 26430.29,

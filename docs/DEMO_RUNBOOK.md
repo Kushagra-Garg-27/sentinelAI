@@ -33,7 +33,7 @@
    ```powershell
    docker compose exec backend python -m sentinel.scripts.preflight --seed-demo
    ```
-   Add `--require-llm` if the demo host requires live Ollama responses instead of heuristic fallback.
+   Add `--require-llm` to enforce live Ollama inference (`5/5` demo cases complete with `degraded=false` and live LLM explanations under `qwen2.5:3b` or `qwen3:4b`).
 
 ---
 
@@ -66,7 +66,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
    - Show the **Threat Fusion Scorecard** (`risk_score` `0–100`, `HIGH >= 75 | MEDIUM >= 45 | LOW < 45`, auditable per-signal weights from `scorer.py`, and grounded explanation citing the top contributing signal).
    - Open the **Entity Graph Panel** (`GET /cases/:id/graph`) highlighting linked cases sharing the same suspect phone/UPI/bank account inside the Louvain cluster, plus signal **Provenance** (`GET /cases/:id/provenance`) and investigative **Playbook** (`GET /cases/:id/playbook`).
 3. **Analyst Decision & Watchlist Feedback Loop — Journey 2**:
-   - Click **Confirm Alert** (`POST /cases/:id/decision`) to atomically record `analyst_actions` and enroll extracted suspect entities into `watchlist_entries`.
+   - Click **Confirm Fraud** -> **Yes, Confirm Fraud** (`POST /cases/:id/decision`) to atomically record `analyst_actions` and enroll extracted suspect entities into `watchlist_entries`. Connected cases in the same cluster re-score synchronously during confirmation (allow up to ~90s under live CPU Ollama on 3-case rings).
    - Navigate to **Watchlist (`/watchlist`)** to confirm enrollment traceability (`confirmed_by_case_id`).
    - Open **Intake (`/intake`)** and submit a new complaint/evidence payload referencing the same watchlisted entity (`POST /cases`), demonstrating `+40` Watchlist Hit boosting and `409 Conflict` duplicate rejection if the exact same `primary_utr` or audio SHA-256 is re-uploaded.
 

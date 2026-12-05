@@ -21,14 +21,15 @@
 
 ## 4. Automated Preflight & Test Gates
 - [ ] `python -m sentinel.scripts.preflight --seed-demo` exits `0` (add `--require-llm` for live LLM gate).
-- [ ] Backend `pytest -q` passes under SQLite (`ENV=test`) and PostgreSQL (`TEST_DATABASE_URL`).
+- [ ] Backend `pytest -q` passes under SQLite (`ENV=test`, `OLLAMA_BASE_URL` forced hermetic) and PostgreSQL (`TEST_DATABASE_URL`).
+- [ ] Backend `ruff check .` exits `0` (enforced in `.github/workflows/ci.yml`).
 - [ ] Frontend `npm run lint` and `npm run build` pass with exit code `0`.
 - [ ] Playwright modal/UI conformance test (`frontend/e2e/verify_modal_conformance.py`) passes against live backend + built/served frontend.
 
 ## 5. Pending Product Decisions & Deferred Benchmarks
-- [ ] Priority tier calibration (`HIGH >= 75` / `MEDIUM >= 45` / `LOW < 45`) and legitimate-cluster suppression remain **pending live LLM-mode evaluation** — do not tune against heuristic floor results ([`docs/eval/EVALUATION.md`](eval/EVALUATION.md), [`docs/eval/ring_linkability.md`](eval/ring_linkability.md)).
-- [ ] Live Ollama latency benchmark (`qwen2.5:3b`) deferred until local Ollama weights are pulled on target demo hardware.
-- [ ] Real user-recorded Hinglish/Hindi Whisper check deferred until non-synthetic audio fixtures are supplied (`backend/tests/fixtures/user_audio/`).
+- [ ] Priority tier calibration (`HIGH >= 75` / `MEDIUM >= 45` / `LOW < 45`) remains held pending >=150 cases per label group ([`docs/eval/calibration_voice_fraud_n60_20261205.json`](eval/calibration_voice_fraud_n60_20261205.json) reached `n=31` fraud / `n=14` legitimate — not decision-grade).
+- [x] Live Ollama `n=30` benchmark completed ([`docs/eval/LATENCY.md`](eval/LATENCY.md)): `qwen2.5:3b` passes `90s`/`120s`/`150s` (`p95=46.75s`, `98.89%` 1st-try valid, `0%` truncated, `5/5` demo cases `degraded=false`); `qwen3:4b` hits `100%` 1st-try valid / `80.00%` typology acc (`p95=93.75s`, passes `120s`/`150s`) — final model & latency SLA selection awaits user sign-off.
+- [ ] Live Whisper Hinglish/Hindi ASR check deferred (`Systran/faster-whisper-small` HF cache lacks `model.bin` locally; `backend/tests/fixtures/user_audio/` absent).
 
 ## 6. Language & Governance Audit
 - [ ] All user-facing docs and UI copy use decision-support framing (no live-interception, no autonomous-enforcement, no unverified accuracy guarantees).

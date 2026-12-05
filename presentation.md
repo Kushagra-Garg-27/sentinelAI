@@ -120,7 +120,7 @@
 - **Left Card: Current State — Synthetic Data Sandbox**:
   - **Zero Real PII Exposure**: Developed and evaluated strictly on realistic synthetic complaint narratives, simulated audio, and mock bank UTRs. No real citizen Aadhaar, phone numbers, or confidential FIRs were collected or exposed.
   - **Planted Syndicate Rings**: High-fidelity simulation of multi-tier mule chains (e.g., Operation CyberGrid) to safely validate detection and Louvain clustering without ethical or legal liabilities.
-  - **Automated Validation**: 161 automated backend tests (SQLite; 157 PostgreSQL) benchmarking accuracy and system resilience.
+  - **Automated Validation**: 161 automated backend tests (SQLite; 162 PostgreSQL) benchmarking accuracy and system resilience.
 - **Right Card: Production Blueprint for Live Real-World Data**:
   - **Local On-Premise Deployment**: Local Ollama engine (`qwen2.5:3b`) running on-premise with zero transmission to third-party public cloud APIs.
   - **PII Tokenization & Encryption**: Automated redaction of Aadhaar/PAN; AES-256 for data at rest and TLS 1.3 for data in transit.

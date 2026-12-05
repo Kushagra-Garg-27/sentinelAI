@@ -376,3 +376,122 @@ async def test_explainer_llm_prompt_budget_top5_and_empty_state(monkeypatch: pyt
     assert "no contributing signals" in empty_expl.lower()
     assert "no prior case connections" in empty_expl.lower()
 
+
+@pytest.mark.asyncio
+async def test_fr016_top_signal_guaranteed_over_200_dataset_cases_with_omitting_llm(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Item 9.3: Even when LLM omits top contributing signal on >=200 dataset cases, names_top_signal_rate == 100%."""
+    import json
+
+    import httpx
+
+    from sentinel.agents.threat_fusion.scorer import (
+        explanation_names_top_signal,
+        get_signal_contributions,
+    )
+    from sentinel.config import get_settings
+    from sentinel.services import analysis_service
+    from sentinel.services import llm as llm_mod
+    from sentinel.services.dataset_loader import read_batch_cases
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    llm_mod.reset_ollama_status_cache()
+
+    def handler_omitting_top_signal(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": settings.llm_model_name}]})
+        if request.url.path == "/api/generate":
+            body = json.loads(request.content.decode("utf-8"))
+            props = ((body.get("format") or {}).get("properties") or {})
+            if "signals" in props:
+                return httpx.Response(
+                    200,
+                    json={
+                        "response": json.dumps(
+                            {
+                                "signals": [
+                                    {
+                                        "type": "authority_impersonation",
+                                        "confidence": 0.9,
+                                        "excerpt": "police warning",
+                                    }
+                                ]
+                            }
+                        )
+                    },
+                )
+            if "typology_label" in props:
+                return httpx.Response(
+                    200,
+                    json={
+                        "response": json.dumps(
+                            {
+                                "typology_label": "digital_arrest",
+                                "confidence": 0.9,
+                                "rationale": "Impersonation claim",
+                            }
+                        )
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(
+                        {"summary": "Caller contacted the victim regarding an urgent matter requiring attention."}
+                    )
+                },
+            )
+        return httpx.Response(404)
+
+    real_client = httpx.AsyncClient
+
+    def patched_client(**kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler_omitting_top_signal)
+        return real_client(**kwargs)
+
+    monkeypatch.setattr(llm_mod.httpx, "AsyncClient", patched_client)
+
+    items = (
+        read_batch_cases(1)[:50]
+        + read_batch_cases(2)[:100]
+        + read_batch_cases(4)[:50]
+        + read_batch_cases(5)[:25]
+    )
+    assert len(items) == 225
+
+    case_ids: list[uuid.UUID] = []
+    for item in items:
+        cid = uuid.uuid4()
+        db_session.add(
+            Case(
+                id=cid,
+                status="submitted",
+                complaint_text=item["complaint_text"],
+                transcript=item["transcript"],
+                transaction_data=item["transaction_data"],
+            )
+        )
+        case_ids.append(cid)
+    await db_session.commit()
+
+    contrib_cases = 0
+    named_cases = 0
+    for cid in case_ids:
+        analyzed = await analysis_service.analyze_case(cid, db_session)
+        contribs = get_signal_contributions(analyzed.signals or [])
+        meta = analyzed.pipeline_metadata or {}
+        grounding = meta.get("explanation_grounding") or {}
+        if contribs:
+            contrib_cases += 1
+            assert meta["explanation_source"] == "llm+top_signal_appended"
+            assert grounding["passed"] is True
+            assert grounding["top_signal_not_named"] is True
+            if explanation_names_top_signal(analyzed.explanation or "", contribs[0]):
+                named_cases += 1
+
+    assert contrib_cases >= 200
+    assert named_cases == contrib_cases
+

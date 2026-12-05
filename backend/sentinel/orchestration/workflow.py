@@ -280,12 +280,12 @@ async def threat_fusion_node(
                 ocr_text=state.get("ocr_text"),
             )
         )
-        if explanation_source == "llm":
+        if explanation_source in {"llm", "llm+top_signal_appended"}:
             mod_status: dict[str, Any] = {
                 "status": "ok",
                 "reason": None,
                 "partial_analysis": False,
-                "explanation_source": "llm",
+                "explanation_source": explanation_source,
             }
         else:
             fail_reason = get_last_llm_failure_reason()

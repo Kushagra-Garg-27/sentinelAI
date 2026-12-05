@@ -255,8 +255,10 @@ async def test_llm_explanation_omitting_top_signal_records_soft_warning_without_
         case=case,
         accumulated_signals=signals,
     )
-    assert source == "llm"
+    assert source == "llm+top_signal_appended"
     assert "69/100" in explanation
+    assert "Watchlist Hit" in explanation
+    assert "mule@okhdfcbank" in explanation
     assert grounding["passed"] is True
     assert grounding["top_signal_not_named"] is True
     assert any(w["kind"] == "top_signal_not_named" for w in grounding["soft_warnings"])

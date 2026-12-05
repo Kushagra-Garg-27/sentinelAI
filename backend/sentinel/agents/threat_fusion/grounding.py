@@ -336,7 +336,7 @@ def validate_explanation(
                 soft_warnings.append({"kind": "unverified_quote", "value": quote})
 
     # 9. Soft warning (FR-016, LLM path only): check whether the top contributing signal is named
-    if structured_input.get("explanation_source") == "llm":
+    if str(structured_input.get("explanation_source") or "") in {"llm", "llm+top_signal_appended"}:
         contribs = get_signal_contributions(signals)
         if contribs and not explanation_names_top_signal(text, contribs[0]):
             soft_warnings.append({"kind": "top_signal_not_named", "value": contribs[0]["label"]})

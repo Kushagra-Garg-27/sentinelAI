@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from sentinel.agents.fraud_intelligence.watchlist import check_watchlist
 from sentinel.agents.graph_intelligence import analyze_graph
+from sentinel.agents.threat_fusion import finalize_threat_explanation
 from sentinel.agents.threat_fusion.explainer import (
     generate_explanation_fallback,
     generate_threat_explanation_with_source,
@@ -473,36 +474,27 @@ async def _refresh_peer_explanations_worker(
                     for link in (case.entity_links or [])
                     if getattr(link, "entity", None) is not None
                 ]
-                grounding = validate_explanation(
-                    explanation,
-                    {
-                        "entities": entities_for_grounding,
-                        "transaction_data": case.transaction_data,
-                        "complaint_text": case.complaint_text,
-                        "transcript": case.transcript,
-                        "signals": signals,
-                        "risk_score": risk_score,
-                        "priority_tier": priority_tier,
-                        "explanation_source": expl_source,
-                    },
+                explanation, expl_source, grounding_summary = finalize_threat_explanation(
+                    case=case,
+                    accumulated_signals=signals,
+                    entities_for_grounding=entities_for_grounding,
+                    ocr_text=None,
+                    risk_score=risk_score,
+                    priority_tier=priority_tier,
+                    explanation=explanation,
+                    explanation_source=expl_source,
+                    transaction_data=tx_data,
                 )
-                if not grounding["passed"] and expl_source.startswith("llm"):
-                    explanation = generate_explanation_fallback(
-                        signals=signals,
-                        risk_score=risk_score,
-                        priority_tier=priority_tier,
-                        transaction_data=tx_data,
-                    )
-                    expl_source = "deterministic_template"
+                if expl_source in {"llm", "llm+top_signal_appended"}:
                     fusion_status: dict[str, Any] = {
-                        "status": "degraded",
-                        "reason": "ungrounded_llm_output",
-                        "partial_analysis": False,
-                    }
-                elif expl_source.startswith("llm"):
-                    fusion_status = {
                         "status": "ok",
                         "reason": None,
+                        "partial_analysis": False,
+                    }
+                elif not grounding_summary["passed"]:
+                    fusion_status = {
+                        "status": "degraded",
+                        "reason": "ungrounded_llm_output",
                         "partial_analysis": False,
                     }
                 else:
@@ -528,15 +520,7 @@ async def _refresh_peer_explanations_worker(
                 meta["modules"] = modules
                 meta["explanation_source"] = expl_source
                 meta["explanation_refresh_pending"] = False
-                meta["explanation_grounding"] = {
-                    "passed": grounding["passed"],
-                    "violations": [{"kind": v["kind"], "value": v["value"]} for v in grounding["violations"]],
-                    "soft_warnings": [{"kind": w["kind"], "value": w["value"]} for w in grounding["soft_warnings"]],
-                    "soft_warning_count": len(grounding["soft_warnings"]),
-                    "top_signal_not_named": any(
-                        w["kind"] == "top_signal_not_named" for w in grounding["soft_warnings"]
-                    ),
-                }
+                meta["explanation_grounding"] = grounding_summary
                 meta["degraded"] = bool(
                     meta.get("partial_analysis")
                     or any(

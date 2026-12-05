@@ -42,7 +42,7 @@ def upgrade() -> None:
     op.create_table(
         "clusters",
         sa.Column("id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
-        sa.Column("created_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.text("now()")),
+        sa.Column("created_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
     )
 
     # ── cases ─────────────────────────────────────────────
@@ -50,7 +50,7 @@ def upgrade() -> None:
         "cases",
         sa.Column("id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
         sa.Column("status", sa.Text(), nullable=False, server_default="submitted"),
-        sa.Column("submitted_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.text("now()")),
+        sa.Column("submitted_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.Column("audio_file_ref", sa.Text(), nullable=True),
         sa.Column("screenshot_file_ref", sa.Text(), nullable=True),
         sa.Column("transcript", sa.Text(), nullable=True),
@@ -86,7 +86,7 @@ def upgrade() -> None:
         "watchlist_entries",
         sa.Column("entity_id", UUID(as_uuid=True), sa.ForeignKey("entities.id"), primary_key=True),
         sa.Column("confirmed_by_case_id", UUID(as_uuid=True), sa.ForeignKey("cases.id"), nullable=True),
-        sa.Column("added_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.text("now()")),
+        sa.Column("added_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
     )
 
     # ── analyst_actions ───────────────────────────────────
@@ -96,7 +96,7 @@ def upgrade() -> None:
         sa.Column("case_id", UUID(as_uuid=True), sa.ForeignKey("cases.id"), nullable=False),
         sa.Column("analyst_id", UUID(as_uuid=True), sa.ForeignKey("analysts.id"), nullable=False),
         sa.Column("action", sa.Text(), nullable=False),
-        sa.Column("created_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.text("now()")),
+        sa.Column("created_at", TIMESTAMP(timezone=True), nullable=False, server_default=sa.func.now()),
     )
 
 

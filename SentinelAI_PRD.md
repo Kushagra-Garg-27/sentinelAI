@@ -324,9 +324,9 @@ stateDiagram-v2
 > **Authentication (implemented):** Single-role (`analyst`) JWT bearer authentication via `POST /auth/login` (`get_current_analyst`). Ephemeral `SECRET_KEY` fallback is allowed only in `ENV=dev`; `ENV=test|prod` requires explicit `SECRET_KEY`.
 
 ## 17. Non-Functional Requirements
-- The system SHOULD produce a risk-scored, explained alert within a demo-reasonable time (`LATENCY_TARGET_SECONDS=120` p95 SLA on CPU laptop with `qwen3:4b`, see [`docs/eval/LATENCY.md`](docs/eval/LATENCY.md)) of evidence submission.
+- The system SHOULD produce a risk-scored, explained alert within a demo-reasonable time (`LATENCY_TARGET_SECONDS=120` p95 performance target on CPU laptop with `qwen3:4b` — see [`docs/eval/LATENCY.md`](docs/eval/LATENCY.md); this is an operational target rather than an unconditional runtime guarantee).
 
-> **Resolved (`qwen3:4b`, `120s` p95 SLA):** On the CPU benchmark host (`n=30`, synthetic data), `qwen3:4b` under `LLM_MAX_CONCURRENCY=1` and `LLM_DISABLE_THINKING=true` measured `57.85 s` p50 and `93.75 s` p95 with `100.00%` first-try valid JSON and `100.00%` grounding pass (`docs/eval/LATENCY.md`).
+> **Resolved (`qwen3:4b`, `120s` p95 performance target):** On the CPU benchmark host (`n=30`, synthetic data), `qwen3:4b` under `LLM_MAX_CONCURRENCY=1` and `LLM_DISABLE_THINKING=true` measured `57.85 s` p50 and `93.75 s` p95 with `100.00%` first-try valid JSON and `100.00%` grounding pass (`docs/eval/LATENCY.md`).
 - The system MUST remain functional with a synthetic dataset large enough to demonstrate multi-case fraud rings (`backend/sentinel/data/demo_scenario.json` plus `sentinelai_dataset/`).
 - Production-scale availability, multi-tenancy, and horizontal scaling are explicitly deferred (Non-Goal, Section 5).
 

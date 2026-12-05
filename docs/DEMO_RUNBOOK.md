@@ -19,17 +19,14 @@
 
 ## 2. Cold Start (Docker Compose)
 
-1. Start database, backend API, and frontend SPA (add `ollama` when running live LLM mode):
+1. Start PostgreSQL first, apply schema migrations before starting the API container (so `init_db`'s `create_all` fallback does not pre-create tables without `alembic_version`), then start backend and frontend:
    ```powershell
-   docker compose up -d postgres backend frontend
+   docker compose up -d --wait postgres
+   docker compose run --rm backend sh -c "alembic upgrade head && alembic check"
+   docker compose up -d backend frontend
    ```
    *(For live LLM explanations/classification, also start Ollama and ensure `qwen3:4b` is pulled in `ollama_data`: `docker compose up -d ollama && docker compose exec ollama ollama pull qwen3:4b`.)*
-2. Apply schema migrations:
-   ```powershell
-   docker compose exec backend alembic upgrade head
-   docker compose exec backend alembic check
-   ```
-3. Run preflight verification and seed the 5-case synthetic fraud-ring scenario (`demo_scenario.json`):
+2. Verify readiness and seed the 5-case synthetic fraud-ring scenario (`demo_scenario.json`):
    ```powershell
    docker compose exec backend python -m sentinel.scripts.preflight --seed-demo
    ```

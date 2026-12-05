@@ -12,7 +12,7 @@
 Rather than claiming brittle "autonomous AI decision-making", SentinelAI implements a **Human-in-the-Loop Intelligence Pipeline**:
 1. **Multi-Modal Evidence Intake**: Ingests victim narratives, audio recordings (Whisper ASR), transaction data (UPI, Bank, IFSC, UTR), and screenshot evidence.
 2. **LangGraph StateGraph Multi-Agent Engine**: Executes sequential pipeline nodes for Voice Intelligence, Fraud Typology Classification, Graph + Geospatial Correlation, and Threat Fusion.
-3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen3:4b` default with `120s` p95 SLA, optimized for local CPU/16GB RAM) with transparent deterministic heuristic fallback when offline, plus `faster-whisper` (`small`, `cpu`, `int8`) for bilingual audio transcription.
+3. **Local/Offline Inference**: Powered by local **Ollama** (`qwen3:4b` default with a `120s` p95 performance target — not an unconditional runtime guarantee — optimized for local CPU/16GB RAM) with transparent deterministic heuristic fallback when offline, plus `faster-whisper` (`small`, `cpu`, `int8`) for speech-to-text transcription.
 4. **Interactive Analyst Dashboard**: Built in React with real-time risk gauges, interactive syndicate graph visualizations (vis-network), and a dynamic Fraud Watchlist registry.
 
 ---

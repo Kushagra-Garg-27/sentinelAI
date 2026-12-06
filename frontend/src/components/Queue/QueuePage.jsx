@@ -1,15 +1,60 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  Inbox,
+  Files,
   Search,
-  Sparkles,
-  PlusCircle,
-  Zap,
+  FilePlus2,
+  RotateCcw,
+  RefreshCw,
 } from 'lucide-react';
 import { useCases } from '../../hooks/useCases';
 import CaseDetailModal from './CaseDetailModal';
 import LoadingSkeleton from '../common/LoadingSkeleton';
+
+const PAGE_SIZE = 15;
+
+function getComplaintTitle(c) {
+  const typologySig = Array.isArray(c.signals)
+    ? c.signals.find((s) => s?.type === 'typology')
+    : null;
+  const label = typologySig?.metadata?.typology_label || typologySig?.metadata?.typology;
+  const text = (c.complaint_text || '').trim();
+  const preview = text
+    ? text.split('\n')[0].trim()
+    : c.audio_file_ref
+    ? 'Audio evidence recording'
+    : c.screenshot_file_ref
+    ? 'Uploaded document / screenshot'
+    : 'Registered complaint';
+
+  return {
+    category: label ? String(label).replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase()) : null,
+    preview,
+  };
+}
+
+function getAnalysisState(c, isActivePolling) {
+  if (isActivePolling || c.status === 'processing') {
+    return { key: 'processing', label: 'Processing', cls: 'is-processing' };
+  }
+  if (c.degraded || c.partial_analysis) {
+    return { key: 'degraded', label: 'Degraded: heuristic fallback', cls: 'is-degraded' };
+  }
+  if (c.risk_score !== null && c.risk_score !== undefined) {
+    return { key: 'completed', label: 'Completed', cls: 'is-confirmed' };
+  }
+  return { key: 'pending', label: 'Not Analyzed', cls: 'is-info' };
+}
+
+function getAnalystState(c) {
+  if (c.status === 'confirmed') {
+    return { label: 'Confirmed', cls: 'is-confirmed' };
+  }
+  if (c.status === 'rejected') {
+    return { label: 'Rejected', cls: 'is-rejected' };
+  }
+  return { label: 'Pending Review', cls: '' };
+}
 
 export function QueuePage() {
   const navigate = useNavigate();
@@ -18,7 +63,6 @@ export function QueuePage() {
     cases,
     loading,
     error,
-    pollNotice,
     selectedCase,
     caseGraph,
     analyzingId,
@@ -28,54 +72,62 @@ export function QueuePage() {
     selectCaseById,
     runAnalysis,
     recordDecision,
-    seedDemo,
   } = useCases();
 
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [reviewFilter, setReviewFilter] = useState('all');
   const [tierFilter, setTierFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [seeding, setSeeding] = useState(false);
+  const [analysisFilter, setAnalysisFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // Initial load
   useEffect(() => {
     fetchCases();
   }, [fetchCases]);
 
-  // Open modal if ?caseId is in URL
   useEffect(() => {
+    const qParam = searchParams.get('q');
+    if (qParam !== null) {
+      setSearchQuery(qParam);
+    }
     const caseIdParam = searchParams.get('caseId');
     if (caseIdParam) {
       selectCaseById(caseIdParam);
+    } else {
+      selectCaseById(null);
     }
   }, [searchParams, selectCaseById]);
 
-  const handleSelectCase = (caseId) => {
-    setSearchParams({ caseId });
-    selectCaseById(caseId);
-  };
-
   const handleCloseModal = () => {
-    setSearchParams({});
+    const next = new URLSearchParams(searchParams);
+    next.delete('caseId');
+    setSearchParams(next);
     selectCaseById(null);
   };
 
-  const handleSeedDemo = async () => {
-    setSeeding(true);
-    try {
-      await seedDemo();
-    } finally {
-      setSeeding(false);
-    }
+  const handleQuickInspect = (e, caseId) => {
+    e.stopPropagation();
+    const next = new URLSearchParams(searchParams);
+    next.set('caseId', caseId);
+    setSearchParams(next);
+    selectCaseById(caseId);
   };
 
-  // Filter cases client-side
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setTierFilter('all');
+    setAnalysisFilter('all');
+    setReviewFilter('all');
+    setCurrentPage(1);
+    const next = new URLSearchParams(searchParams);
+    next.delete('q');
+    setSearchParams(next);
+  };
+
   const filteredCases = useMemo(() => {
     return cases.filter((c) => {
-      // Status filter
-      if (statusFilter !== 'all' && c.status !== statusFilter) {
+      if (reviewFilter !== 'all' && c.status !== reviewFilter) {
         return false;
       }
-      // Tier filter
       if (tierFilter !== 'all') {
         if (tierFilter === 'UNASSESSED' && c.priority_tier !== null && c.priority_tier !== undefined) {
           return false;
@@ -84,128 +136,226 @@ export function QueuePage() {
           return false;
         }
       }
-      // Search query
+      if (analysisFilter !== 'all') {
+        const st = getAnalysisState(c, analyzingId === c.id).key;
+        if (st !== analysisFilter) return false;
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
+        const txText = c.transaction_data ? JSON.stringify(c.transaction_data).toLowerCase() : '';
         const matchesId = c.id.toLowerCase().includes(q);
-        const matchesText = c.complaint_text?.toLowerCase().includes(q);
-        return matchesId || matchesText;
+        const matchesComplaint = (c.complaint_text || '').toLowerCase().includes(q);
+        const matchesTranscript = (c.transcript || '').toLowerCase().includes(q);
+        const matchesIdentifier = txText.includes(q);
+        return matchesId || matchesComplaint || matchesTranscript || matchesIdentifier;
       }
       return true;
     });
-  }, [cases, statusFilter, tierFilter, searchQuery]);
+  }, [cases, reviewFilter, tierFilter, analysisFilter, searchQuery, analyzingId]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCases.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedCases = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredCases.slice(start, start + PAGE_SIZE);
+  }, [filteredCases, safePage]);
+
+  const hasActiveFilter =
+    searchQuery.trim() !== '' ||
+    tierFilter !== 'all' ||
+    analysisFilter !== 'all' ||
+    reviewFilter !== 'all';
 
   return (
     <div className="page-container queue-page">
       {/* Page Header */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">Operational Incident Queue</h1>
+          <h1 className="page-title">Complaints</h1>
           <p className="page-subtitle">
-            Triage submitted cybercrime evidence, execute 4-agent threat fusion, and govern watchlist promotions
+            Review, search and manage reported cybercrime incidents
           </p>
         </div>
         <div className="header-actions">
           <button
+            type="button"
             className="btn btn-secondary"
-            onClick={handleSeedDemo}
-            disabled={seeding || loading}
+            onClick={() => fetchCases()}
+            disabled={loading}
           >
-            <Sparkles size={16} />
-            <span>{seeding ? 'Seeding Demo Cases...' : 'Seed Demo Data'}</span>
+            <RefreshCw size={15} className={loading ? 'spin' : ''} />
+            <span>Refresh</span>
           </button>
           <button
+            type="button"
             className="btn btn-primary"
             onClick={() => navigate('/intake')}
           >
-            <PlusCircle size={16} />
-            <span>Submit Evidence</span>
+            <FilePlus2 size={15} />
+            <span>New Complaint</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="alert alert-danger">
+        <div className="alert alert-danger" role="alert" style={{ marginBottom: 16 }}>
           <span>{error}</span>
+          <button
+            type="button"
+            className="btn btn-xs btn-secondary"
+            onClick={() => fetchCases()}
+          >
+            Retry
+          </button>
         </div>
       )}
 
-      {/* Filter and Search Bar */}
-      <div className="queue-filter-bar">
+      {/* Search & Filters */}
+      <div className="ws-filter-bar">
         <div className="search-box">
-          <Search size={16} className="search-icon" />
+          <Search size={16} className="search-icon" aria-hidden="true" />
           <input
-            type="text"
-            placeholder="Search by case ID or complaint text..."
+            type="search"
+            placeholder="Search case ID, complaint text or identifier..."
+            aria-label="Search case ID, complaint text or identifier"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             className="search-input"
           />
         </div>
 
-        <div className="filter-group">
-          <div className="select-wrap">
-            <span className="filter-label">Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="filter-select"
-            >
-              <option value="all">All Statuses</option>
-              <option value="submitted">Submitted</option>
-              <option value="confirmed">Confirmed Fraud</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </div>
+        <div className="filter-group" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <select
+            aria-label="Filter by Risk Tier"
+            value={tierFilter}
+            onChange={(e) => {
+              setTierFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="ws-filter-select"
+          >
+            <option value="all">Risk: All</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+            <option value="UNASSESSED">Unassessed</option>
+          </select>
 
-          <div className="select-wrap">
-            <span className="filter-label">Priority Tier:</span>
-            <select
-              value={tierFilter}
-              onChange={(e) => setTierFilter(e.target.value)}
-              className="filter-select"
+          <select
+            aria-label="Filter by Analysis Status"
+            value={analysisFilter}
+            onChange={(e) => {
+              setAnalysisFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="ws-filter-select"
+          >
+            <option value="all">Analysis: All</option>
+            <option value="completed">Completed</option>
+            <option value="degraded">Degraded (Heuristic)</option>
+            <option value="processing">Processing</option>
+            <option value="pending">Not Analyzed</option>
+          </select>
+
+          <select
+            aria-label="Filter by Analyst Review Status"
+            value={reviewFilter}
+            onChange={(e) => {
+              setReviewFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="ws-filter-select"
+          >
+            <option value="all">Review: All</option>
+            <option value="submitted">Pending Review</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="rejected">Rejected</option>
+          </select>
+
+          {hasActiveFilter && (
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary"
+              onClick={handleResetFilters}
             >
-              <option value="all">All Tiers</option>
-              <option value="HIGH">High Priority</option>
-              <option value="MEDIUM">Medium Priority</option>
-              <option value="LOW">Low Priority</option>
-              <option value="UNASSESSED">Unassessed</option>
-            </select>
-          </div>
+              <RotateCcw size={14} />
+              <span>Reset</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Case Table / List */}
-      <div className="queue-table-card">
+      {/* Scope Caption */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, fontSize: 12, color: 'var(--text-muted)' }}>
+        <span>
+          Showing {filteredCases.length} of {cases.length} loaded complaints (client-side filter)
+        </span>
+        {totalPages > 1 && (
+          <span>
+            Page {safePage} of {totalPages}
+          </span>
+        )}
+      </div>
+
+      {/* Main Complaints Table */}
+      <div className="ws-card" style={{ padding: 0 }}>
         {loading && cases.length === 0 ? (
-          <LoadingSkeleton rows={6} type="table" />
-        ) : filteredCases.length > 0 ? (
-          <div className="table-responsive">
-            <table className="queue-table">
+          <div style={{ padding: 20 }}>
+            <LoadingSkeleton rows={6} type="table" />
+          </div>
+        ) : pagedCases.length > 0 ? (
+          <div className="ws-table-wrap">
+            <table className="ws-table queue-table">
               <thead>
                 <tr>
-                  <th>Case Identifier</th>
-                  <th>Submitted At</th>
-                  <th>Evidence Narrative</th>
-                  <th>Priority Tier</th>
-                  <th>Threat Score</th>
-                  <th>Status</th>
-                  <th className="th-actions">Actions</th>
+                  <th>Case ID</th>
+                  <th>Complaint Title / Category</th>
+                  <th>Date Submitted</th>
+                  <th>Risk Tier</th>
+                  <th>Analysis Status</th>
+                  <th>Analyst Status</th>
+                  <th style={{ textAlign: 'right' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredCases.map((c) => {
+                {pagedCases.map((c) => {
                   const isAnalyzing = analyzingId === c.id;
+                  const titleInfo = getComplaintTitle(c);
+                  const analysisMeta = getAnalysisState(c, isAnalyzing);
+                  const analystMeta = getAnalystState(c);
+
                   return (
                     <tr
                       key={c.id}
-                      className="queue-row"
-                      onClick={() => handleSelectCase(c.id)}
+                      className="queue-row ws-clickable-row"
+                      onClick={() => navigate(`/cases/${c.id}`)}
                     >
-                      <td className="cell-id">
-                        <span className="code-id">#{c.id.slice(0, 8)}</span>
+                      <td>
+                        <button
+                          type="button"
+                          className="ws-id-link code-id"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/cases/${c.id}`);
+                          }}
+                        >
+                          #{c.id.slice(0, 8)}
+                        </button>
                       </td>
-                      <td className="cell-date">
+                      <td>
+                        <div className="ws-cell-clamp" title={c.complaint_text || ''}>
+                          {titleInfo.category ? (
+                            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                              {titleInfo.category} —{' '}
+                            </span>
+                          ) : null}
+                          <span style={{ color: 'var(--text-secondary)' }}>{titleInfo.preview}</span>
+                        </div>
+                      </td>
+                      <td className="ws-mono" style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                         {new Date(c.submitted_at).toLocaleString([], {
                           month: 'short',
                           day: 'numeric',
@@ -213,83 +363,44 @@ export function QueuePage() {
                           minute: '2-digit',
                         })}
                       </td>
-                      <td className="cell-preview">
-                        <div className="complaint-snippet">
-                          {c.complaint_text ||
-                            (c.audio_file_ref
-                              ? '🎙️ Audio Recording Evidence'
-                              : '📸 Screenshot Evidence')}
-                        </div>
-                      </td>
-                      <td className="cell-tier">
+                      <td>
                         {c.priority_tier ? (
-                          <span
-                            className={`badge-tier tier-${c.priority_tier.toLowerCase()}`}
-                          >
+                          <span className={`badge-tier tier-${c.priority_tier.toLowerCase()}`}>
                             {c.priority_tier}
+                            {c.risk_score !== null && c.risk_score !== undefined ? ` (${c.risk_score})` : ''}
                           </span>
                         ) : (
                           <span className="badge-tier tier-pending">UNASSESSED</span>
                         )}
                       </td>
-                      <td className="cell-score">
-                        {c.risk_score !== null && c.risk_score !== undefined ? (
-                          <span className="risk-score-pill">
-                            <strong>{c.risk_score}</strong> / 100
-                          </span>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
-                      <td className="cell-status">
-                        <span className={`status-badge status-${c.status}`}>
-                          {c.status === 'confirmed'
-                            ? 'ANALYST CONFIRMED'
-                            : c.status === 'rejected'
-                            ? 'ANALYST REJECTED'
-                            : 'AI PENDING REVIEW'}
+                      <td>
+                        <span className={`ws-status-pill ${analysisMeta.cls}`}>
+                          {isAnalyzing ? `Processing (${analyzingElapsed}s)` : analysisMeta.label}
                         </span>
-                        {isAnalyzing && (
-                          <span className="processing-row-badge" data-testid="processing-indicator">
-                            Analyzing... {analyzingElapsed}s
-                          </span>
-                        )}
-                        {c.pipeline_metadata?.explanation_refresh_pending && (
-                          <span className="processing-row-badge" data-testid="explanation-refresh-indicator">
-                            Explanation refreshing…
-                          </span>
-                        )}
-                        {(c.degraded ||
-                          c.partial_analysis ||
-                          c.pipeline_metadata?.degraded ||
-                          c.pipeline_metadata?.partial_analysis) && (
-                          <span
-                            className="degraded-badge"
-                            title="Degraded: heuristic fallback or partial analysis"
-                          >
-                            Degraded: heuristic fallback
-                          </span>
-                        )}
                       </td>
-                      <td
-                        className="cell-actions"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="row-actions-group">
+                      <td>
+                        <span className={`ws-status-pill ${analystMeta.cls}`}>
+                          {analystMeta.label}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', gap: 8 }}>
                           <button
-                            className="btn btn-xs btn-outline"
-                            onClick={() => handleSelectCase(c.id)}
+                            type="button"
+                            className="btn btn-xs btn-secondary"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/cases/${c.id}`);
+                            }}
                           >
-                            Inspect
+                            Open
                           </button>
                           <button
-                            className="btn btn-xs btn-primary"
-                            onClick={() => runAnalysis(c.id)}
-                            disabled={isAnalyzing}
-                            title="Execute LangGraph 4-Agent Pipeline"
+                            type="button"
+                            className="btn btn-xs btn-outline"
+                            onClick={(e) => handleQuickInspect(e, c.id)}
                           >
-                            <Zap size={12} className={isAnalyzing ? 'spin' : ''} />
-                            <span>{isAnalyzing ? `Running... ${analyzingElapsed}s` : 'Analyze'}</span>
+                            Inspect
                           </button>
                         </div>
                       </td>
@@ -300,29 +411,58 @@ export function QueuePage() {
             </table>
           </div>
         ) : (
-          <div className="queue-empty-box">
-            <Inbox size={36} />
-            <h3>No matching incident cases found</h3>
-            <p>Adjust your search filters or seed demo incidents to begin triaging.</p>
-            <button
-              className="btn btn-primary"
-              onClick={handleSeedDemo}
-              disabled={seeding}
-            >
-              <Sparkles size={16} />
-              <span>Seed Synthetic Demo Scenarios</span>
-            </button>
+          <div className="ws-empty-state">
+            <Files size={32} />
+            <h3>{cases.length === 0 ? 'No complaints registered' : 'No matching complaints'}</h3>
+            <p>
+              {cases.length === 0
+                ? 'Create a complaint to begin an investigation.'
+                : 'No loaded complaints match your current search or filter criteria.'}
+            </p>
+            {cases.length === 0 ? (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => navigate('/intake')}
+              >
+                New Complaint
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                onClick={handleResetFilters}
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {pollNotice && (
-        <div className="alert alert-info" role="status">
-          <span>{pollNotice}</span>
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            disabled={safePage <= 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            disabled={safePage >= totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Next
+          </button>
         </div>
       )}
 
-      {/* Case Detail Modal */}
+      {/* Quick Inspection Modal (preserves ?caseId= workflow & E2E checks) */}
       {selectedCase && (
         <CaseDetailModal
           caseData={selectedCase}
@@ -331,7 +471,7 @@ export function QueuePage() {
           onAnalyze={runAnalysis}
           onDecision={recordDecision}
           analyzing={analyzingId === selectedCase.id}
-          analyzingElapsed={analyzingId === selectedCase.id ? analyzingElapsed : 0}
+          analyzingElapsed={analyzingElapsed}
           actionLoading={actionLoading}
         />
       )}

@@ -22,6 +22,7 @@ export function WatchlistPage() {
   const [newValue, setNewValue] = useState('');
   const [newReason, setNewReason] = useState('');
   const [actionError, setActionError] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
 
   useEffect(() => {
     fetchWatchlist(typeFilter === 'all' ? null : typeFilter);
@@ -30,7 +31,10 @@ export function WatchlistPage() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setActionError(null);
-    if (!newValue.trim()) return;
+    if (!newValue.trim()) {
+      setActionError('Enter an identifier value before saving.');
+      return;
+    }
 
     try {
       await addEntry({
@@ -42,30 +46,30 @@ export function WatchlistPage() {
       setNewValue('');
       setNewReason('');
     } catch (err) {
-      setActionError(err.response?.data?.detail || 'Failed to add entity to watchlist');
+      setActionError(err.response?.data?.detail || 'Failed to add entity to watchlist.');
     }
   };
 
   const handleRemove = async (entityId) => {
-    if (window.confirm('Are you sure you want to remove this entity from the active fraud watchlist?')) {
-      try {
-        await removeEntry(entityId);
-      } catch (err) {
-        alert(err.response?.data?.detail || 'Failed to remove entry');
-      }
+    setActionError(null);
+    try {
+      await removeEntry(entityId);
+      setConfirmRemoveId(null);
+    } catch (err) {
+      setActionError(err.response?.data?.detail || 'Failed to remove entry from watchlist.');
     }
   };
 
   const getEntityIcon = (type) => {
     switch (type) {
       case 'phone':
-        return <Phone size={14} className="text-emerald" />;
+        return <Phone size={14} style={{ color: 'var(--state-info)' }} />;
       case 'upi':
-        return <CreditCard size={14} className="text-amber" />;
+        return <CreditCard size={14} style={{ color: 'var(--risk-medium)' }} />;
       case 'bank_account':
-        return <Building2 size={14} className="text-purple" />;
+        return <Building2 size={14} style={{ color: 'var(--risk-medium)' }} />;
       default:
-        return <ShieldAlert size={14} className="text-danger" />;
+        return <ShieldAlert size={14} style={{ color: 'var(--risk-high)' }} />;
     }
   };
 
@@ -73,33 +77,35 @@ export function WatchlistPage() {
     <div className="page-container watchlist-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Confirmed Fraud Registry (Watchlist)</h1>
+          <h1 className="page-title">Fraud Watchlist</h1>
           <p className="page-subtitle">
-            Cross-cutting registry of verified syndicates, mule accounts, and extortion numbers backed by analyst confirmation
+            Confirmed syndicate phone numbers, UPI handles, and bank accounts backed by analyst decisions
           </p>
         </div>
         <div className="header-actions">
           <button
+            type="button"
             className="btn btn-primary"
             onClick={() => setShowAddModal(true)}
           >
-            <Plus size={16} />
+            <Plus size={15} />
             <span>Register Fraud Target</span>
           </button>
         </div>
       </div>
 
       {(error || actionError) && (
-        <div className="alert alert-danger">
+        <div className="alert alert-danger" role="alert" style={{ marginBottom: 16 }}>
           <span>{error || actionError}</span>
         </div>
       )}
 
       {/* Type Filter Tabs */}
-      <div className="watchlist-filter-tabs">
+      <div className="watchlist-filter-tabs" style={{ marginBottom: 16 }}>
         {['all', 'phone', 'upi', 'bank_account'].map((type) => (
           <button
             key={type}
+            type="button"
             className={`filter-tab-chip ${typeFilter === type ? 'active' : ''}`}
             onClick={() => setTypeFilter(type)}
           >
@@ -115,19 +121,21 @@ export function WatchlistPage() {
       </div>
 
       {/* Watchlist Table */}
-      <div className="watchlist-table-card">
+      <div className="ws-card" style={{ padding: 0 }}>
         {loading && entries.length === 0 ? (
-          <LoadingSkeleton rows={5} type="table" />
+          <div style={{ padding: 20 }}>
+            <LoadingSkeleton rows={5} type="table" />
+          </div>
         ) : entries.length > 0 ? (
-          <div className="table-responsive">
-            <table className="watchlist-table">
+          <div className="ws-table-wrap">
+            <table className="ws-table watchlist-table">
               <thead>
                 <tr>
                   <th>Entity Type</th>
                   <th>Identifier / Value</th>
-                  <th>Confirmed Origin Incident</th>
+                  <th>Confirmed Origin Case</th>
                   <th>Registry Date</th>
-                  <th className="th-actions">Action</th>
+                  <th style={{ textAlign: 'right' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -135,46 +143,70 @@ export function WatchlistPage() {
                   const ent = entry.entity || entry;
                   const originCaseId = entry.confirmed_by_case_id;
                   const entityId = ent.id || entry.entity_id;
+                  const confirming = confirmRemoveId === entityId;
 
                   return (
                     <tr key={entityId} className="watchlist-row">
-                      <td className="cell-type">
-                        <div className="type-badge-wrap">
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                           {getEntityIcon(ent.type)}
-                          <span>{(ent.type || 'entity').toUpperCase()}</span>
+                          <span className="ws-status-pill">
+                            {(ent.type || 'entity').toUpperCase()}
+                          </span>
                         </div>
                       </td>
-                      <td className="cell-val">
-                        <span className="code-value">{ent.value}</span>
+                      <td>
+                        <span className="code-value ws-mono" style={{ color: 'var(--text-primary)' }}>
+                          {ent.value}
+                        </span>
                       </td>
-                      <td className="cell-origin">
+                      <td>
                         {originCaseId ? (
                           <button
-                            className="btn-link"
-                            onClick={() => navigate(`/queue?caseId=${originCaseId}`)}
-                            title="Inspect origin case"
+                            type="button"
+                            className="ws-id-link"
+                            onClick={() => navigate(`/cases/${originCaseId}`)}
                           >
-                            <span>Case #{String(originCaseId).slice(0, 8)}</span>
-                            <ExternalLink size={12} />
+                            Case #{String(originCaseId).slice(0, 8)}{' '}
+                            <ExternalLink size={11} style={{ display: 'inline' }} />
                           </button>
                         ) : (
-                          <span className="text-muted">Direct Registry / Analyst</span>
+                          <span style={{ color: 'var(--text-muted)' }}>Direct Analyst Registry</span>
                         )}
                       </td>
-                      <td className="cell-date">
+                      <td className="ws-mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                         {entry.added_at
                           ? new Date(entry.added_at).toLocaleString()
                           : '—'}
                       </td>
-                      <td className="cell-actions">
-                        <button
-                          className="btn btn-xs btn-danger-ghost"
-                          onClick={() => handleRemove(entityId)}
-                          title="Remove from watchlist"
-                        >
-                          <Trash2 size={13} />
-                          <span>Remove</span>
-                        </button>
+                      <td style={{ textAlign: 'right' }}>
+                        {confirming ? (
+                          <div style={{ display: 'inline-flex', gap: 6 }}>
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-danger"
+                              onClick={() => handleRemove(entityId)}
+                            >
+                              Confirm Remove
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-secondary"
+                              onClick={() => setConfirmRemoveId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-secondary"
+                            onClick={() => setConfirmRemoveId(entityId)}
+                          >
+                            <Trash2 size={12} />
+                            <span>Remove</span>
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -183,11 +215,11 @@ export function WatchlistPage() {
             </table>
           </div>
         ) : (
-          <div className="queue-empty-box">
-            <ShieldAlert size={36} />
+          <div className="ws-empty-state">
+            <ShieldAlert size={28} />
             <h3>No fraud targets registered</h3>
             <p>
-              Confirm incidents from the triage queue or click &apos;Register Fraud Target&apos; to seed watchlists.
+              Confirm findings on a complaint record or register a verified identifier target manually.
             </p>
           </div>
         )}
@@ -196,70 +228,58 @@ export function WatchlistPage() {
       {/* Add Entity Modal */}
       {showAddModal && (
         <div className="modal-backdrop" onClick={() => setShowAddModal(false)}>
-          <div className="modal-dialog-sm" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">Register Known Fraud Target</h3>
-              <button
-                className="btn-modal-close"
-                onClick={() => setShowAddModal(false)}
-              >
-                ×
+          <div className="modal-dialog-sm ws-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
+            <div className="ws-card-header">
+              <h2 className="ws-card-title">Register Fraud Target</h2>
+              <button type="button" className="btn btn-xs btn-secondary" onClick={() => setShowAddModal(false)}>
+                Close
               </button>
             </div>
-
-            <form onSubmit={handleCreate} className="modal-form">
+            <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="form-group">
-                <label>Entity Category</label>
+                <label htmlFor="wl-type">Entity Type</label>
                 <select
+                  id="wl-type"
                   value={newType}
                   onChange={(e) => setNewType(e.target.value)}
-                  className="form-select"
+                  className="ws-filter-select"
                 >
                   <option value="phone">Phone Number</option>
-                  <option value="upi">UPI Virtual Payment Address</option>
-                  <option value="bank_account">Bank Account Number</option>
+                  <option value="upi">UPI Handle</option>
+                  <option value="bank_account">Bank Account</option>
                 </select>
               </div>
-
               <div className="form-group">
-                <label>Identifier Value</label>
+                <label htmlFor="wl-val">Identifier Value</label>
                 <input
+                  id="wl-val"
                   type="text"
                   required
-                  placeholder={
-                    newType === 'phone'
-                      ? '+91 9876543210'
-                      : newType === 'upi'
-                      ? 'suspect@okhdfcbank'
-                      : '918273645012'
-                  }
                   value={newValue}
                   onChange={(e) => setNewValue(e.target.value)}
-                  className="form-input"
+                  placeholder="e.g. demo.ring01@okaxis"
+                  className="form-input ws-input ws-mono"
+                  style={{ paddingLeft: 12 }}
                 />
               </div>
-
               <div className="form-group">
-                <label>Reason / Intelligence Citation</label>
+                <label htmlFor="wl-reason">Rationale / Context</label>
                 <input
+                  id="wl-reason"
                   type="text"
-                  placeholder="e.g. Reported Digital Arrest Syndicate Mule"
                   value={newReason}
                   onChange={(e) => setNewReason(e.target.value)}
-                  className="form-input"
+                  placeholder="Confirmed fraud reference"
+                  className="form-input ws-input"
+                  style={{ paddingLeft: 12 }}
                 />
               </div>
-
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => setShowAddModal(false)}
-                >
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+                <button type="button" className="btn btn-sm btn-secondary" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Confirm Registration
+                <button type="submit" className="btn btn-sm btn-primary">
+                  Save Target
                 </button>
               </div>
             </form>

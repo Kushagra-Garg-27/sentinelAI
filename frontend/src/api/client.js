@@ -62,6 +62,9 @@ export const getCase = (caseId) =>
 export const getCaseGraph = (caseId) =>
   api.get(`/cases/${caseId}/graph`);
 
+export const getCaseEvidenceBlob = (caseId, fileKind) =>
+  api.get(`/cases/${caseId}/evidence/${fileKind}`, { responseType: 'blob' });
+
 export const submitCase = (formData) =>
   api.post('/cases', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

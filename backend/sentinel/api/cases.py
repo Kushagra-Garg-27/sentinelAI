@@ -7,16 +7,18 @@ and POST /cases/:id/decision (architecture.md Section 8).
 
 import logging
 import uuid
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
 
 from sentinel.agents.graph_intelligence.graph_builder import compute_clusters_and_cross_links
 from sentinel.api.auth import get_current_analyst
+from sentinel.config import get_settings
 from sentinel.database import get_db
 from sentinel.models.analyst import Analyst
 from sentinel.models.analyst_action import AnalystAction
@@ -392,3 +394,57 @@ async def analyze_case_endpoint(
 
     case_data = CasePublic.model_validate(case).model_dump()
     return CaseDetail(**case_data, entities=entities)
+
+
+@router.get("/{case_id}/evidence/{file_kind}")
+async def download_case_evidence(
+    case_id: uuid.UUID,
+    file_kind: str,
+    current_analyst: Analyst = Depends(get_current_analyst),
+    db: AsyncSession = Depends(get_db),
+) -> FileResponse:
+    """
+    Serve an uploaded audio or screenshot evidence file safely for an authenticated analyst.
+    Restricts file resolution strictly within configured upload_dir.
+    """
+    if file_kind not in {"audio", "screenshot"}:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Unsupported evidence type.",
+        )
+
+    case = await get_case_by_id(db, case_id)
+    if not case:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Case with ID {case_id} not found.",
+        )
+
+    raw_ref = case.audio_file_ref if file_kind == "audio" else case.screenshot_file_ref
+    if not raw_ref:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No {file_kind} attachment found for this case.",
+        )
+
+    upload_root = get_settings().upload_path.resolve()
+    candidate = Path(raw_ref)
+    if not candidate.is_absolute():
+        candidate = (Path.cwd() / candidate)
+    resolved = candidate.resolve()
+
+    try:
+        resolved.relative_to(upload_root)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evidence path is outside configured upload storage.",
+        )
+
+    if not resolved.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Evidence file is not available on disk.",
+        )
+
+    return FileResponse(path=resolved, filename=resolved.name)

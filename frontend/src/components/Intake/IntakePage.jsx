@@ -1,147 +1,165 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   UploadCloud,
   FileText,
-  CreditCard,
   Mic,
   Image,
-  CheckCircle2,
   AlertCircle,
-  ArrowRight,
-  Clock,
+  X,
+  CheckCircle2,
 } from 'lucide-react';
-import { submitCase, analyzeCase, getCase } from '../../api/client';
+import { submitCase } from '../../api/client';
 
-const POLL_INTERVAL_MS = 3000;
-const POLL_MAX_MS = 15 * 60 * 1000;
+const ALLOWED_AUDIO_EXTS = ['.mp3', '.wav', '.m4a', '.ogg', '.flac'];
+const ALLOWED_IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
-const SAMPLE_TRANSACTION = {
-  amount: 250000,
-  upi_id: 'suspect.payment@okhdfcbank',
-  bank_account: '918237465012',
-  ifsc_code: 'HDFC0001234',
-  recipient_name: 'Cyber Taskforce Verification Escrow',
-};
+function formatBytes(bytes) {
+  if (!bytes && bytes !== 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function getFileExt(name) {
+  const idx = (name || '').lastIndexOf('.');
+  return idx >= 0 ? name.slice(idx).toLowerCase() : '';
+}
 
 export function IntakePage() {
   const navigate = useNavigate();
-  const [complaintText, setComplaintText] = useState('');
-  const [transactionJson, setTransactionJson] = useState('');
+
+  // Section A — Complaint Details
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [incidentDate, setIncidentDate] = useState('');
+  const [phoneIdentifier, setPhoneIdentifier] = useState('');
+  const [upiIdentifier, setUpiIdentifier] = useState('');
+  const [bankAccount, setBankAccount] = useState('');
+  const [utrReference, setUtrReference] = useState('');
+  const [amountInr, setAmountInr] = useState('');
+  const [additionalDetails, setAdditionalDetails] = useState('');
+
+  // Section B — Supporting Evidence
   const [audioFile, setAudioFile] = useState(null);
   const [screenshotFile, setScreenshotFile] = useState(null);
+  const [fileValidationError, setFileValidationError] = useState(null);
+
+  // Submission state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [createdCase, setCreatedCase] = useState(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [pollNotice, setPollNotice] = useState(null);
 
-  const pollTimeoutRef = useRef(null);
-  const elapsedIntervalRef = useRef(null);
-  const mountedRef = useRef(true);
-
-  const clearPollTimers = useCallback(() => {
-    if (pollTimeoutRef.current) {
-      clearTimeout(pollTimeoutRef.current);
-      pollTimeoutRef.current = null;
+  const handleAudioChange = (e) => {
+    setFileValidationError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const ext = getFileExt(file.name);
+    if (!ALLOWED_AUDIO_EXTS.includes(ext)) {
+      setFileValidationError(
+        `Unsupported audio format "${ext || 'unknown'}". Allowed formats: ${ALLOWED_AUDIO_EXTS.join(', ')}.`
+      );
+      e.target.value = '';
+      return;
     }
-    if (elapsedIntervalRef.current) {
-      clearInterval(elapsedIntervalRef.current);
-      elapsedIntervalRef.current = null;
+    if (file.size > MAX_AUDIO_BYTES) {
+      setFileValidationError('Audio file exceeds 25 MB limit.');
+      e.target.value = '';
+      return;
     }
-  }, []);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      clearPollTimers();
-    };
-  }, [clearPollTimers]);
-
-  const startBackgroundPolling = useCallback(
-    (caseId) => {
-      clearPollTimers();
-      setPollNotice(null);
-      setElapsedSeconds(0);
-      const startedAt = Date.now();
-
-      elapsedIntervalRef.current = setInterval(() => {
-        if (!mountedRef.current) return;
-        setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
-      }, 1000);
-
-      const pollOnce = async () => {
-        if (!mountedRef.current) return;
-        if (Date.now() - startedAt >= POLL_MAX_MS) {
-          clearPollTimers();
-          setCreatedCase((prev) =>
-            prev?.id === caseId ? { ...prev, status: 'submitted' } : prev
-          );
-          setPollNotice('Still processing — check the queue');
-          return;
-        }
-        try {
-          const pollResp = await getCase(caseId);
-          if (!mountedRef.current) return;
-          const latest = pollResp.data;
-          setCreatedCase(latest);
-          if (latest.status !== 'processing') {
-            clearPollTimers();
-            return;
-          }
-        } catch {
-          // Continue polling until deadline
-        }
-        if (mountedRef.current) {
-          pollTimeoutRef.current = setTimeout(pollOnce, POLL_INTERVAL_MS);
-        }
-      };
-
-      pollTimeoutRef.current = setTimeout(pollOnce, POLL_INTERVAL_MS);
-    },
-    [clearPollTimers]
-  );
-
-  const handleInsertSampleTx = () => {
-    setTransactionJson(JSON.stringify(SAMPLE_TRANSACTION, null, 2));
+    setAudioFile(file);
   };
 
-  const handleInsertSampleComplaint = () => {
-    setComplaintText(
-      'Victim received an urgent video call from an individual wearing Mumbai Police uniform claiming to be ACP Crime Branch. The caller claimed an illegal parcel containing narcotics and forged passports had been seized in Mumbai under victim\'s Aadhaar card. Threatening immediate digital arrest, caller coerced victim to transfer funds to a "Supreme Court Verification Escrow" account to clear victim\'s name.'
+  const handleImageChange = (e) => {
+    setFileValidationError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const ext = getFileExt(file.name);
+    if (!ALLOWED_IMAGE_EXTS.includes(ext)) {
+      setFileValidationError(
+        `Unsupported image format "${ext || 'unknown'}". Allowed formats: ${ALLOWED_IMAGE_EXTS.join(', ')}.`
+      );
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setFileValidationError('Document/image file exceeds 15 MB limit.');
+      e.target.value = '';
+      return;
+    }
+    setScreenshotFile(file);
+  };
+
+  const handleFillSyntheticSample = () => {
+    setTitle('Synthetic Impersonation & Verification Escrow Demand');
+    setDescription(
+      'Victim received a synthetic call impersonating an enforcement officer alleging a seized courier parcel and demanding immediate verification deposit to avoid digital custody.'
     );
+    setIncidentDate('2026-12-05');
+    setPhoneIdentifier('9810011223');
+    setUpiIdentifier('demo.ring01@okaxis');
+    setAmountInr('150000');
+    setAdditionalDetails('Synthetic academic test fixture');
+  };
+
+  const buildTransactionPayload = () => {
+    const obj = {};
+    if (amountInr.trim()) {
+      const parsed = Number(amountInr.trim());
+      if (!Number.isNaN(parsed) && parsed >= 0) {
+        obj.amount = parsed;
+      }
+    }
+    if (upiIdentifier.trim()) obj.upi_id = upiIdentifier.trim();
+    if (phoneIdentifier.trim()) obj.phone = phoneIdentifier.trim();
+    if (bankAccount.trim()) obj.bank_account = bankAccount.trim();
+    if (utrReference.trim()) obj.primary_utr = utrReference.trim();
+    if (incidentDate.trim()) obj.incident_date = incidentDate.trim();
+    if (additionalDetails.trim()) obj.notes = additionalDetails.trim();
+    return Object.keys(obj).length > 0 ? JSON.stringify(obj) : null;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
 
-    // Validate at least one evidence item
-    if (!complaintText.trim() && !transactionJson.trim() && !audioFile && !screenshotFile) {
-      setError('Please provide at least one evidence source (complaint text, transaction data, audio recording, or screenshot).');
+    if (
+      !description.trim() &&
+      !title.trim() &&
+      !phoneIdentifier.trim() &&
+      !upiIdentifier.trim() &&
+      !bankAccount.trim() &&
+      !audioFile &&
+      !screenshotFile
+    ) {
+      setError(
+        'Enter an incident description, identifier, or attach at least one evidence file before submitting.'
+      );
       return;
     }
 
-    // Validate JSON if present
-    if (transactionJson.trim()) {
-      try {
-        JSON.parse(transactionJson);
-      } catch {
-        setError('Transaction data must be valid JSON format.');
-        return;
-      }
+    if (amountInr.trim() && Number.isNaN(Number(amountInr.trim()))) {
+      setError('Amount (INR) must be a valid number.');
+      return;
     }
 
     setLoading(true);
     try {
       const formData = new FormData();
-      if (complaintText.trim()) {
-        formData.append('complaint_text', complaintText.trim());
+      const combinedText = [title.trim(), description.trim()]
+        .filter(Boolean)
+        .join('\n\n');
+      if (combinedText) {
+        formData.append('complaint_text', combinedText);
       }
-      if (transactionJson.trim()) {
-        formData.append('transaction_data', transactionJson.trim());
+
+      const txJson = buildTransactionPayload();
+      if (txJson) {
+        formData.append('transaction_data', txJson);
       }
+
       if (audioFile) {
         formData.append('audio_file', audioFile);
       }
@@ -152,33 +170,14 @@ export function IntakePage() {
       const resp = await submitCase(formData);
       const ingested = resp.data;
       setCreatedCase(ingested);
-      // Reset form
-      setComplaintText('');
-      setTransactionJson('');
-      setAudioFile(null);
-      setScreenshotFile(null);
 
-      // Trigger non-blocking background analysis and poll GET /cases/{id}
-      try {
-        const bgResp = await analyzeCase(ingested.id, { background: true });
-        if (mountedRef.current) {
-          setCreatedCase((prev) => ({
-            ...(prev || ingested),
-            status: bgResp.data?.status || 'processing',
-          }));
-          startBackgroundPolling(ingested.id);
-        }
-      } catch (analyzeErr) {
-        if (analyzeErr?.response?.status === 409 && mountedRef.current) {
-          setCreatedCase((prev) => ({ ...(prev || ingested), status: 'processing' }));
-          startBackgroundPolling(ingested.id);
-        }
-      }
+      // Redirect to created Case Detail page so analyst sees before-analysis state & can start analysis
+      navigate(`/cases/${ingested.id}`);
     } catch (err) {
       setError(
         err.response?.data?.detail ||
           err.response?.data?.error?.message ||
-          'Failed to submit evidence file.'
+          'Failed to create complaint. Review entered details and retry.'
       );
     } finally {
       setLoading(false);
@@ -189,203 +188,328 @@ export function IntakePage() {
     <div className="page-container intake-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Evidence Ingestion & Normalization</h1>
+          <h1 className="page-title">New Complaint</h1>
           <p className="page-subtitle">
-            Ingest multi-modal cybercrime reports across verbal transcripts, OCR screenshots, and payment telemetry
+            Register a synthetic cybercrime incident and attach supporting evidence
           </p>
+        </div>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleFillSyntheticSample}
+            disabled={loading}
+          >
+            Load Synthetic Example
+          </button>
         </div>
       </div>
 
       {createdCase && (
-        <div className="intake-success-banner">
+        <div className="intake-success-banner" style={{ marginBottom: 20 }}>
           <div className="banner-left">
-            <CheckCircle2 size={24} className="text-emerald" />
+            <CheckCircle2 size={20} style={{ color: 'var(--risk-low)' }} />
             <div>
-              {createdCase.status === 'processing' ? (
-                <>
-                  <h4>
-                    <span data-testid="processing-indicator" className="processing-row-badge">
-                      <Clock size={14} style={{ display: 'inline', marginRight: 4 }} />
-                      Analyzing in background... {elapsedSeconds}s
-                    </span>
-                  </h4>
-                  <p>
-                    Case #{createdCase.id.slice(0, 8)} ingested. Executing multi-agent pipeline asynchronously.
-                  </p>
-                </>
-              ) : createdCase.duplicate ? (
-                <>
-                  <h4>Merged into existing case #{createdCase.id.slice(0, 8)}</h4>
-                  <p>
-                    Duplicate evidence detected ({createdCase.merged_fields?.length ? `merged: ${createdCase.merged_fields.join(", ")}` : "no new fields to merge"}).
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h4>Evidence Ingested Successfully!</h4>
-                  <p>
-                    {pollNotice
-                      ? pollNotice
-                      : createdCase.priority_tier
-                      ? `Case #${createdCase.id.slice(0, 8)} analyzed: ${createdCase.priority_tier} (${createdCase.risk_score}/100).`
-                      : `Case registered under identity #${createdCase.id.slice(0, 8)}. Ready for multi-agent triage.`}
-                  </p>
-                </>
-              )}
+              <h4>Complaint #{createdCase.id.slice(0, 8)} created</h4>
+              <p>Persisted to PostgreSQL. Opening case investigation view...</p>
             </div>
-          </div>
-          <div className="banner-actions">
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/queue?caseId=${createdCase.id}`)}
-            >
-              <span>Inspect & Analyze Case</span>
-              <ArrowRight size={15} />
-            </button>
-            <button
-              className="btn btn-outline"
-              onClick={() => setCreatedCase(null)}
-            >
-              Submit Another
-            </button>
           </div>
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-danger">
-          <AlertCircle size={18} />
-          <span>{error}</span>
+      {(error || fileValidationError) && (
+        <div className="alert alert-danger" role="alert" style={{ marginBottom: 20 }}>
+          <AlertCircle size={16} />
+          <span>{error || fileValidationError}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="intake-form-grid">
-        {/* Left Column: Text & Transaction */}
-        <div className="intake-col">
-          {/* Complaint Text */}
-          <div className="intake-card">
-            <div className="card-header-row">
-              <div className="card-header-left">
-                <FileText size={18} />
-                <h3>Complaint Statement / Narrative</h3>
+      <form onSubmit={handleSubmit} className="ws-intake-form" noValidate>
+        <div className="ws-case-layout">
+          {/* Section A — Complaint Details */}
+          <div className="ws-card">
+            <div className="ws-card-header">
+              <h2 className="ws-card-title">
+                <FileText size={16} />
+                <span>Section A — Complaint Details</span>
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="form-group">
+                <label htmlFor="complaint-title">Complaint Title</label>
+                <input
+                  id="complaint-title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Short incident summary (optional)"
+                  className="form-input ws-input"
+                  style={{ paddingLeft: 12 }}
+                />
               </div>
-              <button
-                type="button"
-                className="btn btn-xs btn-ghost"
-                onClick={handleInsertSampleComplaint}
-              >
-                Sample Complaint
-              </button>
-            </div>
-            <textarea
-              className="form-textarea"
-              rows={6}
-              value={complaintText}
-              onChange={(e) => setComplaintText(e.target.value)}
-              placeholder="Describe the incident narrative, scammer demands, impersonated agency, coercive tactics, or threats communicated..."
-            />
-          </div>
 
-          {/* Transaction JSON */}
-          <div className="intake-card">
-            <div className="card-header-row">
-              <div className="card-header-left">
-                <CreditCard size={18} />
-                <h3>Financial Transaction Telemetry (JSON)</h3>
+              <div className="form-group">
+                <label htmlFor="incident-description">Incident Description</label>
+                <textarea
+                  id="incident-description"
+                  rows={5}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the call or message sequence, claimed authority, demands, or financial transfer request..."
+                  className="form-textarea"
+                  style={{
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-input)',
+                    padding: 12,
+                    color: 'var(--text-primary)',
+                    fontSize: 14,
+                  }}
+                />
               </div>
-              <button
-                type="button"
-                className="btn btn-xs btn-ghost"
-                onClick={handleInsertSampleTx}
-              >
-                Sample Transaction
-              </button>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                <div className="form-group">
+                  <label htmlFor="incident-date">Incident Date</label>
+                  <input
+                    id="incident-date"
+                    type="date"
+                    value={incidentDate}
+                    onChange={(e) => setIncidentDate(e.target.value)}
+                    className="form-input ws-input"
+                    style={{ paddingLeft: 12 }}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="disputed-amount">Disputed Amount (INR)</label>
+                  <input
+                    id="disputed-amount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={amountInr}
+                    onChange={(e) => setAmountInr(e.target.value)}
+                    placeholder="e.g. 150000"
+                    className="form-input ws-input ws-mono"
+                    style={{ paddingLeft: 12 }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-default)' }}>
+                <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>
+                  Contact or Transaction Identifiers
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                  <div className="form-group">
+                    <label htmlFor="id-phone">Caller Phone Number</label>
+                    <input
+                      id="id-phone"
+                      type="text"
+                      value={phoneIdentifier}
+                      onChange={(e) => setPhoneIdentifier(e.target.value)}
+                      placeholder="e.g. +91-9810011223"
+                      className="form-input ws-input ws-mono"
+                      style={{ paddingLeft: 12 }}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="id-upi">UPI Handle / ID</label>
+                    <input
+                      id="id-upi"
+                      type="text"
+                      value={upiIdentifier}
+                      onChange={(e) => setUpiIdentifier(e.target.value)}
+                      placeholder="e.g. syndicate.mule@okaxis"
+                      className="form-input ws-input ws-mono"
+                      style={{ paddingLeft: 12 }}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="id-bank">Bank Account Number</label>
+                    <input
+                      id="id-bank"
+                      type="text"
+                      value={bankAccount}
+                      onChange={(e) => setBankAccount(e.target.value)}
+                      placeholder="e.g. 918237465012"
+                      className="form-input ws-input ws-mono"
+                      style={{ paddingLeft: 12 }}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="id-utr">UTR / Transaction Reference</label>
+                    <input
+                      id="id-utr"
+                      type="text"
+                      value={utrReference}
+                      onChange={(e) => setUtrReference(e.target.value)}
+                      placeholder="Optional duplicate-check reference"
+                      className="form-input ws-input ws-mono"
+                      style={{ paddingLeft: 12 }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="additional-details">Additional Details</label>
+                <textarea
+                  id="additional-details"
+                  rows={2}
+                  value={additionalDetails}
+                  onChange={(e) => setAdditionalDetails(e.target.value)}
+                  placeholder="Optional analyst context or source notes"
+                  className="form-textarea"
+                  style={{
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-input)',
+                    padding: 12,
+                    color: 'var(--text-primary)',
+                    fontSize: 13,
+                  }}
+                />
+              </div>
             </div>
-            <textarea
-              className="form-textarea code-font"
-              rows={6}
-              value={transactionJson}
-              onChange={(e) => setTransactionJson(e.target.value)}
-              placeholder='{\n  "amount": 150000,\n  "upi_id": "scammer@okhdfcbank",\n  "bank_account": "1234567890"\n}'
-            />
           </div>
-        </div>
 
-        {/* Right Column: Audio & Screenshot Files */}
-        <div className="intake-col">
-          {/* Audio Upload */}
-          <div className="intake-card">
-            <div className="card-header-left">
-              <Mic size={18} />
-              <h3>Verbal Audio Evidence</h3>
+          {/* Section B & C — Supporting Evidence & Submission */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div className="ws-card">
+              <div className="ws-card-header">
+                <h2 className="ws-card-title">
+                  <UploadCloud size={16} />
+                  <span>Section B — Supporting Evidence</span>
+                </h2>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {/* Audio Upload */}
+                <div>
+                  <label
+                    htmlFor="audio-input"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}
+                  >
+                    <Mic size={14} />
+                    <span>Audio Recording</span>
+                  </label>
+                  {audioFile ? (
+                    <div className="ws-stage-row" style={{ padding: '10px 12px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {audioFile.name}
+                        </div>
+                        <div className="ws-mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                          {audioFile.type || 'audio'} · {formatBytes(audioFile.size)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-xs btn-secondary"
+                        onClick={() => setAudioFile(null)}
+                        aria-label="Remove audio file"
+                      >
+                        <X size={13} />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="file-drop-zone">
+                      <input
+                        type="file"
+                        accept=".mp3,.wav,.m4a,.ogg,.flac"
+                        onChange={handleAudioChange}
+                        id="audio-input"
+                        className="hidden-file-input"
+                      />
+                      <label htmlFor="audio-input" className="file-drop-label">
+                        <UploadCloud size={22} />
+                        <span>Select audio file</span>
+                        <span className="file-format-hint">WAV, MP3, M4A, OGG, FLAC (Max 25 MB)</span>
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                {/* Document / Screenshot Upload */}
+                <div>
+                  <label
+                    htmlFor="screenshot-input"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}
+                  >
+                    <Image size={14} />
+                    <span>Document or Screenshot</span>
+                  </label>
+                  {screenshotFile ? (
+                    <div className="ws-stage-row" style={{ padding: '10px 12px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {screenshotFile.name}
+                        </div>
+                        <div className="ws-mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                          {screenshotFile.type || 'image'} · {formatBytes(screenshotFile.size)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-xs btn-secondary"
+                        onClick={() => setScreenshotFile(null)}
+                        aria-label="Remove screenshot file"
+                      >
+                        <X size={13} />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="file-drop-zone">
+                      <input
+                        type="file"
+                        accept=".png,.jpg,.jpeg,.webp"
+                        onChange={handleImageChange}
+                        id="screenshot-input"
+                        className="hidden-file-input"
+                      />
+                      <label htmlFor="screenshot-input" className="file-drop-label">
+                        <UploadCloud size={22} />
+                        <span>Select image or document screenshot</span>
+                        <span className="file-format-hint">PNG, JPG, WEBP (Max 15 MB)</span>
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                  Uploaded files are stored on registration. Speech transcription and entity correlation occur only when AI analysis is started on the case record.
+                </p>
+              </div>
             </div>
-            <p className="card-desc">
-              Upload call recording (.mp3, .wav, .m4a, .ogg) for automatic Whisper ASR transcription & linguistic threat extraction.
-            </p>
 
-            <div className="file-drop-zone">
-              <input
-                type="file"
-                accept=".mp3,.wav,.m4a,.ogg,.flac"
-                onChange={(e) => setAudioFile(e.target.files[0] || null)}
-                id="audio-input"
-                className="hidden-file-input"
-              />
-              <label htmlFor="audio-input" className="file-drop-label">
-                <UploadCloud size={28} />
-                {audioFile ? (
-                  <span className="file-selected-name">{audioFile.name}</span>
-                ) : (
-                  <span>Click to select audio recording file</span>
-                )}
-                <span className="file-format-hint">WAV, MP3, M4A, OGG (Max 25MB)</span>
-              </label>
+            {/* Section C — Submission */}
+            <div className="ws-card">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-block ws-btn-lg"
+                  disabled={loading}
+                >
+                  {loading ? 'Creating Complaint...' : 'Create Complaint'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-block"
+                  onClick={() => navigate('/queue')}
+                  disabled={loading}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
-          </div>
-
-          {/* Screenshot Upload */}
-          <div className="intake-card">
-            <div className="card-header-left">
-              <Image size={18} />
-              <h3>Visual Screenshot Evidence</h3>
-            </div>
-            <p className="card-desc">
-              Upload chat screenshot, fake arrest notice, or payment receipt (.png, .jpg, .webp) for automatic Tesseract OCR text extraction.
-            </p>
-
-            <div className="file-drop-zone">
-              <input
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp"
-                onChange={(e) => setScreenshotFile(e.target.files[0] || null)}
-                id="screenshot-input"
-                className="hidden-file-input"
-              />
-              <label htmlFor="screenshot-input" className="file-drop-label">
-                <UploadCloud size={28} />
-                {screenshotFile ? (
-                  <span className="file-selected-name">{screenshotFile.name}</span>
-                ) : (
-                  <span>Click to select image screenshot file</span>
-                )}
-                <span className="file-format-hint">PNG, JPG, WEBP (Max 15MB)</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Submit Action */}
-          <div className="intake-submit-card">
-            <button
-              type="submit"
-              className="btn btn-primary btn-block btn-lg"
-              disabled={loading}
-            >
-              <UploadCloud size={18} />
-              <span>{loading ? 'Ingesting Evidence & Running OCR...' : 'Register & Normalize Evidence'}</span>
-            </button>
-            <p className="submit-note">
-              Submitted case records are stored in PostgreSQL with normalized schemas and made available immediately for LangGraph intelligence analysis.
-            </p>
           </div>
         </div>
       </form>

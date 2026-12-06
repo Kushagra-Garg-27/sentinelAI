@@ -12,14 +12,14 @@ export function AppLayout() {
   };
 
   return (
-    <div className="app-shell">
-      <Header
-        sidebarCollapsed={sidebarCollapsed}
-        onToggleSidebar={toggleSidebar}
-      />
-      <div className="app-container">
-        <Sidebar collapsed={sidebarCollapsed} />
-        <main className="app-main-content">
+    <div className="app-shell ws-shell">
+      <Sidebar collapsed={sidebarCollapsed} />
+      <div className={`ws-workspace-column ${sidebarCollapsed ? 'ws-sidebar-collapsed' : ''}`}>
+        <Header
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={toggleSidebar}
+        />
+        <main className="app-main-content ws-main-content">
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

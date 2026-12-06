@@ -1,220 +1,221 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import { forceCollide } from 'd3-force-3d';
-import { Share2, ZoomIn, ZoomOut, Maximize2, ShieldAlert } from 'lucide-react';
-import { extractNodeRawValue, getMaskedNodeLabel } from '../../utils/masking';
+import { Share2, ZoomIn, ZoomOut, Maximize2, RotateCcw } from 'lucide-react';
+import { getMaskedNodeLabel } from '../../utils/masking';
 
-const NODE_COLORS = {
-  case: '#2b8aed', // radar blue
-  phone: '#0fa878', // teal-shifted emerald
-  upi: '#d4910a', // advisory gold
-  bank_account: '#7c6bbf', // slate-violet
-  cluster: '#d946ef', // cluster magenta
-  watchlist: '#d93636', // forensic red
+const GRAPH_NODE_COLORS = {
+  case: '#3B82F6',
+  phone: '#38BDF8',
+  upi: '#F59E0B',
+  bank_account: '#F59E0B',
+  entity: '#94A3B8',
+  watchlist: '#EF4444',
 };
 
-export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
+export function EntityGraphPanel({
+  graphData,
+  currentCaseId,
+  onSelectCase,
+  onSelectNode,
+  selectedNodeId = null,
+  height = 460,
+}) {
   const containerRef = useRef(null);
   const fgRef = useRef(null);
-  const [dimensions, setDimensions] = useState({ width: 600, height: 350 });
+  const hasFittedRef = useRef(false);
+  const [dimensions, setDimensions] = useState({ width: 640, height });
   const [hoveredNode, setHoveredNode] = useState(null);
-  const [selectedNode, setSelectedNode] = useState(null);
 
   useEffect(() => {
     const updateDimensions = () => {
       if (containerRef.current) {
-        const { clientWidth, clientHeight } = containerRef.current;
+        const { clientWidth } = containerRef.current;
         setDimensions({
-          width: Math.max(300, clientWidth),
-          height: clientHeight && clientHeight > 100 ? clientHeight : 350,
+          width: Math.max(320, clientWidth),
+          height,
         });
       }
     };
     updateDimensions();
     window.addEventListener('resize', updateDimensions);
     return () => window.removeEventListener('resize', updateDimensions);
-  }, []);
+  }, [height]);
 
-  // Format nodes & links safely
-  const nodes = (graphData?.nodes || []).map((n) => {
-    const isCurrent = n.id === currentCaseId;
-    const isWatchlist = n.on_watchlist || n.watchlist;
-    let color = NODE_COLORS[n.type] || '#94a3b8';
-    if (isWatchlist) color = NODE_COLORS.watchlist;
-    if (isCurrent) color = '#60a5fa';
+  const { nodes, links } = useMemo(() => {
+    const rawNodes = graphData?.nodes || [];
+    const rawEdges = graphData?.links || graphData?.edges || [];
 
-    return {
-      ...n,
-      color,
-      size: n.type === 'case' ? (isCurrent ? 12 : 9) : (isWatchlist ? 10 : 7),
-    };
-  });
+    const mappedNodes = rawNodes.map((n) => {
+      const isCurrent = n.id === currentCaseId || Boolean(n.is_current);
+      const isWatchlist = Boolean(n.on_watchlist || n.watchlist);
+      const entType = (n.entity_type || n.type || 'entity').toLowerCase();
 
-  const links = (graphData?.links || graphData?.edges || []).map((l) => ({
-    source: typeof l.source === 'object' ? l.source.id : l.source,
-    target: typeof l.target === 'object' ? l.target.id : l.target,
-    label: l.label || l.type || 'linked',
-  }));
+      let color = GRAPH_NODE_COLORS.entity;
+      if (n.type === 'case') color = GRAPH_NODE_COLORS.case;
+      else if (isWatchlist) color = GRAPH_NODE_COLORS.watchlist;
+      else if (entType === 'phone') color = GRAPH_NODE_COLORS.phone;
+      else if (entType === 'upi' || entType === 'bank_account') {
+        color = GRAPH_NODE_COLORS.upi;
+      }
 
-  const data = { nodes, links };
+      return {
+        ...n,
+        color,
+        _isCurrent: isCurrent,
+        _isWatchlist: isWatchlist,
+        size: n.type === 'case' ? (isCurrent ? 11 : 9) : isWatchlist ? 9 : 7,
+      };
+    });
 
-  // ── Configure d3 forces for clean spatial layout ──
+    const mappedLinks = rawEdges.map((e) => ({
+      source: typeof e.source === 'object' ? e.source.id : e.source,
+      target: typeof e.target === 'object' ? e.target.id : e.target,
+      relation: e.relation || e.label || e.type || 'shared_identifier',
+    }));
+
+    return { nodes: mappedNodes, links: mappedLinks };
+  }, [graphData, currentCaseId]);
+
+  const data = useMemo(() => ({ nodes, links }), [nodes, links]);
+
   useEffect(() => {
+    hasFittedRef.current = false;
     if (fgRef.current && nodes.length > 0) {
       fgRef.current.d3Force('charge')?.strength(-220);
-      fgRef.current.d3Force('link')?.distance(75);
-      fgRef.current.d3Force('collide', forceCollide((node) => (node.size || 8) + 16));
+      fgRef.current.d3Force('link')?.distance(85);
+      fgRef.current.d3Force('collide', forceCollide((node) => (node.size || 8) + 18));
       fgRef.current.d3ReheatSimulation();
     }
-  }, [nodes.length]);
-
-  // ── Touchpad gesture interaction (smooth pan & pinch-zoom) ──
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      if (!fgRef.current) return;
-
-      if (e.ctrlKey) {
-        const currentZoom = fgRef.current.zoom() || 1;
-        const zoomDelta = -e.deltaY * 0.005;
-        const factor = Math.min(1.2, Math.max(0.8, 1 + zoomDelta));
-        const newZoom = Math.min(10, Math.max(0.1, currentZoom * factor));
-        fgRef.current.zoom(newZoom);
-      } else {
-        const currentZoom = fgRef.current.zoom() || 1;
-        const currentCenter = fgRef.current.centerAt();
-        if (!currentCenter) return;
-
-        const multiplier = e.deltaMode === 1 ? 24 : 1;
-        const dx = (e.deltaX * multiplier) / currentZoom;
-        const dy = (e.deltaY * multiplier) / currentZoom;
-
-        fgRef.current.centerAt(currentCenter.x + dx, currentCenter.y + dy);
-      }
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false, capture: true });
-    return () => {
-      container.removeEventListener('wheel', handleWheel, { capture: true });
-    };
-  }, [nodes.length]);
+  }, [nodes.length, links.length]);
 
   const handleZoomIn = () => {
     if (fgRef.current) {
-      fgRef.current.zoom(fgRef.current.zoom() * 1.3, 400);
+      fgRef.current.zoom((fgRef.current.zoom() || 1) * 1.25, 250);
     }
   };
 
   const handleZoomOut = () => {
     if (fgRef.current) {
-      fgRef.current.zoom(fgRef.current.zoom() * 0.7, 400);
+      fgRef.current.zoom((fgRef.current.zoom() || 1) * 0.8, 250);
     }
   };
 
-  const handleResetZoom = () => {
+  const handleFitView = () => {
     if (fgRef.current) {
-      fgRef.current.zoomToFit(400, 40);
+      fgRef.current.zoomToFit(250, 48);
     }
   };
 
   if (!graphData || nodes.length === 0) {
     return (
-      <div className="entity-graph-empty">
-        <Share2 size={32} />
-        <p>No entity relationships mapped yet for this case.</p>
-        <span className="text-muted">
-          Run intelligence pipeline to extract entities and discover cross-case linkages.
-        </span>
+      <div className="ws-empty-state" style={{ minHeight: 280 }}>
+        <Share2 size={28} />
+        <h3>No entity relationships mapped</h3>
+        <p>Run analysis on complaints containing phone, UPI, or bank identifiers to build entity links.</p>
       </div>
     );
   }
 
   return (
-    <div className="entity-graph-panel" ref={containerRef}>
+    <div className="entity-graph-panel" ref={containerRef} style={{ border: 'none', background: 'transparent' }}>
       {/* Graph Toolbar */}
-      <div className="graph-toolbar">
+      <div
+        className="graph-toolbar"
+        style={{
+          background: 'var(--bg-surface)',
+          borderBottom: '1px solid var(--border-default)',
+          padding: '10px 14px',
+        }}
+      >
         <div className="graph-stats">
-          <Share2 size={15} />
-          <span>
-            <strong>{nodes.length}</strong> Entities / Cases •{' '}
-            <strong>{links.length}</strong> Cross-Links
+          <Share2 size={14} />
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <strong>{nodes.length}</strong> nodes · <strong>{links.length}</strong> edges
           </span>
         </div>
 
-        <div className="graph-legend">
+        <div className="graph-legend" aria-label="Graph Node Color Legend">
           <span className="legend-item">
-            <span className="legend-dot" style={{ background: NODE_COLORS.case }} />
-            Case
+            <span className="legend-dot" style={{ background: GRAPH_NODE_COLORS.case }} />
+            Complaint
           </span>
           <span className="legend-item">
-            <span className="legend-dot" style={{ background: NODE_COLORS.phone }} />
+            <span className="legend-dot" style={{ background: GRAPH_NODE_COLORS.upi }} />
+            Payment / UPI / Bank
+          </span>
+          <span className="legend-item">
+            <span className="legend-dot" style={{ background: GRAPH_NODE_COLORS.phone }} />
             Phone
           </span>
           <span className="legend-item">
-            <span className="legend-dot" style={{ background: NODE_COLORS.upi }} />
-            UPI
+            <span className="legend-dot" style={{ background: GRAPH_NODE_COLORS.entity }} />
+            Other
           </span>
           <span className="legend-item">
-            <span className="legend-dot" style={{ background: NODE_COLORS.bank_account }} />
-            Bank
-          </span>
-          <span className="legend-item">
-            <span className="legend-dot" style={{ background: NODE_COLORS.watchlist }} />
-            Watchlist Target
+            <span className="legend-dot" style={{ background: GRAPH_NODE_COLORS.watchlist }} />
+            Confirmed Watchlist
           </span>
         </div>
 
-        <div className="graph-controls">
-          <button className="graph-btn" onClick={handleZoomIn} title="Zoom In">
+        <div className="graph-controls" style={{ display: 'inline-flex', gap: 6 }}>
+          <button type="button" className="graph-btn" onClick={handleZoomIn} title="Zoom in" aria-label="Zoom in">
             <ZoomIn size={14} />
           </button>
-          <button className="graph-btn" onClick={handleZoomOut} title="Zoom Out">
+          <button type="button" className="graph-btn" onClick={handleZoomOut} title="Zoom out" aria-label="Zoom out">
             <ZoomOut size={14} />
           </button>
-          <button className="graph-btn" onClick={handleResetZoom} title="Fit to View">
+          <button type="button" className="graph-btn" onClick={handleFitView} title="Fit to view" aria-label="Fit to view">
             <Maximize2 size={14} />
           </button>
+          {onSelectNode && selectedNodeId && (
+            <button
+              type="button"
+              className="graph-btn"
+              onClick={() => onSelectNode(null)}
+              title="Clear selection"
+              aria-label="Clear selection"
+            >
+              <RotateCcw size={14} />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Force-directed Canvas */}
-      <div className="graph-canvas-container">
+      {/* Canvas (#0D1728 with subtle CSS grid) */}
+      <div className="ws-graph-canvas-wrap" style={{ border: 'none', borderRadius: 0 }}>
         <ForceGraph2D
           ref={fgRef}
           width={dimensions.width}
           height={dimensions.height}
           graphData={data}
-          backgroundColor="#090d16"
+          backgroundColor="transparent"
           enablePanInteraction={true}
-          enableZoomInteraction={false}
-          cooldownTicks={120}
+          enableZoomInteraction={true}
+          cooldownTicks={90}
           warmupTicks={20}
-          d3VelocityDecay={0.3}
+          d3VelocityDecay={0.35}
+          onEngineStop={() => {
+            if (!hasFittedRef.current && fgRef.current) {
+              hasFittedRef.current = true;
+              fgRef.current.zoomToFit(200, 48);
+            }
+          }}
           nodeLabel={(node) =>
-            `${getMaskedNodeLabel(node)}${
-              node.on_watchlist ? ' ⚠️ [WATCHLIST HIT]' : ''
-            }`
+            `${getMaskedNodeLabel(node)}${node._isWatchlist ? ' [WATCHLIST]' : ''}`
           }
-          nodeColor={(node) => node.color}
-          nodeVal={(node) => node.size}
-          linkColor={() => '#334155'}
+          linkColor={() => '#344761'}
           linkWidth={1.5}
-          linkDirectionalParticles={2}
-          linkDirectionalParticleSpeed={0.005}
-          linkDirectionalParticleColor={() => '#60a5fa'}
+          linkDirectionalParticles={0}
           onNodeClick={(node) => {
-            setSelectedNode(node);
-            if (node.type === 'case' && onSelectCase) {
+            if (onSelectNode) {
+              onSelectNode(node);
+            } else if (node.type === 'case' && onSelectCase) {
               onSelectCase(node.id);
             }
           }}
           onNodeHover={(node) => {
-            setHoveredNode(node);
+            setHoveredNode(node || null);
             if (containerRef.current) {
               const canvas = containerRef.current.querySelector('canvas');
               if (canvas) canvas.style.cursor = node ? 'pointer' : 'grab';
@@ -223,69 +224,35 @@ export function EntityGraphPanel({ graphData, currentCaseId, onSelectCase }) {
           nodeCanvasObject={(node, ctx, globalScale) => {
             const label = getMaskedNodeLabel(node);
             const fontSize = Math.max(10 / globalScale, 3);
-            const radius = node.size || 6;
-            const isHovered = node === hoveredNode || node === selectedNode;
+            const radius = node.size || 7;
+            const isSelected = selectedNodeId === node.id;
+            const isHovered = node === hoveredNode;
 
-            // Hover ring
-            if (isHovered) {
+            if (isSelected || isHovered || node._isCurrent) {
               ctx.beginPath();
-              ctx.arc(node.x, node.y, radius + 4, 0, 2 * Math.PI, false);
-              ctx.strokeStyle = 'rgba(93, 168, 242, 0.9)';
-              ctx.lineWidth = 2 / globalScale;
+              ctx.arc(node.x, node.y, radius + 3.5, 0, 2 * Math.PI, false);
+              ctx.strokeStyle = isSelected ? '#60A5FA' : node._isCurrent ? '#3B82F6' : '#94A3B8';
+              ctx.lineWidth = (isSelected ? 2.5 : 1.5) / globalScale;
               ctx.stroke();
             }
 
-            // Draw circular node
             ctx.beginPath();
             ctx.arc(node.x, node.y, radius, 0, 2 * Math.PI, false);
             ctx.fillStyle = node.color;
             ctx.fill();
 
-            // Highlight ring for watchlist
-            if (node.on_watchlist) {
-              ctx.strokeStyle = '#d93636';
-              ctx.lineWidth = 3 / globalScale;
-              ctx.stroke();
-            }
+            ctx.strokeStyle = '#0D1728';
+            ctx.lineWidth = 1.2 / globalScale;
+            ctx.stroke();
 
-            // Draw text label
-            if (globalScale > 0.8 || isHovered) {
-              ctx.font = `${fontSize}px 'DM Sans', sans-serif`;
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillStyle = isHovered ? '#ffffff' : '#cbd5e1';
-              ctx.fillText(label, node.x, node.y + radius + fontSize);
-            }
+            ctx.font = `${fontSize}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = isSelected || isHovered ? '#F1F5F9' : '#CBD5E1';
+            ctx.fillText(label, node.x, node.y + radius + 3);
           }}
         />
       </div>
-
-      {/* Selected Node Details Drawer */}
-      {selectedNode && (
-        <div className="graph-node-inspect-bar">
-          <div className="inspect-left">
-            <span className="inspect-type-badge">{(selectedNode.entity_type || selectedNode.type)?.toUpperCase()}</span>
-            <span className="inspect-value">{extractNodeRawValue(selectedNode)}</span>
-            {selectedNode.on_watchlist && (
-              <span className="inspect-watchlist-alert">
-                <ShieldAlert size={12} />
-                <span>CONFIRMED FRAUD ENTITY</span>
-              </span>
-            )}
-            {selectedNode.type === 'case' && onSelectCase && (
-              <button
-                className="inspect-case-btn"
-                onClick={() => onSelectCase(selectedNode.id)}
-              >
-                View Case #{String(selectedNode.id).slice(0, 8)}
-              </button>
-            )}
-          </div>
-          <button className="btn-close-inspect" onClick={() => setSelectedNode(null)}>
-            ×
-          </button>
-        </div>
-      )}
     </div>
   );
 }

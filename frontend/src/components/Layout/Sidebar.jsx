@@ -2,49 +2,46 @@ import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Inbox,
-  UploadCloud,
-  ShieldAlert,
+  Files,
+  FilePlus2,
+  Network,
+  ShieldCheck,
+  Settings,
+  Shield,
+  LogOut,
+  User,
   Cpu,
-  Layers,
 } from 'lucide-react';
 import { healthCheckReady } from '../../api/client';
+import { useAuth } from '../../hooks/useAuth';
 
-const NAV_ITEMS = [
+const NAV_GROUPS = [
   {
-    path: '/',
-    label: 'Dashboard',
-    icon: LayoutDashboard,
-    badge: null,
+    title: 'WORKSPACE',
+    items: [
+      { path: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+      { path: '/queue', label: 'Complaints', icon: Files },
+      { path: '/intake', label: 'New Complaint', icon: FilePlus2 },
+    ],
   },
   {
-    path: '/queue',
-    label: 'Incident Queue',
-    icon: Inbox,
-    badge: null,
+    title: 'INTELLIGENCE',
+    items: [
+      { path: '/graph', label: 'Network / Graph', icon: Network },
+      { path: '/watchlist', label: 'Fraud Watchlist', icon: ShieldCheck },
+    ],
   },
   {
-    path: '/intake',
-    label: 'Ingest Evidence',
-    icon: UploadCloud,
-    badge: null,
-  },
-  {
-    path: '/watchlist',
-    label: 'Fraud Watchlist',
-    icon: ShieldAlert,
-    badge: null,
-  },
-  {
-    path: '/architecture',
-    label: 'Platform Architecture',
-    icon: Cpu,
-    badge: 'v0.1',
+    title: 'SYSTEM',
+    items: [
+      { path: '/architecture', label: 'System Architecture', icon: Settings },
+    ],
   },
 ];
 
 export function Sidebar({ collapsed }) {
-  const [llmModel, setLlmModel] = useState('model unavailable');
+  const { user, logout } = useAuth();
+  const [llmStatusText, setLlmStatusText] = useState('checking model status...');
 
   useEffect(() => {
     let mounted = true;
@@ -55,14 +52,18 @@ export function Sidebar({ collapsed }) {
         const model = llmInfo?.model;
         if (mounted) {
           if (llmInfo?.reachable && llmInfo?.model_available === false) {
-            setLlmModel('model not pulled');
+            setLlmStatusText('model not pulled');
+          } else if (llmInfo?.status === 'up' && model) {
+            setLlmStatusText(`${model} online`);
           } else if (model) {
-            setLlmModel(model);
+            setLlmStatusText(`${model} (heuristic fallback)`);
+          } else {
+            setLlmStatusText('model unavailable');
           }
         }
       } catch {
         if (mounted) {
-          setLlmModel('model unavailable');
+          setLlmStatusText('model unavailable');
         }
       }
     };
@@ -73,51 +74,103 @@ export function Sidebar({ collapsed }) {
   }, []);
 
   return (
-    <aside className={`app-sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <div className="sidebar-section-title">
-        {!collapsed && <span>OPERATIONAL INTELLIGENCE</span>}
+    <aside
+      className={`app-sidebar ws-sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}
+      aria-label="Primary Navigation"
+    >
+      {/* Top Brand Header */}
+      <div className="ws-sidebar-brand">
+        <div className="ws-brand-badge" aria-hidden="true">
+          <Shield size={18} strokeWidth={2} />
+        </div>
+        {!collapsed && (
+          <div className="ws-brand-text">
+            <span className="ws-brand-name">SentinelAI</span>
+            <span className="ws-brand-sub">Cybercrime Intelligence</span>
+          </div>
+        )}
       </div>
 
-      <nav className="sidebar-nav">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/'}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? 'active' : ''}`
-              }
-              title={collapsed ? item.label : undefined}
-            >
-              <div className="sidebar-link-icon">
-                <Icon size={20} />
+      {/* Grouped Navigation */}
+      <nav className="sidebar-nav ws-sidebar-nav">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title} className="ws-nav-group">
+            {!collapsed && (
+              <div className="sidebar-section-title ws-nav-group-label">
+                <span>{group.title}</span>
               </div>
-              {!collapsed && (
-                <div className="sidebar-link-content">
-                  <span className="sidebar-link-label">{item.label}</span>
-                  {item.badge && (
-                    <span className="sidebar-badge">{item.badge}</span>
-                  )}
-                </div>
-              )}
-            </NavLink>
-          );
-        })}
+            )}
+            <div className="ws-nav-group-items">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={Boolean(item.end)}
+                    className={({ isActive }) =>
+                      `sidebar-link ws-nav-link ${isActive ? 'active' : ''}`
+                    }
+                    title={collapsed ? item.label : undefined}
+                  >
+                    <span className="sidebar-link-icon ws-nav-icon">
+                      <Icon size={18} strokeWidth={1.85} />
+                    </span>
+                    {!collapsed && (
+                      <span className="sidebar-link-label">{item.label}</span>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      {!collapsed && (
-        <div className="sidebar-footer-card">
-          <div className="footer-card-header">
-            <Layers size={16} />
-            <span>Multi-Agent Core</span>
+      {/* Bottom Engine Note & Analyst Identity */}
+      <div className="ws-sidebar-bottom">
+        {!collapsed && (
+          <div className="sidebar-footer-card ws-engine-note">
+            <div className="footer-card-header">
+              <Cpu size={14} strokeWidth={1.9} />
+              <span>Local Pipeline</span>
+            </div>
+            <p className="footer-card-text">
+              LangGraph workstation · {llmStatusText}
+            </p>
           </div>
-          <p className="footer-card-text">
-            LangGraph state machine with Whisper ASR, {llmModel} (heuristic fallbacks), and Louvain clustering.
-          </p>
-        </div>
-      )}
+        )}
+
+        {user && (
+          <div className="ws-sidebar-user">
+            <div className="ws-user-identity">
+              <div className="ws-user-avatar" aria-hidden="true">
+                <User size={15} strokeWidth={1.9} />
+              </div>
+              {!collapsed && (
+                <div className="ws-user-meta">
+                  <span className="ws-user-name" title={user.email}>
+                    {user.name || user.email}
+                  </span>
+                  <span className="ws-user-role">
+                    {(user.role || 'analyst').toUpperCase()}
+                  </span>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className="ws-sidebar-logout"
+              onClick={logout}
+              title="Sign out of SentinelAI"
+              aria-label="Sign out"
+            >
+              <LogOut size={15} strokeWidth={1.9} />
+              {!collapsed && <span>Sign out</span>}
+            </button>
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

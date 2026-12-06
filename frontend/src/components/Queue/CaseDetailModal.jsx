@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   X,
   Zap,
@@ -14,6 +15,7 @@ import {
   Minimize2,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
 } from 'lucide-react';
 import { getCaseProvenance } from '../../api/client';
 import SignalCard from './SignalCard';
@@ -29,6 +31,7 @@ export function CaseDetailModal({
   analyzingElapsed = 0,
   actionLoading,
 }) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('evidence'); // 'evidence' | 'graph' | 'audit'
   const [isFullscreen, setIsFullscreen] = useState(true);
   const [pendingDecision, setPendingDecision] = useState(null); // 'confirm' | 'reject' | null
@@ -223,6 +226,18 @@ export function CaseDetailModal({
 
           {/* Unified Operational Actions & Controls */}
           <div className="modal-header-actions">
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary"
+              onClick={() => {
+                onClose();
+                navigate(`/cases/${id}`);
+              }}
+              title="Open dedicated full case investigation page"
+            >
+              <ExternalLink size={14} />
+              <span>Full Investigation View</span>
+            </button>
             <button
               className="btn btn-sm btn-pipeline-action"
               onClick={() => onAnalyze(id)}

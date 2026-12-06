@@ -1,314 +1,163 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ForceGraph2D from 'react-force-graph-2d';
-import { forceCollide } from 'd3-force-3d';
 import {
-  ShieldAlert,
-  PlusCircle,
-  Sparkles,
-  Share2,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  Crosshair,
+  Files,
+  AlertTriangle,
+  Clock,
+  Network,
+  RefreshCw,
+  FilePlus2,
+  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
-import {
-  getCommandCenter,
-  seedDemoCases,
-  getCase,
-  getCaseGraph,
-  submitDecision,
-  analyzeCase,
-} from '../../api/client';
-import { extractNodeRawValue, getMaskedNodeLabel } from '../../utils/masking';
-import PriorityCaseCard from './PriorityCaseCard';
-import IntelligenceFeed from './IntelligenceFeed';
-import SinceLastVisit from './SinceLastVisit';
-import EntityHotspots from './EntityHotspots';
-import TriagePipeline from './TriagePipeline';
+import { getCommandCenter, getStats, getCases } from '../../api/client';
 import LoadingSkeleton from '../common/LoadingSkeleton';
-import CaseDetailModal from '../Queue/CaseDetailModal';
 
-// ── Node colors matching the existing EntityGraphPanel palette ──
-const NODE_COLORS = {
-  case: '#2b8aed',
-  phone: '#0fa878',
-  upi: '#d4910a',
-  bank_account: '#7c6bbf',
-  entity: '#94a3b8',
-  watchlist: '#d93636',
-};
+function extractCaseTitle(c) {
+  if (!c) return 'Untitled complaint';
+  const typologySig = Array.isArray(c.signals)
+    ? c.signals.find((s) => s?.type === 'typology')
+    : null;
+  const typoLabel =
+    typologySig?.metadata?.typology_label || typologySig?.metadata?.typology;
+  if (typoLabel && typoLabel !== 'legitimate') {
+    return String(typoLabel).replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+  if (typoLabel === 'legitimate') {
+    return 'Routine / Legitimate Inquiry';
+  }
+  const text = (c.complaint_text || '').trim();
+  if (text) {
+    const firstLine = text.split('\n')[0].trim();
+    return firstLine.length > 64 ? `${firstLine.slice(0, 64)}...` : firstLine;
+  }
+  if (c.audio_file_ref) return 'Audio Evidence Submission';
+  if (c.screenshot_file_ref) return 'Document / Screenshot Evidence';
+  return 'Registered Complaint';
+}
 
-const LAST_VISIT_KEY = 'sentinel_last_visit';
+function formatStatusLabel(c) {
+  if (c.status === 'confirmed') return { text: 'Confirmed Fraud', cls: 'is-confirmed' };
+  if (c.status === 'rejected') return { text: 'Rejected', cls: 'is-rejected' };
+  if (c.status === 'processing') return { text: 'Processing', cls: 'is-processing' };
+  if (c.degraded || c.partial_analysis) return { text: 'Requires Attention', cls: 'is-degraded' };
+  if (c.risk_score !== null && c.risk_score !== undefined) {
+    return { text: 'Pending Review', cls: '' };
+  }
+  return { text: 'Awaiting Analysis', cls: 'is-info' };
+}
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const [data, setData] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [commandCenter, setCommandCenter] = useState(null);
+  const [recentCases, setRecentCases] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
-  const [seeding, setSeeding] = useState(false);
 
-  // Graph refs
-  const graphContainerRef = useRef(null);
-  const fgRef = useRef(null);
-  const [graphDimensions, setGraphDimensions] = useState({ width: 600, height: 420 });
-  const [hoveredNode, setHoveredNode] = useState(null);
-
-  // Case Detail Modal state
-  const [selectedCaseId, setSelectedCaseId] = useState(null);
-  const [selectedCaseData, setSelectedCaseData] = useState(null);
-  const [selectedCaseGraph, setSelectedCaseGraph] = useState(null);
-  const [caseModalLoading, setCaseModalLoading] = useState(false);
-  const [analyzingCaseId, setAnalyzingCaseId] = useState(null);
-  const [caseActionLoading, setCaseActionLoading] = useState(false);
-
-  // Selected entity inspector (for non-case nodes)
-  const [selectedEntity, setSelectedEntity] = useState(null);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (isManualRefresh = false) => {
+    if (isManualRefresh) setRefreshing(true);
+    else setLoading(true);
     setError(null);
     try {
-      const lastVisit = localStorage.getItem(LAST_VISIT_KEY);
-      const resp = await getCommandCenter(lastVisit);
-      setData(resp.data);
-      // Update last visit timestamp
-      localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString());
+      const [statsResp, ccResp, casesResp] = await Promise.all([
+        getStats(),
+        getCommandCenter(),
+        getCases(),
+      ]);
+      setStats(statsResp.data);
+      setCommandCenter(ccResp.data);
+      setRecentCases(casesResp.data?.cases || []);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to load command center data');
+      setError(
+        err.response?.data?.detail ||
+          'Unable to load overview metrics from the backend service. Retry in a moment.'
+      );
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
 
-  // Track graph container dimensions
-  useEffect(() => {
-    const updateDimensions = () => {
-      if (graphContainerRef.current) {
-        const { clientWidth, clientHeight } = graphContainerRef.current;
-        setGraphDimensions({
-          width: Math.max(300, clientWidth),
-          height: Math.max(300, clientHeight || 420),
-        });
+  // Compute connected cases accurately from network links & cluster assignments
+  const connectedCount = useMemo(() => {
+    const connectedIds = new Set();
+    const nodes = commandCenter?.network?.nodes || [];
+    const edges = commandCenter?.network?.edges || [];
+    const caseNodes = new Set(nodes.filter((n) => n.type === 'case').map((n) => n.id));
+    const entityToCases = new Map();
+
+    for (const edge of edges) {
+      const s = typeof edge.source === 'object' ? edge.source.id : edge.source;
+      const t = typeof edge.target === 'object' ? edge.target.id : edge.target;
+      if (caseNodes.has(s) && !caseNodes.has(t)) {
+        if (!entityToCases.has(t)) entityToCases.set(t, new Set());
+        entityToCases.get(t).add(s);
+      } else if (caseNodes.has(t) && !caseNodes.has(s)) {
+        if (!entityToCases.has(s)) entityToCases.set(s, new Set());
+        entityToCases.get(s).add(t);
       }
-    };
-    updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
-  }, [data]);
-
-  const handleSeedDemo = async () => {
-    setSeeding(true);
-    try {
-      await seedDemoCases();
-      await loadData();
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to seed demo data');
-    } finally {
-      setSeeding(false);
     }
-  };
-
-  const handleCaseAction = (caseId, action) => {
-    loadData();
-  };
-
-  const openCaseDetails = useCallback(async (caseId) => {
-    if (!caseId) return;
-    setSelectedCaseId(caseId);
-    setCaseModalLoading(true);
-    try {
-      const [caseResp, graphResp] = await Promise.all([
-        getCase(caseId),
-        getCaseGraph(caseId).catch(() => ({ data: null })),
-      ]);
-      setSelectedCaseData(caseResp.data);
-      setSelectedCaseGraph(graphResp?.data || null);
-    } catch (err) {
-      console.error('Failed to load case details:', err);
-    } finally {
-      setCaseModalLoading(false);
-    }
-  }, []);
-
-  const handleCloseCaseModal = () => {
-    setSelectedCaseId(null);
-    setSelectedCaseData(null);
-    setSelectedCaseGraph(null);
-  };
-
-  const handleCaseAnalyze = async (caseId) => {
-    setAnalyzingCaseId(caseId);
-    try {
-      const resp = await analyzeCase(caseId);
-      setSelectedCaseData(resp.data);
-      const graphResp = await getCaseGraph(caseId).catch(() => ({ data: null }));
-      setSelectedCaseGraph(graphResp?.data || null);
-      loadData();
-    } catch (err) {
-      console.error('Analysis failed:', err);
-    } finally {
-      setAnalyzingCaseId(null);
-    }
-  };
-
-  const handleCaseDecision = async (caseId, action) => {
-    setCaseActionLoading(true);
-    try {
-      const resp = await submitDecision(caseId, action);
-      setSelectedCaseData(resp.data);
-      loadData();
-    } catch (err) {
-      console.error('Decision failed:', err);
-      throw err;
-    } finally {
-      setCaseActionLoading(false);
-    }
-  };
-
-  // ── Graph data processing ──
-  const graphData = React.useMemo(() => {
-    if (!data?.network) return { nodes: [], links: [] };
-
-    const nodes = (data.network.nodes || []).map((n) => {
-      const isWatchlist = n.on_watchlist;
-      const isCluster = n.cluster_id;
-      let color = NODE_COLORS[n.type] || NODE_COLORS[n.entity_type] || NODE_COLORS.entity;
-      if (isWatchlist) color = NODE_COLORS.watchlist;
-
-      const isCase = n.type === 'case';
-      const isCritical = isCase && (n.priority_tier === 'CRITICAL' || n.priority_tier === 'HIGH');
-
-      return {
-        ...n,
-        color,
-        size: isCase ? (isCritical ? 14 : 10) : (isWatchlist ? 10 : 6),
-        _isCase: isCase,
-        _isCritical: isCritical,
-        _isCluster: isCluster,
-      };
-    });
-
-    const links = (data.network.edges || []).map((e) => ({
-      source: typeof e.source === 'object' ? e.source.id : e.source,
-      target: typeof e.target === 'object' ? e.target.id : e.target,
-      relation: e.relation || 'linked',
-    }));
-
-    return { nodes, links };
-  }, [data?.network]);
-
-  const hasGraphData = graphData.nodes.length > 0;
-
-  // ── Configure D3 forces for clean spatial layout ──
-  useEffect(() => {
-    if (fgRef.current && hasGraphData) {
-      fgRef.current.d3Force('charge')?.strength(-260);
-      fgRef.current.d3Force('link')?.distance(85);
-      fgRef.current.d3Force('collide', forceCollide((node) => (node.size || 8) + 18));
-      fgRef.current.d3ReheatSimulation();
-    }
-  }, [hasGraphData, data?.network]);
-
-  // ── Touchpad gesture interaction (smooth pan & pinch-zoom) ──
-  useEffect(() => {
-    const container = graphContainerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e) => {
-      // Prevent browser page from scrolling while interacting with the graph
-      e.preventDefault();
-      e.stopPropagation();
-
-      if (!fgRef.current) return;
-
-      if (e.ctrlKey) {
-        // Touchpad pinch-to-zoom (or Ctrl+wheel)
-        const currentZoom = fgRef.current.zoom() || 1;
-        const zoomDelta = -e.deltaY * 0.005;
-        const factor = Math.min(1.2, Math.max(0.8, 1 + zoomDelta));
-        const newZoom = Math.min(10, Math.max(0.1, currentZoom * factor));
-        fgRef.current.zoom(newZoom);
-      } else {
-        // Touchpad two-finger movement (screen moves with touchpad motion)
-        const currentZoom = fgRef.current.zoom() || 1;
-        const currentCenter = fgRef.current.centerAt();
-        if (!currentCenter) return;
-
-        const multiplier = e.deltaMode === 1 ? 24 : 1;
-        const dx = (e.deltaX * multiplier) / currentZoom;
-        const dy = (e.deltaY * multiplier) / currentZoom;
-
-        fgRef.current.centerAt(currentCenter.x + dx, currentCenter.y + dy);
+    for (const linkedSet of entityToCases.values()) {
+      if (linkedSet.size > 1) {
+        for (const cid of linkedSet) connectedIds.add(cid);
       }
-    };
+    }
+    for (const c of recentCases) {
+      if (c.cluster_id) connectedIds.add(c.id);
+    }
+    return connectedIds.size;
+  }, [commandCenter, recentCases]);
 
-    container.addEventListener('wheel', handleWheel, { passive: false, capture: true });
-    return () => {
-      container.removeEventListener('wheel', handleWheel, { capture: true });
-    };
-  }, [hasGraphData]);
+  const totalComplaints = stats?.total_cases ?? 0;
+  const highRiskCount =
+    (stats?.by_priority?.HIGH ?? 0) + (stats?.by_priority?.CRITICAL ?? 0);
+  const mediumRiskCount = stats?.by_priority?.MEDIUM ?? 0;
+  const lowRiskCount = stats?.by_priority?.LOW ?? 0;
+  const pendingReviewCount = stats?.by_status?.submitted ?? 0;
+  const clusterCount = stats?.cluster_count ?? commandCenter?.summary?.cluster_count ?? 0;
 
-  // ── Handle node clicks (Case or Entity) ──
-  const handleNodeClick = useCallback(
-    (node) => {
-      if (!node) return;
+  const assessedTotal = highRiskCount + mediumRiskCount + lowRiskCount;
+  const highPct = assessedTotal > 0 ? (highRiskCount / assessedTotal) * 100 : 0;
+  const mediumPct = assessedTotal > 0 ? (mediumRiskCount / assessedTotal) * 100 : 0;
+  const lowPct = assessedTotal > 0 ? (lowRiskCount / assessedTotal) * 100 : 0;
 
-      // If clicked node is a case: show its details!
-      if (node._isCase || node.type === 'case') {
-        setSelectedEntity(null);
-        openCaseDetails(node.id);
-        return;
-      }
+  const recentRows = useMemo(() => {
+    return [...recentCases]
+      .sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at))
+      .slice(0, 7);
+  }, [recentCases]);
 
-      // If clicked node is an entity (phone, upi, bank_account, etc.)
-      const connectedLinks = graphData.links.filter(
-        (l) =>
-          (typeof l.source === 'object' ? l.source.id : l.source) === node.id ||
-          (typeof l.target === 'object' ? l.target.id : l.target) === node.id
-      );
+  const attentionCases = useMemo(() => {
+    const fromApi = commandCenter?.priority_cases || [];
+    if (fromApi.length > 0) return fromApi;
+    return recentCases
+      .filter((c) => c.status === 'submitted' || c.status === 'processing')
+      .slice(0, 4)
+      .map((c) => ({
+        id: c.id,
+        risk_score: c.risk_score,
+        priority_tier: c.priority_tier,
+        status: c.status,
+        complaint_preview: c.complaint_text,
+        signal_reasons: [],
+      }));
+  }, [commandCenter, recentCases]);
 
-      const connectedCaseIds = connectedLinks
-        .map((l) => {
-          const sourceId = typeof l.source === 'object' ? l.source.id : l.source;
-          const targetId = typeof l.target === 'object' ? l.target.id : l.target;
-          return sourceId === node.id ? targetId : sourceId;
-        })
-        .filter((id) => {
-          const targetNode = graphData.nodes.find((n) => n.id === id);
-          return targetNode && (targetNode._isCase || targetNode.type === 'case');
-        });
-
-      if (connectedCaseIds.length === 1) {
-        setSelectedEntity(null);
-        openCaseDetails(connectedCaseIds[0]);
-      } else {
-        setSelectedEntity({
-          ...node,
-          connectedCaseIds,
-        });
-      }
-    },
-    [graphData, openCaseDetails]
-  );
-
-  // ── Graph controls ──
-  const handleZoomIn = () => fgRef.current?.zoom(fgRef.current.zoom() * 1.3, 400);
-  const handleZoomOut = () => fgRef.current?.zoom(fgRef.current.zoom() * 0.7, 400);
-  const handleResetZoom = () => fgRef.current?.zoomToFit(400, 40);
-
-  // ── Loading state ──
-  if (loading && !data) {
+  if (loading && !stats) {
     return (
       <div className="page-container">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Sentinel Command Center</h1>
-            <p className="page-subtitle">Loading operational intelligence...</p>
+            <h1 className="page-title">Investigation Overview</h1>
+            <p className="page-subtitle">
+              Complaint monitoring, risk assessment and connected intelligence
+            </p>
           </div>
         </div>
         <LoadingSkeleton rows={4} type="card" />
@@ -316,292 +165,337 @@ export function DashboardPage() {
     );
   }
 
-  const summary = data?.summary || {};
-
   return (
-    <div className="page-container command-center-page">
-      {/* ── Header ── */}
-      <div className="page-header cc-header">
+    <div className="page-container overview-page">
+      {/* Header */}
+      <div className="page-header">
         <div>
-          <h1 className="page-title">
-            <Crosshair size={22} className="cc-title-icon" />
-            Sentinel Command Center
-          </h1>
+          <h1 className="page-title">Investigation Overview</h1>
           <p className="page-subtitle">
-            What needs your attention right now
-            {summary.total_cases > 0 && (
-              <span className="cc-header-stats">
-                &nbsp;· {summary.total_cases} cases · {summary.cluster_count} clusters · {summary.high_critical_count} high-priority alerts
-              </span>
-            )}
+            Complaint monitoring, risk assessment and connected intelligence
           </p>
         </div>
         <div className="header-actions">
           <button
+            type="button"
             className="btn btn-secondary"
-            onClick={handleSeedDemo}
-            disabled={seeding}
+            onClick={() => loadData(true)}
+            disabled={refreshing}
           >
-            <Sparkles size={16} />
-            <span>{seeding ? 'Seeding...' : 'Seed Demo Data'}</span>
+            <RefreshCw size={15} className={refreshing ? 'spin' : ''} />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
           <button
+            type="button"
             className="btn btn-primary"
             onClick={() => navigate('/intake')}
           >
-            <PlusCircle size={16} />
-            <span>Submit Evidence</span>
+            <FilePlus2 size={15} />
+            <span>New Complaint</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="alert alert-danger">
+        <div className="alert alert-danger" role="alert" style={{ marginBottom: 20 }}>
           <span>{error}</span>
+          <button
+            type="button"
+            className="btn btn-xs btn-secondary"
+            onClick={() => loadData(true)}
+          >
+            Retry
+          </button>
         </div>
       )}
 
-      {/* ── Hero Split: Network + Priority Cases ── */}
-      <div className="cc-hero-grid">
-        {/* Left: Syndicate Network */}
-        <div className="cc-network-panel">
-          <div className="cc-panel-header">
-            <div className="cc-panel-title-group">
-              <Share2 size={16} />
-              <h2 className="cc-panel-title">Syndicate Network</h2>
-              {hasGraphData && (
-                <span className="cc-panel-meta">
-                  {graphData.nodes.filter(n => n._isCase).length} cases · {graphData.links.length} links
-                  {data?.network?.cluster_count > 0 && ` · ${data.network.cluster_count} clusters`}
-                </span>
-              )}
-            </div>
-            {hasGraphData && (
-              <div className="cc-graph-controls">
-                <button className="graph-btn" onClick={handleZoomIn} title="Zoom In">
-                  <ZoomIn size={14} />
-                </button>
-                <button className="graph-btn" onClick={handleZoomOut} title="Zoom Out">
-                  <ZoomOut size={14} />
-                </button>
-                <button className="graph-btn" onClick={handleResetZoom} title="Fit to View">
-                  <Maximize2 size={14} />
-                </button>
-              </div>
-            )}
+      {/* Row 1 — Four Primary Summary Cards */}
+      <section className="ws-kpi-grid" aria-label="Workspace Summary Metrics">
+        <div className="ws-kpi-card">
+          <div className="ws-kpi-top">
+            <span>Total Complaints</span>
+            <Files size={16} strokeWidth={1.85} />
+          </div>
+          <div className="ws-kpi-value">{totalComplaints}</div>
+          <p className="ws-kpi-desc">
+            Registered synthetic complaints persisted in PostgreSQL
+          </p>
+        </div>
+
+        <div className="ws-kpi-card">
+          <div className="ws-kpi-top">
+            <span>High-Risk Cases</span>
+            <AlertTriangle size={16} strokeWidth={1.85} style={{ color: 'var(--risk-high)' }} />
+          </div>
+          <div className="ws-kpi-value">{highRiskCount}</div>
+          <p className="ws-kpi-desc">
+            Deterministic priority score 75–100 (HIGH tier)
+          </p>
+        </div>
+
+        <div className="ws-kpi-card">
+          <div className="ws-kpi-top">
+            <span>Pending Review</span>
+            <Clock size={16} strokeWidth={1.85} style={{ color: 'var(--risk-medium)' }} />
+          </div>
+          <div className="ws-kpi-value">{pendingReviewCount}</div>
+          <p className="ws-kpi-desc">
+            Awaiting analyst confirmation or rejection
+          </p>
+        </div>
+
+        <div className="ws-kpi-card">
+          <div className="ws-kpi-top">
+            <span>Connected Cases</span>
+            <Network size={16} strokeWidth={1.85} style={{ color: 'var(--state-info)' }} />
+          </div>
+          <div className="ws-kpi-value">{connectedCount}</div>
+          <p className="ws-kpi-desc">
+            Cases sharing normalized identifiers ({clusterCount} cluster{clusterCount === 1 ? '' : 's'})
+          </p>
+        </div>
+      </section>
+
+      {/* Row 2 — Risk Distribution (40%) + Recent Complaints (60%) */}
+      <section className="ws-overview-row2" aria-label="Risk Distribution and Recent Complaints">
+        <div className="ws-card">
+          <div className="ws-card-header">
+            <h2 className="ws-card-title">Risk Distribution</h2>
+            <span className="ws-case-id">{assessedTotal} assessed</span>
           </div>
 
-          <div className="cc-graph-canvas" ref={graphContainerRef}>
-            {hasGraphData ? (
+          <div className="ws-stacked-bar" aria-label="Risk tier proportion bar">
+            {assessedTotal > 0 ? (
               <>
-                <ForceGraph2D
-                  ref={fgRef}
-                  width={graphDimensions.width}
-                  height={graphDimensions.height}
-                  graphData={graphData}
-                  backgroundColor="transparent"
-                  enablePanInteraction={true}
-                  enableZoomInteraction={false}
-                  nodeLabel={(node) =>
-                    `${getMaskedNodeLabel(node)}${
-                      node.on_watchlist ? ' ⚠️ WATCHLIST' : ''
-                    }`
-                  }
-                  nodeColor={(node) => node.color}
-                  nodeVal={(node) => node.size}
-                  linkColor={() => 'rgba(100, 116, 139, 0.4)'}
-                  linkWidth={1.5}
-                  linkDirectionalParticles={2}
-                  linkDirectionalParticleSpeed={0.004}
-                  linkDirectionalParticleColor={() => 'rgba(93, 168, 242, 0.6)'}
-                  onNodeHover={(node) => {
-                    setHoveredNode(node);
-                    if (graphContainerRef.current) {
-                      const canvas = graphContainerRef.current.querySelector('canvas');
-                      if (canvas) canvas.style.cursor = node ? 'pointer' : 'grab';
-                    }
-                  }}
-                  onNodeClick={handleNodeClick}
-                  cooldownTicks={120}
-                  warmupTicks={25}
-                  d3VelocityDecay={0.3}
-                  nodeCanvasObject={(node, ctx, globalScale) => {
-                    const radius = node.size || 6;
-                    const isHovered = node === hoveredNode;
+                {lowPct > 0 && (
+                  <div
+                    className="ws-bar-fill is-low"
+                    style={{ width: `${lowPct}%` }}
+                    title={`LOW: ${lowRiskCount}`}
+                  />
+                )}
+                {mediumPct > 0 && (
+                  <div
+                    className="ws-bar-fill is-medium"
+                    style={{ width: `${mediumPct}%` }}
+                    title={`MEDIUM: ${mediumRiskCount}`}
+                  />
+                )}
+                {highPct > 0 && (
+                  <div
+                    className="ws-bar-fill is-high"
+                    style={{ width: `${highPct}%` }}
+                    title={`HIGH: ${highRiskCount}`}
+                  />
+                )}
+              </>
+            ) : null}
+          </div>
 
-                    // Hover ring indicator
-                    if (isHovered) {
-                      ctx.beginPath();
-                      ctx.arc(node.x, node.y, radius + 5, 0, 2 * Math.PI);
-                      ctx.strokeStyle = 'rgba(93, 168, 242, 0.9)';
-                      ctx.lineWidth = 2.5 / globalScale;
-                      ctx.stroke();
-                    }
+          <div className="ws-risk-dist-list">
+            <div className="ws-risk-dist-row">
+              <div className="ws-risk-dist-meta">
+                <span className="badge-tier tier-high">HIGH (75–100)</span>
+                <span className="ws-risk-dist-count">{highRiskCount}</span>
+              </div>
+              <div className="ws-bar-track">
+                <div className="ws-bar-fill is-high" style={{ width: `${highPct}%` }} />
+              </div>
+            </div>
 
-                    // Glow for critical cases
-                    if (node._isCritical) {
-                      ctx.beginPath();
-                      ctx.arc(node.x, node.y, radius + 4, 0, 2 * Math.PI);
-                      ctx.fillStyle = 'rgba(217, 54, 54, 0.2)';
-                      ctx.fill();
-                    }
+            <div className="ws-risk-dist-row">
+              <div className="ws-risk-dist-meta">
+                <span className="badge-tier tier-medium">MEDIUM (45–74)</span>
+                <span className="ws-risk-dist-count">{mediumRiskCount}</span>
+              </div>
+              <div className="ws-bar-track">
+                <div className="ws-bar-fill is-medium" style={{ width: `${mediumPct}%` }} />
+              </div>
+            </div>
 
-                    // Cluster highlight ring
-                    if (node._isCluster && node._isCase) {
-                      ctx.beginPath();
-                      ctx.arc(node.x, node.y, radius + 2, 0, 2 * Math.PI);
-                      ctx.strokeStyle = 'rgba(217, 54, 54, 0.5)';
-                      ctx.lineWidth = 2 / globalScale;
-                      ctx.stroke();
-                    }
+            <div className="ws-risk-dist-row">
+              <div className="ws-risk-dist-meta">
+                <span className="badge-tier tier-low">LOW (0–44)</span>
+                <span className="ws-risk-dist-count">{lowRiskCount}</span>
+              </div>
+              <div className="ws-bar-track">
+                <div className="ws-bar-fill is-low" style={{ width: `${lowPct}%` }} />
+              </div>
+            </div>
+          </div>
 
-                    // Node circle
-                    ctx.beginPath();
-                    ctx.arc(node.x, node.y, radius, 0, 2 * Math.PI);
-                    ctx.fillStyle = node.color;
-                    ctx.fill();
+          {totalComplaints > assessedTotal && (
+            <p className="ws-kpi-desc" style={{ marginTop: 16 }}>
+              {totalComplaints - assessedTotal} complaint(s) have not completed risk assessment yet.
+            </p>
+          )}
+        </div>
 
-                    // Watchlist ring
-                    if (node.on_watchlist) {
-                      ctx.strokeStyle = NODE_COLORS.watchlist;
-                      ctx.lineWidth = 3 / globalScale;
-                      ctx.stroke();
-                    }
+        <div className="ws-card">
+          <div className="ws-card-header">
+            <h2 className="ws-card-title">Recent Complaints</h2>
+            <button
+              type="button"
+              className="btn btn-xs btn-secondary"
+              onClick={() => navigate('/queue')}
+            >
+              <span>View all</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
 
-                    // Label
-                    if (globalScale > 0.7 || isHovered) {
-                      const label = getMaskedNodeLabel(node);
-                      const fontSize = Math.max(10 / globalScale, 3);
-                      ctx.font = `${fontSize}px 'DM Sans', sans-serif`;
-                      ctx.textAlign = 'center';
-                      ctx.textBaseline = 'middle';
-                      ctx.fillStyle = isHovered ? '#ffffff' : '#cbd5e1';
-                      ctx.fillText(label, node.x, node.y + radius + fontSize + 2);
-                    }
-                  }}
-                />
-
-                {/* Selected Entity Inspector Bar */}
-                {selectedEntity && (
-                  <div className="graph-node-inspect-bar">
-                    <div className="inspect-left">
-                      <span className="inspect-type-badge">
-                        {(selectedEntity.entity_type || selectedEntity.type)?.toUpperCase()}
-                      </span>
-                      <span className="inspect-value">
-                        {extractNodeRawValue(selectedEntity)}
-                      </span>
-                      {selectedEntity.on_watchlist && (
-                        <span className="inspect-watchlist-alert">
-                          <ShieldAlert size={12} />
-                          <span>CONFIRMED FRAUD ENTITY</span>
-                        </span>
-                      )}
-                      {selectedEntity.connectedCaseIds?.length > 0 && (
-                        <div className="inspect-linked-cases">
-                          <span>Linked Cases:</span>
-                          {selectedEntity.connectedCaseIds.map((cid) => (
-                            <button
-                              key={cid}
-                              className="inspect-case-btn"
-                              onClick={() => openCaseDetails(cid)}
+          {recentRows.length > 0 ? (
+            <div className="ws-table-wrap">
+              <table className="ws-table">
+                <thead>
+                  <tr>
+                    <th>Case ID</th>
+                    <th>Complaint / Category</th>
+                    <th>Risk Level</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentRows.map((c) => {
+                    const statusMeta = formatStatusLabel(c);
+                    return (
+                      <tr
+                        key={c.id}
+                        className="ws-clickable-row"
+                        onClick={() => navigate(`/cases/${c.id}`)}
+                      >
+                        <td>
+                          <button
+                            type="button"
+                            className="ws-id-link"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/cases/${c.id}`);
+                            }}
+                          >
+                            #{c.id.slice(0, 8)}
+                          </button>
+                        </td>
+                        <td>
+                          <div className="ws-cell-clamp">{extractCaseTitle(c)}</div>
+                        </td>
+                        <td>
+                          {c.priority_tier ? (
+                            <span
+                              className={`badge-tier tier-${c.priority_tier.toLowerCase()}`}
                             >
-                              #{cid.slice(0, 8)}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <button className="btn-close-inspect" onClick={() => setSelectedEntity(null)}>
-                      ×
+                              {c.priority_tier}
+                            </span>
+                          ) : (
+                            <span className="badge-tier tier-pending">UNASSESSED</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`ws-status-pill ${statusMeta.cls}`}>
+                            {statusMeta.text}
+                          </span>
+                        </td>
+                        <td className="ws-mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                          {new Date(c.submitted_at).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="ws-empty-state">
+              <Files size={28} />
+              <h3>No complaints registered</h3>
+              <p>Create a complaint to begin an investigation.</p>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => navigate('/intake')}
+              >
+                New Complaint
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Row 3 — Needs Attention */}
+      <section className="ws-card" aria-label="Cases Needing Analyst Attention">
+        <div className="ws-card-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <h2 className="ws-card-title">Needs Attention</h2>
+            <span className="ws-kpi-desc" style={{ margin: 0 }}>
+              Submitted cases requiring human review
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-xs btn-secondary"
+            onClick={() => navigate('/graph')}
+          >
+            <Network size={13} />
+            <span>Open Network Graph</span>
+          </button>
+        </div>
+
+        {attentionCases.length > 0 ? (
+          <div className="ws-attention-grid">
+            {attentionCases.map((item) => {
+              const tier = (item.priority_tier || 'PENDING').toUpperCase();
+              const tierCls =
+                tier === 'HIGH' || tier === 'CRITICAL'
+                  ? 'tier-high'
+                  : tier === 'MEDIUM'
+                  ? 'tier-medium'
+                  : tier === 'LOW'
+                  ? 'tier-low'
+                  : 'tier-pending';
+              const topReason =
+                item.signal_reasons?.[0]?.label ||
+                (item.status === 'processing'
+                  ? 'Local intelligence pipeline processing'
+                  : 'Awaiting analyst confirmation');
+
+              return (
+                <div key={item.id} className="ws-attention-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span className="ws-case-id">Case #{item.id.slice(0, 8)}</span>
+                    <span className={`badge-tier ${tierCls}`}>
+                      {tier} {item.risk_score !== null && item.risk_score !== undefined ? `(${item.risk_score})` : ''}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
+                    {(item.complaint_preview || 'Registered cybercrime complaint').slice(0, 95)}
+                    {(item.complaint_preview || '').length > 95 ? '...' : ''}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    {topReason}
+                  </div>
+                  <div style={{ marginTop: 'auto', paddingTop: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary btn-block"
+                      onClick={() => navigate(`/cases/${item.id}`)}
+                    >
+                      <span>Open Case</span>
+                      <ArrowRight size={14} />
                     </button>
                   </div>
-                )}
-
-                {/* Graph Legend */}
-                <div className="cc-graph-legend">
-                  {Object.entries({ case: 'Case', phone: 'Phone', upi: 'UPI', bank_account: 'Bank', watchlist: 'Watchlist' }).map(([key, label]) => (
-                    <span key={key} className="legend-item">
-                      <span className="legend-dot" style={{ background: NODE_COLORS[key] }} />
-                      {label}
-                    </span>
-                  ))}
                 </div>
-              </>
-            ) : (
-              <div className="cc-graph-empty">
-                <Share2 size={36} />
-                <p>No entity relationships mapped yet.</p>
-                <span className="text-muted">
-                  Seed demo data or submit evidence to build the syndicate network.
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right: Priority Investigation */}
-        <div className="cc-priority-panel">
-          <div className="cc-panel-header">
-            <div className="cc-panel-title-group">
-              <ShieldAlert size={16} />
-              <h2 className="cc-panel-title">Priority Investigation</h2>
-            </div>
-          </div>
-
-          <div className="cc-priority-list">
-            {data?.priority_cases?.length > 0 ? (
-              data.priority_cases.map((pc) => (
-                <PriorityCaseCard
-                  key={pc.id}
-                  caseData={pc}
-                  onAction={handleCaseAction}
-                  onInspect={(id) => openCaseDetails(id)}
-                />
-              ))
-            ) : (
-              <div className="cc-priority-empty">
-                <ShieldAlert size={28} />
-                <p>No submitted cases awaiting review.</p>
-                <span className="text-muted">All cases have been triaged.</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Intelligence Feed ── */}
-      <IntelligenceFeed feedItems={data?.activity_feed} />
-
-      {/* ── Since Your Last Visit ── */}
-      <SinceLastVisit data={data?.since_last_visit} />
-
-      {/* ── Bottom Insights Row ── */}
-      <div className="cc-bottom-grid">
-        <EntityHotspots hotspots={data?.entity_hotspots} />
-        <TriagePipeline pipeline={data?.triage_pipeline} />
-      </div>
-
-      {/* ── Case Intelligence File Detail Modal ── */}
-      {selectedCaseId && (
-        caseModalLoading && !selectedCaseData ? (
-          <div className="modal-backdrop" onClick={handleCloseCaseModal}>
-            <div className="modal-dialog-sm" onClick={(e) => e.stopPropagation()}>
-              <LoadingSkeleton rows={3} type="card" />
-            </div>
+              );
+            })}
           </div>
         ) : (
-          <CaseDetailModal
-            caseData={selectedCaseData}
-            graphData={selectedCaseGraph}
-            onClose={handleCloseCaseModal}
-            onAnalyze={handleCaseAnalyze}
-            onDecision={handleCaseDecision}
-            analyzing={analyzingCaseId === selectedCaseId}
-            actionLoading={caseActionLoading}
-          />
-        )
-      )}
+          <div className="ws-empty-state">
+            <ShieldCheck size={28} />
+            <h3>No cases awaiting attention</h3>
+            <p>All currently assessed complaints have been reviewed by an analyst.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,7 +1,5 @@
 /**
- * SentinelAI — Analyst Dashboard Application
- *
- * Modern modular shell with React Router, Auth Context, and specialist views.
+ * SentinelAI — Analyst Investigation Workstation
  */
 
 import React from 'react';
@@ -12,9 +10,12 @@ import LoginPage from './components/Auth/LoginPage';
 import DashboardPage from './components/Dashboard/DashboardPage';
 import QueuePage from './components/Queue/QueuePage';
 import IntakePage from './components/Intake/IntakePage';
+import CaseDetailPage from './components/Queue/CaseDetailPage';
+import NetworkGraphPage from './components/Graph/NetworkGraphPage';
 import WatchlistPage from './components/Watchlist/WatchlistPage';
 import ArchitecturePage from './components/Architecture/ArchitecturePage';
 import './App.css';
+import './styles/workstation.css';
 
 function AuthenticatedApp() {
   const { user, loading } = useAuthContext();
@@ -23,7 +24,7 @@ function AuthenticatedApp() {
     return (
       <div className="app-loading-screen">
         <div className="spinner-large" />
-        <p>Initializing SentinelAI Operational Workspace...</p>
+        <p>Initializing SentinelAI Investigation Workspace...</p>
       </div>
     );
   }
@@ -37,7 +38,9 @@ function AuthenticatedApp() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/queue" element={<QueuePage />} />
+        <Route path="/cases/:caseId" element={<CaseDetailPage />} />
         <Route path="/intake" element={<IntakePage />} />
+        <Route path="/graph" element={<NetworkGraphPage />} />
         <Route path="/watchlist" element={<WatchlistPage />} />
         <Route path="/architecture" element={<ArchitecturePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

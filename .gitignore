@@ -64,6 +64,8 @@ frontend/build/
 # IDE & Editor Configs
 .vscode/
 .idea/
+.agents/
+PROJECT_STATUS.prev.md
 *.swp
 *.swo
 *~

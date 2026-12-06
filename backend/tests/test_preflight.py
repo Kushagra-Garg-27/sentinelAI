@@ -55,6 +55,7 @@ async def test_preflight_default_vs_require_llm_and_seed_demo(tmp_path: Path, mo
         await session.commit()
 
     settings = Settings(
+        _env_file=None,
         environment="dev",
         database_url="sqlite+aiosqlite:///:memory:",
         secret_key=secret_sentinel,
@@ -125,10 +126,15 @@ async def test_preflight_failures_for_stale_alembic_and_missing_analyst(tmp_path
     """Verify FAIL states when Alembic is behind head, analysts table is empty, and secrets stay redacted."""
     engine, factory = await _make_isolated_engine_and_factory()
     monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.delenv("SEED_ANALYST_EMAIL", raising=False)
+    monkeypatch.delenv("SEED_ANALYST_PASSWORD", raising=False)
     settings = Settings(
+        _env_file=None,
         environment="dev",
         database_url="postgresql+asyncpg://user:my_db_pw@127.0.0.1:59999/sentinelai",
         secret_key=None,
+        seed_analyst_email=None,
+        seed_analyst_password=None,
         upload_dir=str(tmp_path / "uploads"),
         llm_enabled=True,
     )

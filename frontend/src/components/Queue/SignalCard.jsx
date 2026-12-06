@@ -20,43 +20,46 @@ export function SignalCard({ signal }) {
           title: 'Authority Impersonation',
           icon: ShieldAlert,
           color: 'danger',
-          category: 'Voice / Linguistic',
+          category: 'Voice / Linguistic Indicator',
         };
       case 'urgency_fear':
         return {
           title: 'Urgency & Coercive Pressure',
           icon: AlertOctagon,
           color: 'warning',
-          category: 'Voice / Linguistic',
+          category: 'Voice / Linguistic Indicator',
         };
-      case 'typology':
+      case 'typology': {
+        const typo = metadata.typology_label || metadata.typology || 'unknown';
         return {
-          title: `Typology: ${(metadata.typology || 'Scam Pattern').replace(/_/g, ' ').toUpperCase()}`,
+          title: `Fraud Typology: ${String(typo).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}`,
           icon: Tag,
           color: 'indigo',
           category: 'Fraud Intelligence',
         };
+      }
       case 'watchlist_match':
         return {
-          title: 'Watchlist Target Hit',
+          title: 'Watchlist Target Match',
           icon: ShieldAlert,
           color: 'critical',
-          category: 'Registry Match',
+          category: 'Confirmed Registry Match',
         };
+      case 'entity_link':
       case 'cross_case_link':
       case 'graph_link':
         return {
-          title: 'Syndicate Entity Link',
+          title: 'Connected Case Entity Link',
           icon: Share2,
           color: 'purple',
           category: 'Graph Intelligence',
         };
       default:
         return {
-          title: (type || 'Intelligence Signal').replace(/_/g, ' ').toUpperCase(),
+          title: (type || 'Intelligence Signal').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
           icon: FileSearch,
           color: 'default',
-          category: 'Triage Indicator',
+          category: 'Signal Indicator',
         };
     }
   };
@@ -80,6 +83,7 @@ export function SignalCard({ signal }) {
           <ConfidenceBar
             value={confidence}
             showLabel={true}
+            label="Signal confidence"
             colorScheme={config.color === 'danger' || config.color === 'critical' ? 'risk' : 'default'}
           />
         </div>
@@ -87,7 +91,7 @@ export function SignalCard({ signal }) {
 
       {excerpt && (
         <div className="signal-excerpt">
-          <span className="excerpt-quote">“</span>
+          <span className="excerpt-quote" aria-hidden="true">&ldquo;</span>
           <p>{excerpt}</p>
         </div>
       )}

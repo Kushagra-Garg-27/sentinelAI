@@ -154,9 +154,9 @@ export function DashboardPage() {
       <div className="page-container">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Investigation Overview</h1>
+            <h1 className="page-title">Intelligence Overview</h1>
             <p className="page-subtitle">
-              Complaint monitoring, risk assessment and connected intelligence
+              Monitor case activity, risk exposure and connected investigations.
             </p>
           </div>
         </div>
@@ -170,20 +170,21 @@ export function DashboardPage() {
       {/* Header */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">Investigation Overview</h1>
+          <h1 className="page-title">Intelligence Overview</h1>
           <p className="page-subtitle">
-            Complaint monitoring, risk assessment and connected intelligence
+            Monitor case activity, risk exposure and connected investigations.
           </p>
         </div>
         <div className="header-actions">
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-secondary ws-btn-icon"
             onClick={() => loadData(true)}
             disabled={refreshing}
+            title="Refresh overview"
+            aria-label="Refresh overview"
           >
             <RefreshCw size={15} className={refreshing ? 'spin' : ''} />
-            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
           <button
             type="button"
@@ -209,12 +210,12 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Row 1 — Four Primary Summary Cards */}
+      {/* Row 1 — Four Asymmetrically Weighted Summary Panels */}
       <section className="ws-kpi-grid" aria-label="Workspace Summary Metrics">
-        <div className="ws-kpi-card">
+        <div className="ws-kpi-card is-hero">
           <div className="ws-kpi-top">
             <span>Total Complaints</span>
-            <Files size={16} strokeWidth={1.85} />
+            <Files size={15} strokeWidth={1.75} />
           </div>
           <div className="ws-kpi-value">{totalComplaints}</div>
           <p className="ws-kpi-desc">
@@ -225,18 +226,18 @@ export function DashboardPage() {
         <div className="ws-kpi-card">
           <div className="ws-kpi-top">
             <span>High-Risk Cases</span>
-            <AlertTriangle size={16} strokeWidth={1.85} style={{ color: 'var(--risk-high)' }} />
+            <AlertTriangle size={15} strokeWidth={1.75} style={{ color: 'var(--risk-high)' }} />
           </div>
           <div className="ws-kpi-value">{highRiskCount}</div>
           <p className="ws-kpi-desc">
-            Deterministic priority score 75–100 (HIGH tier)
+            Deterministic score 75–100 (HIGH tier)
           </p>
         </div>
 
         <div className="ws-kpi-card">
           <div className="ws-kpi-top">
             <span>Pending Review</span>
-            <Clock size={16} strokeWidth={1.85} style={{ color: 'var(--risk-medium)' }} />
+            <Clock size={15} strokeWidth={1.75} style={{ color: 'var(--risk-medium)' }} />
           </div>
           <div className="ws-kpi-value">{pendingReviewCount}</div>
           <p className="ws-kpi-desc">
@@ -247,11 +248,11 @@ export function DashboardPage() {
         <div className="ws-kpi-card">
           <div className="ws-kpi-top">
             <span>Connected Cases</span>
-            <Network size={16} strokeWidth={1.85} style={{ color: 'var(--state-info)' }} />
+            <Network size={15} strokeWidth={1.75} style={{ color: 'var(--state-info)' }} />
           </div>
           <div className="ws-kpi-value">{connectedCount}</div>
           <p className="ws-kpi-desc">
-            Cases sharing normalized identifiers ({clusterCount} cluster{clusterCount === 1 ? '' : 's'})
+            Sharing normalized identifiers ({clusterCount} cluster{clusterCount === 1 ? '' : 's'})
           </p>
         </div>
       </section>
@@ -261,17 +262,17 @@ export function DashboardPage() {
         <div className="ws-card">
           <div className="ws-card-header">
             <h2 className="ws-card-title">Risk Distribution</h2>
-            <span className="ws-case-id">{assessedTotal} assessed</span>
+            <span className="ws-case-id" style={{ color: 'var(--text-muted)' }}>{assessedTotal} assessed</span>
           </div>
 
           <div className="ws-stacked-bar" aria-label="Risk tier proportion bar">
             {assessedTotal > 0 ? (
               <>
-                {lowPct > 0 && (
+                {highPct > 0 && (
                   <div
-                    className="ws-bar-fill is-low"
-                    style={{ width: `${lowPct}%` }}
-                    title={`LOW: ${lowRiskCount}`}
+                    className="ws-bar-fill is-high"
+                    style={{ width: `${highPct}%` }}
+                    title={`HIGH: ${highRiskCount}`}
                   />
                 )}
                 {mediumPct > 0 && (
@@ -281,11 +282,11 @@ export function DashboardPage() {
                     title={`MEDIUM: ${mediumRiskCount}`}
                   />
                 )}
-                {highPct > 0 && (
+                {lowPct > 0 && (
                   <div
-                    className="ws-bar-fill is-high"
-                    style={{ width: `${highPct}%` }}
-                    title={`HIGH: ${highRiskCount}`}
+                    className="ws-bar-fill is-low"
+                    style={{ width: `${lowPct}%` }}
+                    title={`LOW: ${lowRiskCount}`}
                   />
                 )}
               </>
@@ -295,32 +296,26 @@ export function DashboardPage() {
           <div className="ws-risk-dist-list">
             <div className="ws-risk-dist-row">
               <div className="ws-risk-dist-meta">
-                <span className="badge-tier tier-high">HIGH (75–100)</span>
-                <span className="ws-risk-dist-count">{highRiskCount}</span>
+                <span className="ws-risk-dot is-high" aria-hidden="true" />
+                <span>High risk (75–100)</span>
               </div>
-              <div className="ws-bar-track">
-                <div className="ws-bar-fill is-high" style={{ width: `${highPct}%` }} />
-              </div>
+              <span className="ws-risk-dist-count">{highRiskCount}</span>
             </div>
 
             <div className="ws-risk-dist-row">
               <div className="ws-risk-dist-meta">
-                <span className="badge-tier tier-medium">MEDIUM (45–74)</span>
-                <span className="ws-risk-dist-count">{mediumRiskCount}</span>
+                <span className="ws-risk-dot is-medium" aria-hidden="true" />
+                <span>Medium risk (45–74)</span>
               </div>
-              <div className="ws-bar-track">
-                <div className="ws-bar-fill is-medium" style={{ width: `${mediumPct}%` }} />
-              </div>
+              <span className="ws-risk-dist-count">{mediumRiskCount}</span>
             </div>
 
             <div className="ws-risk-dist-row">
               <div className="ws-risk-dist-meta">
-                <span className="badge-tier tier-low">LOW (0–44)</span>
-                <span className="ws-risk-dist-count">{lowRiskCount}</span>
+                <span className="ws-risk-dot is-low" aria-hidden="true" />
+                <span>Low risk (0–44)</span>
               </div>
-              <div className="ws-bar-track">
-                <div className="ws-bar-fill is-low" style={{ width: `${lowPct}%` }} />
-              </div>
+              <span className="ws-risk-dist-count">{lowRiskCount}</span>
             </div>
           </div>
 
@@ -422,13 +417,13 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Row 3 — Needs Attention */}
-      <section className="ws-card" aria-label="Cases Needing Analyst Attention">
+      {/* Row 3 — Requires Attention */}
+      <section className="ws-card" aria-label="Cases Requiring Analyst Attention">
         <div className="ws-card-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h2 className="ws-card-title">Needs Attention</h2>
-            <span className="ws-kpi-desc" style={{ margin: 0 }}>
-              Submitted cases requiring human review
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <h2 className="ws-section-heading">Requires Attention</h2>
+            <span className="ws-kpi-desc">
+              Submitted or processing complaints awaiting human review
             </span>
           </div>
           <button
@@ -437,12 +432,12 @@ export function DashboardPage() {
             onClick={() => navigate('/graph')}
           >
             <Network size={13} />
-            <span>Open Network Graph</span>
+            <span>Network Graph</span>
           </button>
         </div>
 
         {attentionCases.length > 0 ? (
-          <div className="ws-attention-grid">
+          <div className="ws-attention-list">
             {attentionCases.map((item) => {
               const tier = (item.priority_tier || 'PENDING').toUpperCase();
               const tierCls =
@@ -456,32 +451,33 @@ export function DashboardPage() {
               const topReason =
                 item.signal_reasons?.[0]?.label ||
                 (item.status === 'processing'
-                  ? 'Local intelligence pipeline processing'
-                  : 'Awaiting analyst confirmation');
+                  ? 'Processing'
+                  : 'Pending Review');
 
               return (
-                <div key={item.id} className="ws-attention-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span className="ws-case-id">Case #{item.id.slice(0, 8)}</span>
+                <div key={item.id} className="ws-attention-row">
+                  <div className="ws-attention-main">
+                    <span className="ws-case-id">#{item.id.slice(0, 8)}</span>
+                    <div className="ws-attention-text">
+                      <div className="ws-attention-title">
+                        {(item.complaint_preview || 'Registered cybercrime complaint').slice(0, 95)}
+                        {(item.complaint_preview || '').length > 95 ? '...' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="ws-attention-meta">
                     <span className={`badge-tier ${tierCls}`}>
-                      {tier} {item.risk_score !== null && item.risk_score !== undefined ? `(${item.risk_score})` : ''}
+                      {tier}
+                      {item.risk_score !== null && item.risk_score !== undefined ? ` (${item.risk_score})` : ''}
                     </span>
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                    {(item.complaint_preview || 'Registered cybercrime complaint').slice(0, 95)}
-                    {(item.complaint_preview || '').length > 95 ? '...' : ''}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {topReason}
-                  </div>
-                  <div style={{ marginTop: 'auto', paddingTop: 6 }}>
+                    <span className="ws-status-pill">{topReason}</span>
                     <button
                       type="button"
-                      className="btn btn-sm btn-secondary btn-block"
+                      className="btn btn-xs btn-secondary"
                       onClick={() => navigate(`/cases/${item.id}`)}
                     >
                       <span>Open Case</span>
-                      <ArrowRight size={14} />
+                      <ArrowRight size={12} />
                     </button>
                   </div>
                 </div>

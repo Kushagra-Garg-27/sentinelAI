@@ -1,5 +1,6 @@
 /* ── SentinelAI — Base Styles ─────────────────────────── */
 
+@import './styles/fonts.css';
 @import './styles/tokens.css';
 
 :root {
@@ -10,11 +11,14 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg-app);
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  font-weight: 450;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {

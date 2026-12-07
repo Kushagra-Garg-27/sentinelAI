@@ -5,12 +5,12 @@ import { Share2, ZoomIn, ZoomOut, Maximize2, RotateCcw } from 'lucide-react';
 import { getMaskedNodeLabel } from '../../utils/masking';
 
 const GRAPH_NODE_COLORS = {
-  case: '#3B82F6',
-  phone: '#38BDF8',
-  upi: '#F59E0B',
-  bank_account: '#F59E0B',
-  entity: '#94A3B8',
-  watchlist: '#EF4444',
+  case: '#F0EFEA',
+  phone: '#8FC9ED',
+  upi: '#F6C56B',
+  bank_account: '#F6C56B',
+  entity: '#A2A19D',
+  watchlist: '#FF7272',
 };
 
 export function EntityGraphPanel({
@@ -103,7 +103,7 @@ export function EntityGraphPanel({
 
   const handleFitView = () => {
     if (fgRef.current) {
-      fgRef.current.zoomToFit(250, 48);
+      fgRef.current.zoomToFit(250, 68);
     }
   };
 
@@ -182,7 +182,7 @@ export function EntityGraphPanel({
         </div>
       </div>
 
-      {/* Canvas (#0D1728 with subtle CSS grid) */}
+      {/* Canvas (#101013 charcoal ground) */}
       <div className="ws-graph-canvas-wrap" style={{ border: 'none', borderRadius: 0 }}>
         <ForceGraph2D
           ref={fgRef}
@@ -198,14 +198,26 @@ export function EntityGraphPanel({
           onEngineStop={() => {
             if (!hasFittedRef.current && fgRef.current) {
               hasFittedRef.current = true;
-              fgRef.current.zoomToFit(200, 48);
+              fgRef.current.zoomToFit(200, 68);
             }
           }}
           nodeLabel={(node) =>
             `${getMaskedNodeLabel(node)}${node._isWatchlist ? ' [WATCHLIST]' : ''}`
           }
-          linkColor={() => '#344761'}
-          linkWidth={1.5}
+          linkColor={(link) => {
+            const activeId = hoveredNode?.id || selectedNodeId;
+            if (!activeId) return '#505057';
+            const s = typeof link.source === 'object' ? link.source.id : link.source;
+            const t = typeof link.target === 'object' ? link.target.id : link.target;
+            return s === activeId || t === activeId ? '#F0EFEA' : '#38383E';
+          }}
+          linkWidth={(link) => {
+            const activeId = hoveredNode?.id || selectedNodeId;
+            if (!activeId) return 1.4;
+            const s = typeof link.source === 'object' ? link.source.id : link.source;
+            const t = typeof link.target === 'object' ? link.target.id : link.target;
+            return s === activeId || t === activeId ? 2.2 : 1.1;
+          }}
           linkDirectionalParticles={0}
           onNodeClick={(node) => {
             if (onSelectNode) {
@@ -230,26 +242,26 @@ export function EntityGraphPanel({
 
             if (isSelected || isHovered || node._isCurrent) {
               ctx.beginPath();
-              ctx.arc(node.x, node.y, radius + 3.5, 0, 2 * Math.PI, false);
-              ctx.strokeStyle = isSelected ? '#60A5FA' : node._isCurrent ? '#3B82F6' : '#94A3B8';
-              ctx.lineWidth = (isSelected ? 2.5 : 1.5) / globalScale;
+              ctx.arc(node.x, node.y, radius + 4, 0, 2 * Math.PI, false);
+              ctx.strokeStyle = isSelected ? '#F5F4F0' : node._isCurrent ? '#DAD8CF' : '#85847F';
+              ctx.lineWidth = (isSelected ? 2.2 : 1.4) / globalScale;
               ctx.stroke();
             }
 
             ctx.beginPath();
             ctx.arc(node.x, node.y, radius, 0, 2 * Math.PI, false);
-            ctx.fillStyle = node.color;
+            ctx.fillStyle = node.type === 'case' ? '#202025' : node.color;
             ctx.fill();
 
-            ctx.strokeStyle = '#0D1728';
-            ctx.lineWidth = 1.2 / globalScale;
+            ctx.strokeStyle = node.type === 'case' ? '#F0EFEA' : '#101013';
+            ctx.lineWidth = (node.type === 'case' ? 1.8 : 1.2) / globalScale;
             ctx.stroke();
 
-            ctx.font = `${fontSize}px sans-serif`;
+            ctx.font = `500 ${fontSize}px "Manrope", Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.fillStyle = isSelected || isHovered ? '#F1F5F9' : '#CBD5E1';
-            ctx.fillText(label, node.x, node.y + radius + 3);
+            ctx.fillStyle = isSelected || isHovered ? '#F5F4F0' : '#D1D0CB';
+            ctx.fillText(label, node.x, node.y + radius + 4);
           }}
         />
       </div>

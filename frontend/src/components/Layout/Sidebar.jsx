@@ -81,12 +81,12 @@ export function Sidebar({ collapsed }) {
       {/* Top Brand Header */}
       <div className="ws-sidebar-brand">
         <div className="ws-brand-badge" aria-hidden="true">
-          <Shield size={18} strokeWidth={2} />
+          <Shield size={17} strokeWidth={1.9} />
         </div>
         {!collapsed && (
           <div className="ws-brand-text">
             <span className="ws-brand-name">SentinelAI</span>
-            <span className="ws-brand-sub">Cybercrime Intelligence</span>
+            <span className="ws-brand-sub">INTELLIGENCE WORKSTATION</span>
           </div>
         )}
       </div>
@@ -132,12 +132,10 @@ export function Sidebar({ collapsed }) {
         {!collapsed && (
           <div className="sidebar-footer-card ws-engine-note">
             <div className="footer-card-header">
-              <Cpu size={14} strokeWidth={1.9} />
-              <span>Local Pipeline</span>
+              <Cpu size={13} strokeWidth={1.85} />
+              <span>Local Analysis Pipeline</span>
             </div>
-            <p className="footer-card-text">
-              LangGraph workstation · {llmStatusText}
-            </p>
+            <p className="footer-card-text">{llmStatusText}</p>
           </div>
         )}
 

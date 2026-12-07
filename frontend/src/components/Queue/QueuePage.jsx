@@ -173,7 +173,7 @@ export function QueuePage() {
         <div>
           <h1 className="page-title">Complaints</h1>
           <p className="page-subtitle">
-            Review, search and manage reported cybercrime incidents
+            Investigative records and their current assessment state.
           </p>
         </div>
         <div className="header-actions">
@@ -312,12 +312,12 @@ export function QueuePage() {
               <thead>
                 <tr>
                   <th>Case ID</th>
-                  <th>Complaint Title / Category</th>
-                  <th>Date Submitted</th>
-                  <th>Risk Tier</th>
-                  <th>Analysis Status</th>
-                  <th>Analyst Status</th>
-                  <th style={{ textAlign: 'right' }}>Action</th>
+                  <th>Complaint</th>
+                  <th>Submitted</th>
+                  <th>Risk</th>
+                  <th>Analysis</th>
+                  <th>Review</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>

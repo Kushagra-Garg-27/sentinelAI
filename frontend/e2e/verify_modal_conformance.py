@@ -277,7 +277,7 @@ def run_mocked_component_conformance(browser, base_url: str) -> None:
         # 2. Dedicated Case Detail Page (/cases/:id) verification via 'Open'
         page.locator(".queue-row").get_by_role("button", name="Open").click()
         page.wait_for_url(f"**/{CASE_ID}")
-        page.get_by_text("Why this case was prioritised").wait_for()
+        page.get_by_text("Why this case was prioritized").wait_for()
         case_body = page.locator(".ws-main-content").inner_text()
         assert "88" in case_body and "HIGH" in case_body
         assert "Critical Threat Detected" in case_body

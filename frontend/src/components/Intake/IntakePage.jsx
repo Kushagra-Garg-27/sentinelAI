@@ -10,6 +10,10 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { submitCase } from '../../api/client';
+import {
+  generateSyntheticComplaint,
+  isTestAutofillEnabled,
+} from '../../utils/syntheticComplaintGenerator';
 
 const ALLOWED_AUDIO_EXTS = ['.mp3', '.wav', '.m4a', '.ogg', '.flac'];
 const ALLOWED_IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -52,6 +56,26 @@ export function IntakePage() {
   const [error, setError] = useState(null);
   const [createdCase, setCreatedCase] = useState(null);
 
+  // Testing-only synthetic complaint autofill state
+  const autofillEnabled = isTestAutofillEnabled();
+  const [testMode, setTestMode] = useState('random');
+  const [testDataMeta, setTestDataMeta] = useState(null);
+  const [recentSignatures, setRecentSignatures] = useState([]);
+  const [hasManualEdits, setHasManualEdits] = useState(false);
+  const [pendingOverwriteConfirm, setPendingOverwriteConfirm] = useState(false);
+
+  const hasAnyText = Boolean(
+    title.trim() ||
+      description.trim() ||
+      incidentDate.trim() ||
+      phoneIdentifier.trim() ||
+      upiIdentifier.trim() ||
+      bankAccount.trim() ||
+      utrReference.trim() ||
+      amountInr.trim() ||
+      additionalDetails.trim()
+  );
+
   const handleAudioChange = (e) => {
     setFileValidationError(null);
     const file = e.target.files?.[0];
@@ -92,16 +116,74 @@ export function IntakePage() {
     setScreenshotFile(file);
   };
 
-  const handleFillSyntheticSample = () => {
-    setTitle('Synthetic Impersonation & Verification Escrow Demand');
-    setDescription(
-      'Victim received a synthetic call impersonating an enforcement officer alleging a seized courier parcel and demanding immediate verification deposit to avoid digital custody.'
-    );
-    setIncidentDate('2026-12-05');
-    setPhoneIdentifier('9810011223');
-    setUpiIdentifier('demo.ring01@okaxis');
-    setAmountInr('150000');
-    setAdditionalDetails('Synthetic academic test fixture');
+  const handleFieldChange = (fieldKey, setter, nextValue) => {
+    setter(nextValue);
+    setPendingOverwriteConfirm(false);
+    const snapshot = {
+      title,
+      description,
+      incidentDate,
+      phoneIdentifier,
+      upiIdentifier,
+      bankAccount,
+      utrReference,
+      amountInr,
+      additionalDetails,
+      [fieldKey]: nextValue,
+    };
+    const nonEmptyAfter = Object.values(snapshot).some((val) => String(val || '').trim().length > 0);
+    if (!nonEmptyAfter) {
+      setHasManualEdits(false);
+      setTestDataMeta(null);
+    } else {
+      setHasManualEdits(true);
+    }
+  };
+
+  const applyGeneratedComplaint = (targetMode = testMode) => {
+    const generated = generateSyntheticComplaint({
+      mode: targetMode,
+      previousSignatures: recentSignatures,
+    });
+    const { fields, meta } = generated;
+    setTitle(fields.title);
+    setDescription(fields.description);
+    setIncidentDate(fields.incidentDate);
+    setPhoneIdentifier(fields.phoneIdentifier);
+    setUpiIdentifier(fields.upiIdentifier);
+    setBankAccount(fields.bankAccount);
+    setUtrReference(fields.utrReference);
+    setAmountInr(fields.amountInr);
+    setAdditionalDetails(fields.additionalDetails);
+    setRecentSignatures((prev) => [...prev.slice(-28), meta.signature]);
+    setTestDataMeta(meta);
+    setHasManualEdits(false);
+    setPendingOverwriteConfirm(false);
+    setError(null);
+  };
+
+  const handleGenerateClick = () => {
+    if (hasManualEdits) {
+      setPendingOverwriteConfirm(true);
+      return;
+    }
+    applyGeneratedComplaint(testMode);
+  };
+
+  const handleClearTestData = () => {
+    setTitle('');
+    setDescription('');
+    setIncidentDate('');
+    setPhoneIdentifier('');
+    setUpiIdentifier('');
+    setBankAccount('');
+    setUtrReference('');
+    setAmountInr('');
+    setAdditionalDetails('');
+    setTestDataMeta(null);
+    setHasManualEdits(false);
+    setPendingOverwriteConfirm(false);
+    setError(null);
   };
 
   const buildTransactionPayload = () => {
@@ -188,22 +270,86 @@ export function IntakePage() {
     <div className="page-container intake-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">New Complaint</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 className="page-title">New Complaint</h1>
+            {autofillEnabled && testDataMeta && (
+              <span className="ws-test-badge" data-testid="test-data-badge">
+                TEST DATA
+              </span>
+            )}
+          </div>
           <p className="page-subtitle">
             Register a synthetic cybercrime incident and attach supporting evidence
           </p>
         </div>
-        <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleFillSyntheticSample}
-            disabled={loading}
-          >
-            Load Synthetic Example
-          </button>
-        </div>
+        {autofillEnabled && (
+          <div className="header-actions ws-test-toolbar">
+            <div className="ws-mode-toggle" role="group" aria-label="Synthetic complaint mode">
+              <button
+                type="button"
+                className={`ws-mode-option ${testMode === 'random' ? 'active' : ''}`}
+                onClick={() => setTestMode('random')}
+                disabled={loading}
+                aria-pressed={testMode === 'random'}
+              >
+                Random Case
+              </button>
+              <button
+                type="button"
+                className={`ws-mode-option ${testMode === 'connected' ? 'active' : ''}`}
+                onClick={() => setTestMode('connected')}
+                disabled={loading}
+                aria-pressed={testMode === 'connected'}
+              >
+                Connected Case
+              </button>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleGenerateClick}
+              disabled={loading}
+            >
+              Generate Test Complaint
+            </button>
+            <button
+              type="button"
+              className="ws-test-clear-btn"
+              onClick={handleClearTestData}
+              disabled={loading || (!testDataMeta && !hasAnyText)}
+            >
+              Clear Test Data
+            </button>
+          </div>
+        )}
       </div>
+
+      {autofillEnabled && pendingOverwriteConfirm && (
+        <div className="ws-confirm-inline" role="alertdialog" aria-label="Replace manual form edits">
+          <div className="ws-confirm-inline-copy">
+            <AlertCircle size={16} style={{ color: 'var(--risk-medium)', flexShrink: 0 }} />
+            <span>
+              Form contains manual edits. Replace current fields with a generated synthetic complaint?
+            </span>
+          </div>
+          <div className="ws-confirm-inline-actions">
+            <button
+              type="button"
+              className="btn btn-secondary ws-btn-sm"
+              onClick={() => applyGeneratedComplaint(testMode)}
+            >
+              Replace Form
+            </button>
+            <button
+              type="button"
+              className="ws-test-clear-btn ws-btn-sm"
+              onClick={() => setPendingOverwriteConfirm(false)}
+            >
+              Keep Edits
+            </button>
+          </div>
+        </div>
+      )}
 
       {createdCase && (
         <div className="intake-success-banner" style={{ marginBottom: 20 }}>
@@ -226,13 +372,19 @@ export function IntakePage() {
 
       <form onSubmit={handleSubmit} className="ws-intake-form" noValidate>
         <div className="ws-case-layout">
-          {/* Section A — Complaint Details */}
+          {/* Main Form Region (68%) */}
           <div className="ws-card">
             <div className="ws-card-header">
               <h2 className="ws-card-title">
                 <FileText size={16} />
-                <span>Section A — Complaint Details</span>
+                <span>Complaint Details</span>
               </h2>
+              {autofillEnabled && testDataMeta && (
+                <span className="ws-test-meta-chip">
+                  {testDataMeta.mode === 'connected' ? 'Connected ring fixture' : 'Random fixture'} ·{' '}
+                  {testDataMeta.wordCount}w · Seed {testDataMeta.seed}
+                </span>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -242,7 +394,7 @@ export function IntakePage() {
                   id="complaint-title"
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => handleFieldChange('title', setTitle, e.target.value)}
                   placeholder="Short incident summary (optional)"
                   className="form-input ws-input"
                   style={{ paddingLeft: 12 }}
@@ -255,7 +407,7 @@ export function IntakePage() {
                   id="incident-description"
                   rows={5}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => handleFieldChange('description', setDescription, e.target.value)}
                   placeholder="Describe the call or message sequence, claimed authority, demands, or financial transfer request..."
                   className="form-textarea"
                   style={{
@@ -276,7 +428,7 @@ export function IntakePage() {
                     id="incident-date"
                     type="date"
                     value={incidentDate}
-                    onChange={(e) => setIncidentDate(e.target.value)}
+                    onChange={(e) => handleFieldChange('incidentDate', setIncidentDate, e.target.value)}
                     className="form-input ws-input"
                     style={{ paddingLeft: 12 }}
                   />
@@ -290,7 +442,7 @@ export function IntakePage() {
                     min="0"
                     step="1"
                     value={amountInr}
-                    onChange={(e) => setAmountInr(e.target.value)}
+                    onChange={(e) => handleFieldChange('amountInr', setAmountInr, e.target.value)}
                     placeholder="e.g. 150000"
                     className="form-input ws-input ws-mono"
                     style={{ paddingLeft: 12 }}
@@ -298,18 +450,18 @@ export function IntakePage() {
                 </div>
               </div>
 
-              <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-default)' }}>
-                <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>
-                  Contact or Transaction Identifiers
+              <div style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+                <h3 style={{ fontSize: 15, fontWeight: 650, color: 'var(--text-primary)', marginBottom: 14 }}>
+                  Incident Identifiers
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                <div className="ws-id-grid-2">
                   <div className="form-group">
                     <label htmlFor="id-phone">Caller Phone Number</label>
                     <input
                       id="id-phone"
                       type="text"
                       value={phoneIdentifier}
-                      onChange={(e) => setPhoneIdentifier(e.target.value)}
+                      onChange={(e) => handleFieldChange('phoneIdentifier', setPhoneIdentifier, e.target.value)}
                       placeholder="e.g. +91-9810011223"
                       className="form-input ws-input ws-mono"
                       style={{ paddingLeft: 12 }}
@@ -322,7 +474,7 @@ export function IntakePage() {
                       id="id-upi"
                       type="text"
                       value={upiIdentifier}
-                      onChange={(e) => setUpiIdentifier(e.target.value)}
+                      onChange={(e) => handleFieldChange('upiIdentifier', setUpiIdentifier, e.target.value)}
                       placeholder="e.g. syndicate.mule@okaxis"
                       className="form-input ws-input ws-mono"
                       style={{ paddingLeft: 12 }}
@@ -335,7 +487,7 @@ export function IntakePage() {
                       id="id-bank"
                       type="text"
                       value={bankAccount}
-                      onChange={(e) => setBankAccount(e.target.value)}
+                      onChange={(e) => handleFieldChange('bankAccount', setBankAccount, e.target.value)}
                       placeholder="e.g. 918237465012"
                       className="form-input ws-input ws-mono"
                       style={{ paddingLeft: 12 }}
@@ -348,7 +500,7 @@ export function IntakePage() {
                       id="id-utr"
                       type="text"
                       value={utrReference}
-                      onChange={(e) => setUtrReference(e.target.value)}
+                      onChange={(e) => handleFieldChange('utrReference', setUtrReference, e.target.value)}
                       placeholder="Optional duplicate-check reference"
                       className="form-input ws-input ws-mono"
                       style={{ paddingLeft: 12 }}
@@ -357,35 +509,35 @@ export function IntakePage() {
                 </div>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="additional-details">Additional Details</label>
+              <div className="form-group" style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+                <label htmlFor="additional-details">Additional Context</label>
                 <textarea
                   id="additional-details"
-                  rows={2}
+                  rows={3}
                   value={additionalDetails}
-                  onChange={(e) => setAdditionalDetails(e.target.value)}
+                  onChange={(e) => handleFieldChange('additionalDetails', setAdditionalDetails, e.target.value)}
                   placeholder="Optional analyst context or source notes"
                   className="form-textarea"
                   style={{
                     background: 'var(--bg-input)',
-                    border: '1px solid var(--border-default)',
+                    border: '1px solid var(--border-standard)',
                     borderRadius: 'var(--radius-input)',
                     padding: 12,
                     color: 'var(--text-primary)',
-                    fontSize: 13,
+                    fontSize: 13.5,
                   }}
                 />
               </div>
             </div>
           </div>
 
-          {/* Section B & C — Supporting Evidence & Submission */}
+          {/* Supporting Evidence & Submission (32%) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="ws-card">
               <div className="ws-card-header">
                 <h2 className="ws-card-title">
                   <UploadCloud size={16} />
-                  <span>Section B — Supporting Evidence</span>
+                  <span>Supporting Evidence</span>
                 </h2>
               </div>
 
@@ -420,7 +572,7 @@ export function IntakePage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="file-drop-zone">
+                    <div className="file-drop-zone ws-upload-zone">
                       <input
                         type="file"
                         accept=".mp3,.wav,.m4a,.ogg,.flac"
@@ -429,9 +581,9 @@ export function IntakePage() {
                         className="hidden-file-input"
                       />
                       <label htmlFor="audio-input" className="file-drop-label">
-                        <UploadCloud size={22} />
+                        <UploadCloud size={20} />
                         <span>Select audio file</span>
-                        <span className="file-format-hint">WAV, MP3, M4A, OGG, FLAC (Max 25 MB)</span>
+                        <span className="file-format-hint">WAV, MP3, M4A, OGG, FLAC · Max 25 MB</span>
                       </label>
                     </div>
                   )}
@@ -467,7 +619,7 @@ export function IntakePage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="file-drop-zone">
+                    <div className="file-drop-zone ws-upload-zone">
                       <input
                         type="file"
                         accept=".png,.jpg,.jpeg,.webp"
@@ -476,9 +628,9 @@ export function IntakePage() {
                         className="hidden-file-input"
                       />
                       <label htmlFor="screenshot-input" className="file-drop-label">
-                        <UploadCloud size={22} />
+                        <UploadCloud size={20} />
                         <span>Select image or document screenshot</span>
-                        <span className="file-format-hint">PNG, JPG, WEBP (Max 15 MB)</span>
+                        <span className="file-format-hint">PNG, JPG, WEBP · Max 15 MB</span>
                       </label>
                     </div>
                   )}
@@ -487,6 +639,12 @@ export function IntakePage() {
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
                   Uploaded files are stored on registration. Speech transcription and entity correlation occur only when AI analysis is started on the case record.
                 </p>
+                {autofillEnabled && testDataMeta && (
+                  <div className="ws-fixture-hint" data-testid="test-evidence-hint">
+                    <strong>Synthetic evidence suggestion:</strong> {testDataMeta.evidenceHint}. Local files live in{' '}
+                    <code className="ws-mono">backend/sentinel/data/demo_evidence/</code>.
+                  </div>
+                )}
               </div>
             </div>
 

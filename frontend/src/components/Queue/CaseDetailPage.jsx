@@ -519,10 +519,10 @@ export function CaseDetailPage() {
 
   return (
     <div className="page-container case-detail-page">
-      {/* 8.1 Case Header */}
-      <div className="ws-case-header">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {/* 9.1 Signature Dossier Header */}
+      <div className="ws-dossier-header">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-xs btn-secondary"
@@ -534,7 +534,7 @@ export function CaseDetailPage() {
             <span className="ws-case-id">Case #{caseData.id.slice(0, 8)}</span>
             <button
               type="button"
-              className="btn btn-xs btn-secondary"
+              className="btn btn-xs btn-outline"
               onClick={handleCopyId}
               title={caseData.id}
             >
@@ -555,12 +555,12 @@ export function CaseDetailPage() {
             )}
           </div>
 
-          <h1 className="page-title" style={{ fontSize: 22 }}>
+          <h1 className="page-title" style={{ fontSize: 28, letterSpacing: '-0.7px' }}>
             {shortTitle}
             {(caseData.complaint_text || '').split('\n')[0]?.length > 72 ? '...' : ''}
           </h1>
 
-          <div className="ws-mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          <div className="ws-mono" style={{ fontSize: 12, color: 'var(--text-subtle)' }}>
             Submitted: {new Date(caseData.submitted_at).toLocaleString()}
             {caseData.pipeline_metadata?.completed_at &&
               ` · Last updated: ${new Date(caseData.pipeline_metadata.completed_at).toLocaleString()}`}
@@ -580,16 +580,16 @@ export function CaseDetailPage() {
         </div>
       </div>
 
-      {/* 8.2 Two-Column Layout (68% Main / 32% Sticky Summary) */}
+      {/* 9.2 Two-Column Layout (68% Main / 32% Sticky Summary) */}
       <div className="ws-case-layout">
-        {/* Main Region (68%) */}
+        {/* Main Dossier Region (68%) */}
         <div className="ws-case-main">
-          {/* A. Complaint Summary */}
-          <section className="ws-card" aria-label="Complaint Summary">
+          {/* Case Narrative */}
+          <section className="ws-card" aria-label="Case Narrative">
             <div className="ws-card-header">
               <h2 className="ws-card-title">
                 <FileText size={16} />
-                <span>A. Complaint Summary</span>
+                <span>Case Narrative</span>
               </h2>
             </div>
 
@@ -633,12 +633,12 @@ export function CaseDetailPage() {
             )}
           </section>
 
-          {/* B. Evidence */}
-          <section className="ws-card" aria-label="Submitted Evidence">
+          {/* Evidence Inventory */}
+          <section className="ws-card" aria-label="Evidence Inventory">
             <div className="ws-card-header">
               <h2 className="ws-card-title">
                 <Mic size={16} />
-                <span>B. Evidence</span>
+                <span>Evidence Inventory</span>
               </h2>
             </div>
 
@@ -762,15 +762,15 @@ export function CaseDetailPage() {
             )}
           </section>
 
-          {/* C. AI Findings */}
-          <section className="ws-card" aria-label="AI Findings">
+          {/* Intelligence Findings */}
+          <section className="ws-card" aria-label="Intelligence Findings">
             <div className="ws-card-header">
               <h2 className="ws-card-title">
                 <Zap size={16} />
-                <span>C. AI Findings</span>
+                <span>Intelligence Findings</span>
               </h2>
               <span className="ws-mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Typology: {formattedCategory}
+                Classification: {formattedCategory}
               </span>
             </div>
 
@@ -810,10 +810,10 @@ export function CaseDetailPage() {
             )}
           </section>
 
-          {/* D. Explainability */}
-          <section className="ws-card" aria-label="Why this case was prioritised">
+          {/* Explainability */}
+          <section className="ws-card" aria-label="Why this case was prioritized">
             <div className="ws-card-header">
-              <h2 className="ws-card-title">Why this case was prioritised</h2>
+              <h2 className="ws-card-title">Why this case was prioritized</h2>
               <button
                 type="button"
                 className="btn btn-xs btn-secondary score-breakdown-toggle"
@@ -930,12 +930,12 @@ export function CaseDetailPage() {
             </div>
           </section>
 
-          {/* E. Connected Intelligence */}
-          <section className="ws-card" aria-label="Connected Intelligence">
+          {/* Connected Identifiers */}
+          <section className="ws-card" aria-label="Connected Identifiers">
             <div className="ws-card-header">
               <h2 className="ws-card-title">
                 <Share2 size={16} />
-                <span>E. Connected Intelligence</span>
+                <span>Connected Identifiers</span>
               </h2>
               <button
                 type="button"
@@ -1003,19 +1003,16 @@ export function CaseDetailPage() {
           </section>
         </div>
 
-        {/* Right-Side Sticky Intelligence Summary (32%) */}
+          {/* Right-Side Sticky Intelligence Summary (32%) */}
         <aside className="ws-case-aside" aria-label="Intelligence Summary and Review Actions">
           {/* Risk Assessment Card */}
           <div className="ws-card">
-            <div className="ws-card-header" style={{ marginBottom: 6 }}>
-              <h2 className="ws-card-title">Risk Assessment</h2>
+            <div className="ws-card-header" style={{ marginBottom: 10 }}>
+              <span className="ws-priority-eyebrow">INVESTIGATION PRIORITY</span>
               <span className={`badge-tier ${tierCls}`}>
                 {riskTier || 'UNASSESSED'}
               </span>
             </div>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              Evidence-based investigation priority
-            </p>
 
             <div className="ws-risk-scale-wrap">
               <div className="ws-risk-score-row">
@@ -1023,28 +1020,20 @@ export function CaseDetailPage() {
                   <span className="ws-risk-number">{hasScore ? riskScore : '—'}</span>
                   <span className="ws-risk-outof">/ 100</span>
                 </div>
-                <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>
+                <span style={{ fontSize: 11.5, color: 'var(--text-subtle)' }}>
                   Deterministic score
                 </span>
               </div>
 
-              <div className="ws-risk-scale-bar" aria-label="Risk tier thresholds bar">
-                <div className="ws-scale-seg low" title="LOW: 0-44" />
-                <div className="ws-scale-seg medium" title="MEDIUM: 45-74" />
-                <div className="ws-scale-seg high" title="HIGH: 75-100" />
+              <div className="ws-severity-track" aria-label="Risk score severity bar">
+                <div
+                  className="ws-severity-fill"
+                  style={{
+                    width: `${hasScore ? Math.min(100, Math.max(4, riskScore)) : 0}%`,
+                    background: markerColor,
+                  }}
+                />
               </div>
-
-              {hasScore && (
-                <div className="ws-scale-marker-track">
-                  <div
-                    className="ws-scale-marker"
-                    style={{
-                      left: `${Math.min(100, Math.max(0, riskScore))}%`,
-                      background: markerColor,
-                    }}
-                  />
-                </div>
-              )}
 
               <div className="ws-scale-labels">
                 <span>LOW 0–44</span>
@@ -1055,23 +1044,23 @@ export function CaseDetailPage() {
 
             <dl className="ws-summary-dl">
               <div className="ws-summary-item">
-                <dt>Fraud Category</dt>
+                <dt>Fraud classification</dt>
                 <dd>{formattedCategory}</dd>
               </div>
               <div className="ws-summary-item">
-                <dt>Detected Signals</dt>
+                <dt>Evidence signals</dt>
                 <dd className="ws-mono">{uniqueSignals.length}</dd>
               </div>
               <div className="ws-summary-item">
-                <dt>Connected Cases</dt>
+                <dt>Related cases</dt>
                 <dd className="ws-mono">{connectedCases.length}</dd>
               </div>
               <div className="ws-summary-item">
-                <dt>Analysis Status</dt>
+                <dt>Analysis status</dt>
                 <dd>{analysisStatusText}</dd>
               </div>
               <div className="ws-summary-item">
-                <dt>Analyst Review</dt>
+                <dt>Analyst review</dt>
                 <dd>{reviewStatusText}</dd>
               </div>
             </dl>
@@ -1089,7 +1078,7 @@ export function CaseDetailPage() {
 
             <button
               type="button"
-              className="btn btn-primary btn-block"
+              className={`btn btn-block ${!hasAnyAiRun || caseData.degraded || caseData.partial_analysis ? 'btn-primary' : 'btn-secondary'}`}
               onClick={handleStartAnalysis}
               disabled={isProcessing || caseData.status === 'confirmed' || caseData.status === 'rejected'}
               title={

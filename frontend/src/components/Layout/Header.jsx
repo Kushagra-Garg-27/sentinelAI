@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, Activity } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { healthCheckReady } from '../../api/client';
 import { useAuth } from '../../hooks/useAuth';
 
 function getPageMeta(pathname) {
   if (pathname === '/') {
-    return { section: 'Workspace', title: 'Investigation Overview' };
+    return { section: 'Workspace', title: 'Intelligence Overview' };
   }
   if (pathname.startsWith('/cases/')) {
     return { section: 'Complaints', title: 'Case Investigation' };
@@ -127,7 +127,7 @@ export function Header({ sidebarCollapsed, onToggleSidebar }) {
               : 'Checking live backend readiness...'
           }
         >
-          <Activity size={13} strokeWidth={2} aria-hidden="true" />
+          <span className="ws-readiness-dot" aria-hidden="true" />
           <span className="health-text">{readinessLabel}</span>
         </div>
 

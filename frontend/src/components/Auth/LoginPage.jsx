@@ -43,38 +43,38 @@ export function LoginPage() {
             </div>
             <div>
               <h1 className="ws-login-product">SentinelAI</h1>
-              <p className="ws-login-subtitle">Cybercrime Intelligence Platform</p>
+              <p className="ws-login-subtitle">INTELLIGENCE, CONNECTED.</p>
             </div>
           </div>
 
           <p className="ws-login-description">
-            Evidence-led analysis, connected investigations and human-controlled decisions.
+            A unified workspace for evidence processing, fraud intelligence and connected investigations.
           </p>
 
-          {/* Clean geometric shield & entity-link schematic SVG */}
+          {/* Minimal charcoal + warm off-white network schematic SVG */}
           <div className="ws-login-schematic" aria-hidden="true">
-            <svg viewBox="0 0 360 136" className="ws-schematic-svg" fill="none">
-              <rect x="0.5" y="0.5" width="359" height="135" rx="9.5" fill="#111C2E" stroke="#25344A" />
-              <line x1="68" y1="68" x2="152" y2="42" stroke="#344761" strokeWidth="1.5" />
-              <line x1="68" y1="68" x2="152" y2="96" stroke="#344761" strokeWidth="1.5" />
-              <line x1="152" y1="42" x2="236" y2="68" stroke="#344761" strokeWidth="1.5" />
-              <line x1="152" y1="96" x2="236" y2="68" stroke="#344761" strokeWidth="1.5" />
-              <line x1="236" y1="68" x2="304" y2="68" stroke="#3B82F6" strokeWidth="1.5" strokeDasharray="4 3" />
+            <svg viewBox="0 0 380 144" className="ws-schematic-svg" fill="none">
+              <rect x="0.5" y="0.5" width="379" height="143" rx="14" fill="#17171B" stroke="#2A2A2F" />
+              <line x1="72" y1="72" x2="162" y2="44" stroke="#505057" strokeWidth="1.4" />
+              <line x1="72" y1="72" x2="162" y2="100" stroke="#505057" strokeWidth="1.4" />
+              <line x1="162" y1="44" x2="252" y2="72" stroke="#505057" strokeWidth="1.4" />
+              <line x1="162" y1="100" x2="252" y2="72" stroke="#505057" strokeWidth="1.4" />
+              <line x1="252" y1="72" x2="314" y2="72" stroke="#F0EFEA" strokeWidth="1.4" strokeDasharray="4 3" />
 
-              <circle cx="68" cy="68" r="14" fill="#172B4D" stroke="#3B82F6" strokeWidth="1.5" />
-              <text x="68" y="72" textAnchor="middle" fill="#F1F5F9" fontSize="10" fontFamily="monospace">C-01</text>
+              <circle cx="72" cy="72" r="15" fill="#202025" stroke="#F0EFEA" strokeWidth="1.4" />
+              <text x="72" y="76" textAnchor="middle" fill="#F5F4F0" fontSize="10" fontFamily="monospace">C-01</text>
 
-              <circle cx="152" cy="42" r="11" fill="#3A2B17" stroke="#F59E0B" strokeWidth="1.5" />
-              <text x="152" y="45" textAnchor="middle" fill="#F59E0B" fontSize="9" fontFamily="monospace">UPI</text>
+              <circle cx="162" cy="44" r="12" fill="#382C1C" stroke="#F6C56B" strokeWidth="1.3" />
+              <text x="162" y="47" textAnchor="middle" fill="#F6C56B" fontSize="9" fontFamily="monospace">UPI</text>
 
-              <circle cx="152" cy="96" r="11" fill="#102A3F" stroke="#38BDF8" strokeWidth="1.5" />
-              <text x="152" y="99" textAnchor="middle" fill="#38BDF8" fontSize="9" fontFamily="monospace">TEL</text>
+              <circle cx="162" cy="100" r="12" fill="#1D303C" stroke="#8FC9ED" strokeWidth="1.3" />
+              <text x="162" y="103" textAnchor="middle" fill="#8FC9ED" fontSize="9" fontFamily="monospace">TEL</text>
 
-              <circle cx="236" cy="68" r="14" fill="#172B4D" stroke="#3B82F6" strokeWidth="1.5" />
-              <text x="236" y="72" textAnchor="middle" fill="#F1F5F9" fontSize="10" fontFamily="monospace">C-02</text>
+              <circle cx="252" cy="72" r="15" fill="#202025" stroke="#F0EFEA" strokeWidth="1.4" />
+              <text x="252" y="76" textAnchor="middle" fill="#F5F4F0" fontSize="10" fontFamily="monospace">C-02</text>
 
-              <rect x="282" y="54" width="52" height="28" rx="6" fill="#153529" stroke="#22C55E" strokeWidth="1.2" />
-              <text x="308" y="71" textAnchor="middle" fill="#22C55E" fontSize="9" fontWeight="600">REVIEW</text>
+              <rect x="298" y="58" width="58" height="28" rx="8" fill="#1B3328" stroke="#7ED9A0" strokeWidth="1.2" />
+              <text x="327" y="75" textAnchor="middle" fill="#7ED9A0" fontSize="9" fontWeight="600">REVIEW</text>
             </svg>
           </div>
 
@@ -88,8 +88,8 @@ export function LoginPage() {
         {/* Right Sign-In Card */}
         <section className="ws-login-card" aria-label="Analyst Sign In">
           <div className="ws-login-card-header">
-            <h2>Sign In</h2>
-            <p>Access the analyst investigation workspace</p>
+            <h2>Access your workspace</h2>
+            <p>Sign in to continue your investigation.</p>
           </div>
 
           {error && (
